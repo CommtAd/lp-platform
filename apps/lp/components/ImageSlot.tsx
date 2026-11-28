@@ -21,6 +21,11 @@ export interface ImageSlotProps {
   objectFit?: CSSProperties["objectFit"];
   /** Still shown until a video slot starts playing. Ignored for image slots. */
   poster?: string;
+  /**
+   * `<img loading>`。未指定ならブラウザ既定（即時読み込み）のまま。
+   * FVより下の写真に "lazy" を渡すと初期表示の転送量を減らせる。
+   */
+  loading?: "lazy" | "eager";
 }
 
 /**
@@ -37,6 +42,7 @@ export default function ImageSlot({
   objectPosition = "center",
   objectFit = "cover",
   poster,
+  loading,
 }: ImageSlotProps) {
   return (
     <div
@@ -65,6 +71,8 @@ export default function ImageSlot({
         <img
           src={src}
           alt={alt}
+          loading={loading}
+          decoding={loading === "lazy" ? "async" : undefined}
           style={{ width: "100%", height: "100%", objectFit, objectPosition, display: "block" }}
         />
       ) : (
