@@ -117,7 +117,7 @@ export function GiftPair({ compact = false }: { compact?: boolean }) {
           key={g.no}
           style={{
             position: "relative",
-            padding: compact ? "14px 4px 14px" : "16px 4px 16px",
+            padding: compact ? "9px 4px 10px" : "16px 4px 16px",
             textAlign: "center",
             background: `linear-gradient(180deg, ${C.green} 0%, ${C.greenDeep} 100%)`,
             border: `1px solid ${C.gold}`,
@@ -125,16 +125,15 @@ export function GiftPair({ compact = false }: { compact?: boolean }) {
             boxShadow: `inset 0 0 0 3px ${C.green}, inset 0 0 0 4px rgba(197,164,109,0.45)`,
           }}
         >
-          <GiftBox
-            size={compact ? 34 : 40}
-            style={{ margin: "0 auto 4px" }}
-          />
+          {!compact && (
+            <GiftBox size={40} style={{ margin: "0 auto 4px" }} />
+          )}
           <div
             style={{
               fontFamily: FONT.script,
               fontStyle: "italic",
               fontWeight: 600,
-              fontSize: 17,
+              fontSize: compact ? 14 : 17,
               letterSpacing: "0.08em",
               color: C.gold,
             }}
@@ -143,10 +142,10 @@ export function GiftPair({ compact = false }: { compact?: boolean }) {
           </div>
           <div
             style={{
-              marginTop: 4,
+              marginTop: compact ? 2 : 4,
               fontFamily: FONT.mincho,
               fontWeight: 700,
-              fontSize: 14,
+              fontSize: compact ? 13.5 : 14,
               lineHeight: 1.5,
               color: C.ivory,
               whiteSpace: "pre-line",

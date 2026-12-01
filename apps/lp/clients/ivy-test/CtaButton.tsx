@@ -10,11 +10,14 @@ export default function CtaButton({
   marginTop = 0,
   note = true,
   noteColor = C.inkSoft,
+  compact = false,
 }: {
   marginTop?: number;
   /** ボタン下の「通常4,500円の体験レッスンが、初回0円」。 */
   note?: boolean;
   noteColor?: string;
+  /** FVなど、他の要素を主役にしたい場所で使う小さめの寸法。注記も出さない。 */
+  compact?: boolean;
 }) {
   return (
     <div style={{ marginTop, textAlign: "center" }}>
@@ -28,14 +31,14 @@ export default function CtaButton({
           alignItems: "center",
           justifyContent: "center",
           gap: 12,
-          minHeight: 62,
+          minHeight: compact ? 50 : 62,
           padding: "0 22px",
           borderRadius: 999,
           background: `linear-gradient(180deg, #98343F 0%, ${C.bordeaux} 55%, #6E2230 100%)`,
           color: C.ivory,
           textDecoration: "none",
           fontFamily: FONT.gothic,
-          fontSize: 17,
+          fontSize: compact ? 15 : 17,
           fontWeight: 800,
           letterSpacing: "0.1em",
           border: `1px solid ${C.gold}`,
@@ -61,7 +64,7 @@ export default function CtaButton({
           ›
         </span>
       </a>
-      {note && (
+      {note && !compact && (
         <p
           style={{
             margin: "11px 0 0",
