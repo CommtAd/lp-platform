@@ -4,7 +4,16 @@ import ImageSlot from "@/components/ImageSlot";
 import config from "./config";
 import CtaButton from "./CtaButton";
 import { GiftPair, PriceRow } from "./OfferBlocks";
-import { Bauble, Bow, Crystal, Divider, Lights, SnowField } from "./Ornaments";
+import {
+  Bow,
+  Crystal,
+  Divider,
+  FrameCorners,
+  Garland,
+  Lights,
+  SnowField,
+  Sparkles,
+} from "./Ornaments";
 import Reveal from "./Reveal";
 import Survey from "./Survey";
 import { CSS } from "./styles";
@@ -66,61 +75,64 @@ function Hero() {
 
       <SnowField count={15} fall={620} seed={3} tone="light" />
 
-      {/* 吊るしオーナメント */}
+      {/* 額縁（細いゴールドの罫と四隅の飾り） */}
       <div
         aria-hidden="true"
-        className="xs-sway"
-        style={{ position: "absolute", top: 38, left: 14, zIndex: 2 }}
-      >
-        <Bauble size={26} string={30} tone="gold" />
-      </div>
-      <div
-        aria-hidden="true"
-        className="xs-sway"
         style={{
           position: "absolute",
-          top: 38,
-          left: 46,
-          zIndex: 2,
-          animationDelay: "-3s",
+          inset: 9,
+          zIndex: 3,
+          pointerEvents: "none",
+          border: "1px solid rgba(230,211,166,0.5)",
+          borderRadius: 2,
         }}
-      >
-        <Bauble size={16} string={12} tone="green" />
-      </div>
+      />
       <div
         aria-hidden="true"
-        className="xs-sway"
-        style={{
-          position: "absolute",
-          top: 38,
-          right: 16,
-          zIndex: 2,
-          animationDelay: "-1.5s",
-        }}
+        style={{ position: "absolute", inset: 0, zIndex: 3, pointerEvents: "none" }}
       >
-        <Bauble size={22} string={44} tone="gold" />
+        <FrameCorners inset={9} size={16} />
       </div>
+
+      {/* ガーランド（上部に渡す） */}
+      <div
+        aria-hidden="true"
+        style={{ position: "absolute", top: 40, left: 0, zIndex: 3, pointerEvents: "none" }}
+      >
+        <Garland />
+      </div>
+
+      <Sparkles
+        items={[
+          { x: 70, y: 150, size: 16, delay: 0.4 },
+          { x: 318, y: 138, size: 20, delay: 1.6 },
+          { x: 36, y: 262, size: 12, delay: 2.4 },
+          { x: 352, y: 292, size: 14, delay: 0.9 },
+          { x: 200, y: 112, size: 12, delay: 3.1 },
+          { x: 120, y: 400, size: 18, delay: 1.2 },
+          { x: 290, y: 430, size: 14, delay: 2.8 },
+        ]}
+      />
 
       {/* コピー */}
       <div
         style={{
           position: "relative",
           zIndex: 3,
-          padding: "44px 24px 0",
+          padding: "70px 24px 0",
           textAlign: "center",
         }}
       >
         <p
+          className="xs-foil"
           style={{
             margin: 0,
             fontFamily: FONT.script,
             fontStyle: "italic",
-            fontWeight: 500,
-            fontSize: 33,
-            lineHeight: 1.1,
+            fontWeight: 600,
+            fontSize: 36,
+            lineHeight: 1.15,
             letterSpacing: "0.02em",
-            color: C.goldLight,
-            textShadow: "0 2px 16px rgba(0,0,0,0.25)",
           }}
         >
           {h.script}
@@ -141,7 +153,14 @@ function Hero() {
         >
           {h.copy.map((line, i) => (
             <span key={i} style={{ display: "block" }}>
-              {line}
+              {line.split("プレゼント").map((part, j, arr) => (
+                <span key={j}>
+                  {part}
+                  {j < arr.length - 1 && (
+                    <span className="xs-foil">プレゼント</span>
+                  )}
+                </span>
+              ))}
             </span>
           ))}
         </h1>
@@ -236,11 +255,11 @@ function Hero() {
           zIndex: 4,
           margin: "-40px 16px 0",
           padding: "26px 14px 14px",
-          background: C.ivory,
-          border: `1px solid ${C.gold}`,
+          background: `linear-gradient(${C.ivory}, ${C.ivory}) padding-box, ${GOLD_GRAD} border-box`,
+          border: "2.5px solid transparent",
           borderRadius: 8,
           color: C.ink,
-          boxShadow: `0 0 0 3px ${C.bordeaux}, 0 0 0 4px rgba(197,164,109,0.6), 0 14px 28px rgba(30,6,12,0.4)`,
+          boxShadow: `0 0 0 3px ${C.bordeaux}, 0 0 0 4px rgba(197,164,109,0.6), 0 14px 28px rgba(30,6,12,0.4), 0 0 34px rgba(230,211,166,0.18)`,
         }}
       >
         <div
@@ -366,15 +385,15 @@ function Points() {
     >
       <Reveal>
         <p
+          className="xs-foil-deep"
           style={{
             margin: 0,
             textAlign: "center",
             fontFamily: FONT.script,
             fontStyle: "italic",
             fontWeight: 600,
-            fontSize: 18,
+            fontSize: 21,
             letterSpacing: "0.16em",
-            color: C.goldDeep,
           }}
         >
           {p.kicker}
@@ -513,6 +532,14 @@ function Closing() {
       }}
     >
       <SnowField count={11} fall={560} seed={44} tone="gold" />
+      <Sparkles
+        items={[
+          { x: 36, y: 90, size: 16, delay: 0.5 },
+          { x: 330, y: 70, size: 20, delay: 1.9 },
+          { x: 348, y: 360, size: 12, delay: 2.7 },
+          { x: 24, y: 420, size: 14, delay: 1.3 },
+        ]}
+      />
       <div
         aria-hidden="true"
         style={{
@@ -530,14 +557,14 @@ function Closing() {
             <Bow width={78} />
           </div>
           <p
+            className="xs-foil"
             style={{
               margin: "14px 0 0",
               fontFamily: FONT.script,
               fontStyle: "italic",
-              fontWeight: 500,
-              fontSize: 22,
+              fontWeight: 600,
+              fontSize: 27,
               letterSpacing: "0.06em",
-              color: C.goldLight,
             }}
           >
             {k.kicker}
@@ -638,15 +665,15 @@ function Store() {
     <section style={{ background: C.ivory, padding: "54px 22px 36px" }}>
       <Reveal>
         <p
+          className="xs-foil-deep"
           style={{
             margin: 0,
             textAlign: "center",
             fontFamily: FONT.script,
             fontStyle: "italic",
             fontWeight: 600,
-            fontSize: 18,
+            fontSize: 21,
             letterSpacing: "0.16em",
-            color: C.goldDeep,
           }}
         >
           {s.kicker}
@@ -785,14 +812,14 @@ function Footer() {
         <Crystal size={18} strokeWidth={1.2} />
       </div>
       <p
+        className="xs-foil"
         style={{
           margin: "10px 0 0",
           fontFamily: FONT.script,
           fontStyle: "italic",
           fontWeight: 600,
-          fontSize: 22,
+          fontSize: 26,
           letterSpacing: "0.08em",
-          color: C.goldLight,
         }}
       >
         {c.footer.brand}

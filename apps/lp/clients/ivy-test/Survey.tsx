@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import config from "./config";
 import CtaButton from "./CtaButton";
 import { GiftLead, GiftPair, PriceRow } from "./OfferBlocks";
-import { Bauble, Bow, Crystal, Divider, SnowField } from "./Ornaments";
-import { C, FONT } from "./theme";
+import { Bauble, Bow, Crystal, Divider, SnowField, Sparkles } from "./Ornaments";
+import { C, FONT, GOLD_GRAD } from "./theme";
 
 /**
  * 全3問のアンケート → 回答完了画面。
@@ -75,13 +75,21 @@ export default function Survey() {
       aria-label="クリスマスキャンペーン アンケート"
       style={{
         position: "relative",
-        background: `radial-gradient(130% 70% at 50% 0%, #3B5C4F 0%, ${C.green} 45%, ${C.greenDeep} 100%)`,
+        background: `radial-gradient(rgba(197,164,109,0.14) 1px, transparent 1.4px) 0 0 / 20px 20px, radial-gradient(130% 70% at 50% 0%, #3B5C4F 0%, ${C.green} 45%, ${C.greenDeep} 100%)`,
         padding: "52px 18px 56px",
         overflow: "hidden",
         scrollMarginTop: 0,
       }}
     >
       <SnowField count={13} fall={760} seed={21} tone="light" />
+      <Sparkles
+        items={[
+          { x: 40, y: 120, size: 14, delay: 0.3 },
+          { x: 332, y: 96, size: 18, delay: 1.7 },
+          { x: 352, y: 380, size: 12, delay: 2.5 },
+          { x: 22, y: 470, size: 16, delay: 1.1 },
+        ]}
+      />
 
       {/* 上辺の飾り罫 */}
       <div
@@ -127,14 +135,14 @@ export default function Survey() {
           }}
         >
           <p
+            className="xs-foil"
             style={{
               margin: 0,
               fontFamily: FONT.script,
               fontStyle: "italic",
-              fontWeight: 500,
-              fontSize: 17,
+              fontWeight: 600,
+              fontSize: 21,
               letterSpacing: "0.12em",
-              color: C.gold,
             }}
           >
             Your Ideal Body Survey
@@ -192,11 +200,11 @@ export default function Survey() {
           style={{
             position: "relative",
             zIndex: 2,
-            background: C.ivory,
+            background: `linear-gradient(${C.ivory}, ${C.ivory}) padding-box, ${GOLD_GRAD} border-box`,
             borderRadius: 8,
             padding: "26px 18px 20px",
-            border: `1px solid ${C.gold}`,
-            boxShadow: `0 0 0 4px ${C.green}, 0 0 0 5px rgba(197,164,109,0.55), 0 18px 40px rgba(0,0,0,0.3)`,
+            border: "2.5px solid transparent",
+            boxShadow: `0 0 0 4px ${C.green}, 0 0 0 5px rgba(197,164,109,0.55), 0 18px 40px rgba(0,0,0,0.3), 0 0 36px rgba(230,211,166,0.16)`,
           }}
         >
           {/* 進捗 */}
@@ -302,7 +310,7 @@ export default function Survey() {
                       letterSpacing: "0.02em",
                       WebkitTapHighlightColor: "transparent",
                       boxShadow: on
-                        ? "0 6px 14px rgba(133,44,57,0.28)"
+                        ? "0 6px 14px rgba(133,44,57,0.28), 0 0 0 3px rgba(197,164,109,0.45)"
                         : "0 1px 0 rgba(138,106,50,0.12)",
                     }}
                   >
@@ -362,9 +370,9 @@ export default function Survey() {
             zIndex: 2,
             borderRadius: 8,
             overflow: "hidden",
-            border: `1px solid ${C.gold}`,
-            boxShadow: `0 0 0 4px ${C.green}, 0 0 0 5px rgba(197,164,109,0.55), 0 18px 40px rgba(0,0,0,0.3)`,
-            background: C.ivory,
+            border: "2.5px solid transparent",
+            boxShadow: `0 0 0 4px ${C.green}, 0 0 0 5px rgba(197,164,109,0.55), 0 18px 40px rgba(0,0,0,0.3), 0 0 36px rgba(230,211,166,0.16)`,
+            background: `linear-gradient(${C.ivory}, ${C.ivory}) padding-box, ${GOLD_GRAD} border-box`,
           }}
         >
           {/* ギフトのリボンがほどけて開く演出 */}
@@ -415,16 +423,23 @@ export default function Survey() {
             >
               <Crystal size={14} strokeWidth={1.2} />
             </div>
+            <Sparkles
+              items={[
+                { x: 56, y: 26, size: 16, delay: 1.2 },
+                { x: 300, y: 38, size: 20, delay: 1.8 },
+                { x: 24, y: 104, size: 12, delay: 2.4 },
+                { x: 340, y: 118, size: 14, delay: 1.5 },
+              ]}
+            />
             <p
+              className="xs-foil"
               style={{
                 margin: 0,
                 fontFamily: FONT.script,
                 fontStyle: "italic",
                 fontWeight: 600,
-                fontSize: 46,
+                fontSize: 52,
                 lineHeight: 1.1,
-                color: C.goldLight,
-                textShadow: "0 2px 14px rgba(0,0,0,0.25)",
               }}
             >
               {r.en}

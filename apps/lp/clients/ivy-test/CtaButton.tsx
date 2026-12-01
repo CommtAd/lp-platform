@@ -1,5 +1,5 @@
 import config from "./config";
-import { C, FONT } from "./theme";
+import { C, FONT, GOLD_GRAD } from "./theme";
 
 /**
  * 予約CTA。ボルドー地にゴールドの二重罫で、高級コスメのホリデー用ボタンの質感にする。
@@ -34,15 +34,15 @@ export default function CtaButton({
           minHeight: compact ? 50 : 62,
           padding: "0 22px",
           borderRadius: 999,
-          background: `linear-gradient(180deg, #98343F 0%, ${C.bordeaux} 55%, #6E2230 100%)`,
+          background: `linear-gradient(180deg, #98343F 0%, ${C.bordeaux} 55%, #6E2230 100%) padding-box, ${GOLD_GRAD} border-box`,
           color: C.ivory,
           textDecoration: "none",
           fontFamily: FONT.gothic,
           fontSize: compact ? 15 : 17,
           fontWeight: 800,
           letterSpacing: "0.1em",
-          border: `1px solid ${C.gold}`,
-          boxShadow: `0 0 0 3px rgba(197,164,109,0.22), inset 0 0 0 3px ${C.bordeaux}, inset 0 0 0 4px rgba(230,211,166,0.55), 0 10px 22px rgba(92,27,38,0.38)`,
+          border: "2px solid transparent",
+          boxShadow: `0 0 0 3px rgba(197,164,109,0.22), inset 0 0 0 3px ${C.bordeaux}, inset 0 0 0 4px rgba(230,211,166,0.55), 0 10px 22px rgba(92,27,38,0.38), 0 0 26px rgba(197,164,109,0.25)`,
         }}
       >
         {config.cta.label}
