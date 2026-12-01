@@ -352,3 +352,217 @@ export function Divider({
     </div>
   );
 }
+
+/* ── きらめき（4芒星） ────────────────────────────────── */
+
+export function Sparkles({
+  items,
+  color = "#F6E8BE",
+}: {
+  items: { x: number; y: number; size: number; delay?: number }[];
+  color?: string;
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 3 }}
+    >
+      {items.map((p, i) => (
+        <svg
+          key={i}
+          className="xs-spark"
+          width={p.size}
+          height={p.size}
+          viewBox="-10 -10 20 20"
+          style={{
+            left: p.x,
+            top: p.y,
+            animationDelay: `${p.delay ?? 0}s`,
+          }}
+        >
+          <path
+            d="M0 -10 C1.2 -3.4 3.4 -1.2 10 0 C3.4 1.2 1.2 3.4 0 10 C-1.2 3.4 -3.4 1.2 -10 0 C-3.4 -1.2 -1.2 -3.4 0 -10Z"
+            fill={color}
+          />
+        </svg>
+      ))}
+    </div>
+  );
+}
+
+/* ── ガーランド（金の紐・松葉・ベリー・吊りオーナメント） ───────── */
+
+/**
+ * FV上部に渡すガーランド。幅390pxのキャンバスに合わせた固定寸法。
+ * 紐の曲線（2次ベジェ）上に松葉とベリーを並べ、外側にオーナメントを吊るす。
+ */
+export function Garland({ width = 390 }: { width?: number }) {
+  const H = 84;
+  const P0 = [-6, 8];
+  const P1 = [width / 2, 66];
+  const P2 = [width + 6, 8];
+  const at = (t: number) => {
+    const a = (1 - t) * (1 - t);
+    const b = 2 * (1 - t) * t;
+    const c = t * t;
+    return [
+      a * P0[0] + b * P1[0] + c * P2[0],
+      a * P0[1] + b * P1[1] + c * P2[1],
+    ];
+  };
+  const slope = (t: number) => {
+    const dx = 2 * (1 - t) * (P1[0] - P0[0]) + 2 * t * (P2[0] - P1[0]);
+    const dy = 2 * (1 - t) * (P1[1] - P0[1]) + 2 * t * (P2[1] - P1[1]);
+    return (Math.atan2(dy, dx) * 180) / Math.PI;
+  };
+
+  const leaves = Array.from({ length: 26 }, (_, i) => i / 25);
+  const berries = [0.06, 0.2, 0.34, 0.43, 0.57, 0.66, 0.8, 0.94];
+  const baubles: {
+    t: number;
+    len: number;
+    r: number;
+    tone: "gold" | "bordeaux" | "green" | "champagne";
+  }[] = [
+    { t: 0.045, len: 28, r: 11, tone: "gold" },
+    { t: 0.115, len: 10, r: 7, tone: "green" },
+    { t: 0.885, len: 12, r: 7.5, tone: "bordeaux" },
+    { t: 0.955, len: 30, r: 11.5, tone: "gold" },
+  ];
+  const grads = {
+    gold: ["#F6EBC9", "#C5A46D", "#8E6C30"],
+    bordeaux: ["#D07682", "#A13445", "#4A1520"],
+    green: ["#6F9783", "#304B40", "#16261F"],
+    champagne: ["#FFFFFF", "#EAD9AE", "#B89658"],
+  } as const;
+
+  const [cx, cy] = at(0.5);
+
+  return (
+    <svg
+      aria-hidden="true"
+      width={width}
+      height={H}
+      viewBox={`0 0 ${width} ${H}`}
+      style={{ display: "block" }}
+    >
+      <defs>
+        {(Object.keys(grads) as (keyof typeof grads)[]).map((k) => (
+          <radialGradient key={k} id={`gar-${k}`} cx="0.34" cy="0.3" r="0.8">
+            <stop offset="0" stopColor={grads[k][0]} />
+            <stop offset="0.5" stopColor={grads[k][1]} />
+            <stop offset="1" stopColor={grads[k][2]} />
+          </radialGradient>
+        ))}
+        <linearGradient id="gar-rope" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#B58E4C" />
+          <stop offset="0.5" stopColor="#F1E3BC" />
+          <stop offset="1" stopColor="#B58E4C" />
+        </linearGradient>
+      </defs>
+
+      {/* 松葉 */}
+      {leaves.map((t, i) => {
+        const [x, y] = at(t);
+        const a = slope(t);
+        return (
+          <g key={`l${i}`} transform={`translate(${x} ${y}) rotate(${a})`}>
+            <ellipse cx="0" cy="-3" rx="8" ry="2.5" transform="rotate(-38)" fill="#3F6657" />
+            <ellipse cx="0" cy="3" rx="8" ry="2.5" transform="rotate(38)" fill="#2C4C3F" />
+          </g>
+        );
+      })}
+
+      {/* 紐 */}
+      <path
+        d={`M${P0[0]} ${P0[1]} Q${P1[0]} ${P1[1]} ${P2[0]} ${P2[1]}`}
+        fill="none"
+        stroke="url(#gar-rope)"
+        strokeWidth="1.6"
+      />
+
+      {/* ベリー */}
+      {berries.map((t) => {
+        const [x, y] = at(t);
+        return (
+          <g key={`b${t}`}>
+            <circle cx={x} cy={y + 2} r="3.2" fill="#B8434F" />
+            <circle cx={x - 1} cy={y + 1} r="0.9" fill="rgba(255,255,255,0.7)" />
+          </g>
+        );
+      })}
+
+      {/* 吊りオーナメント */}
+      {baubles.map((b) => {
+        const [x, y] = at(b.t);
+        const top = y + b.len;
+        return (
+          <g key={b.t}>
+            <line x1={x} y1={y} x2={x} y2={top} stroke="#C5A46D" strokeWidth="1" />
+            <rect x={x - 3.4} y={top} width="6.8" height="5.5" rx="1.2" fill="#C5A46D" />
+            <circle cx={x} cy={top + 5.5 + b.r} r={b.r} fill={`url(#gar-${b.tone})`} />
+            <ellipse
+              cx={x - b.r * 0.3}
+              cy={top + 5.5 + b.r - b.r * 0.34}
+              rx={b.r * 0.26}
+              ry={b.r * 0.16}
+              fill="rgba(255,255,255,0.6)"
+              transform={`rotate(-30 ${x - b.r * 0.3} ${top + 5.5 + b.r - b.r * 0.34})`}
+            />
+          </g>
+        );
+      })}
+
+      {/* 中央の星 */}
+      <g transform={`translate(${cx} ${cy + 15})`}>
+        <line x1="0" y1="-15" x2="0" y2="-7" stroke="#C5A46D" strokeWidth="1" />
+        <path
+          d="M0 -9 L2.6 -2.8 L9 -2.4 L4 1.8 L5.6 8 L0 4.4 L-5.6 8 L-4 1.8 L-9 -2.4 L-2.6 -2.8 Z"
+          fill="url(#gar-champagne)"
+          stroke="#B58E4C"
+          strokeWidth="0.6"
+        />
+      </g>
+    </svg>
+  );
+}
+
+/* ── 四隅の飾り（額縁用） ─────────────────────────────── */
+
+export function FrameCorners({
+  inset = 9,
+  color = "#E6D3A6",
+  size = 14,
+}: {
+  inset?: number;
+  color?: string;
+  size?: number;
+}) {
+  const pos: CSSProperties[] = [
+    { top: inset, left: inset },
+    { top: inset, right: inset, transform: "scaleX(-1)" },
+    { bottom: inset, left: inset, transform: "scaleY(-1)" },
+    { bottom: inset, right: inset, transform: "scale(-1,-1)" },
+  ];
+  return (
+    <>
+      {pos.map((p, i) => (
+        <svg
+          key={i}
+          aria-hidden="true"
+          width={size}
+          height={size}
+          viewBox="0 0 14 14"
+          fill="none"
+          stroke={color}
+          strokeWidth="1"
+          style={{ position: "absolute", ...p }}
+        >
+          <path d="M0.5 13 V0.5 H13" />
+          <path d="M4 4 L7 7" />
+          <rect x="3" y="3" width="3.4" height="3.4" transform="rotate(45 4.7 4.7)" fill={color} stroke="none" />
+        </svg>
+      ))}
+    </>
+  );
+}

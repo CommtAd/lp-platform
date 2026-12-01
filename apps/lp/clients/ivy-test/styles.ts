@@ -41,6 +41,35 @@ export const CSS = `
   50%      { opacity: 0.85; transform: scale(1.1); }
 }
 
+/* ── 金箔の文字（ゆっくり光が走る） ── */
+.xs-foil {
+  background: linear-gradient(100deg, #B58E4C 0%, #F6E9BF 20%, #C5A46D 38%, #FBEFC9 56%, #B58E4C 76%, #EAD9AE 100%);
+  background-size: 240% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent;
+  animation: xs-foil 8s linear infinite;
+  filter: drop-shadow(0 2px 8px rgba(30,6,12,0.35));
+}
+.xs-foil-deep {
+  background: linear-gradient(100deg, #7A5A25 0%, #B8913F 24%, #8A6A32 46%, #C9A455 64%, #7A5A25 100%);
+  background-size: 240% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent;
+  animation: xs-foil 9s linear infinite;
+}
+@keyframes xs-foil { 0% { background-position: 0% 0; } 100% { background-position: 240% 0; } }
+
+/* ── きらめき（4芒星） ── */
+.xs-spark {
+  position: absolute; display: block; opacity: 0; will-change: transform, opacity;
+  animation: xs-spark 4.2s ease-in-out infinite;
+  filter: drop-shadow(0 0 4px rgba(246,232,190,0.9));
+}
+@keyframes xs-spark {
+  0%, 100% { opacity: 0; transform: scale(0.25) rotate(0deg); }
+  45%, 55% { opacity: 1; transform: scale(1) rotate(45deg); }
+}
+
 /* ── 吊るしオーナメントのゆらぎ ── */
 .xs-sway { transform-origin: 50% 0; animation: xs-sway 6s ease-in-out infinite; }
 @keyframes xs-sway { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2.2deg); } }
@@ -105,7 +134,8 @@ export const CSS = `
 @keyframes xs-shine { 0% { left: -40%; } 38%, 100% { left: 130%; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .xs-flake, .xs-light, .xs-sway, .xs-shine::after { animation: none !important; }
+  .xs-flake, .xs-light, .xs-sway, .xs-shine::after, .xs-foil, .xs-foil-deep, .xs-spark { animation: none !important; }
+  .xs-spark { opacity: 0.7; }
   .xs-flake { display: none; }
   .xs-light { opacity: 0.45; }
   .xs-rv { opacity: 1; transform: none; transition: none; }
