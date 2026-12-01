@@ -81,6 +81,9 @@ const FORM_EXEMPT = new Set<string>([
   // COCOLANCE市川店のMeta広告用LP。CTAはすべて hacomono の予約ページへ遷移（顧客指示でフォーム削除、2026-12-01）。
   // 予約URLは config の `reserve.url` 1か所で管理（URL確定待ち）。
   "cocolance-ichikawa",
+  // Michelle PILATES 四條畷のMeta広告用LP。CTAはすべて hacomono の体験予約へ遷移（2026-12-01）。
+  // 予約URLは config の `reserve.url` 1か所で管理（hacomono widgets/2、顧客から受領）。
+  "michelle-pilates-shijonawate",
 ]);
 
 function clientSlugs(): string[] {
