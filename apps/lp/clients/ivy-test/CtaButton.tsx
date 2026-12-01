@@ -1,0 +1,80 @@
+import config from "./config";
+import { C, FONT } from "./theme";
+
+/**
+ * 予約CTA。ボルドー地にゴールドの二重罫で、高級コスメのホリデー用ボタンの質感にする。
+ * 文言は「無料体験を予約する」で統一。遷移先は config.cta.url（公式の予約システム）。
+ * 地色が深緑／ボルドーの面に置いても罫が見えるよう、外周に薄い金の縁を付けている。
+ */
+export default function CtaButton({
+  marginTop = 0,
+  note = true,
+  noteColor = C.inkSoft,
+}: {
+  marginTop?: number;
+  /** ボタン下の「通常4,500円の体験レッスンが、初回0円」。 */
+  note?: boolean;
+  noteColor?: string;
+}) {
+  return (
+    <div style={{ marginTop, textAlign: "center" }}>
+      <a
+        href={config.cta.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="xs-cta xs-shine"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 12,
+          minHeight: 62,
+          padding: "0 22px",
+          borderRadius: 999,
+          background: `linear-gradient(180deg, #98343F 0%, ${C.bordeaux} 55%, #6E2230 100%)`,
+          color: C.ivory,
+          textDecoration: "none",
+          fontFamily: FONT.gothic,
+          fontSize: 17,
+          fontWeight: 800,
+          letterSpacing: "0.1em",
+          border: `1px solid ${C.gold}`,
+          boxShadow: `0 0 0 3px rgba(197,164,109,0.22), inset 0 0 0 3px ${C.bordeaux}, inset 0 0 0 4px rgba(230,211,166,0.55), 0 10px 22px rgba(92,27,38,0.38)`,
+        }}
+      >
+        {config.cta.label}
+        <span
+          aria-hidden="true"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            width: 24,
+            height: 24,
+            borderRadius: "50%",
+            background: C.gold,
+            color: C.bordeauxDeep,
+            fontSize: 13,
+            lineHeight: 1,
+          }}
+        >
+          ›
+        </span>
+      </a>
+      {note && (
+        <p
+          style={{
+            margin: "11px 0 0",
+            fontFamily: FONT.gothic,
+            fontSize: 12.5,
+            fontWeight: 500,
+            letterSpacing: "0.04em",
+            color: noteColor,
+          }}
+        >
+          {config.cta.note}
+        </p>
+      )}
+    </div>
+  );
+}
