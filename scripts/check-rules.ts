@@ -68,6 +68,9 @@ const FORM_EXEMPT = new Set<string>([
   // （2026-09-29、顧客判断）。config の `form` はデータごと残してあるので、
   // フォームに戻すときはこの行を消すこと。
   "ivy-fujisawa",
+  // IVY藤沢店のクリスマスキャンペーン（アンケートLP）。CTAは ivy-fujisawa と同じ
+  // 予約ページ（mypage.pilates-ivy.jp）へ直接遷移し、ページ内フォームは持たない（2026-12-01）。
+  "ivy-test",
   // 予約導線を hacomono（pilates-ism.hacomono.jp）の麻布十番店スケジュールへ接続
   // （2026-10-15、顧客判断）。config の `form` はデータごと残してあるので、
   // フォームに戻すときはこの行を消すこと。
