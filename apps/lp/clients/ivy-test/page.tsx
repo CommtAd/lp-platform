@@ -3,7 +3,7 @@ import LPCanvas from "@/components/LPCanvas";
 import ImageSlot from "@/components/ImageSlot";
 import config from "./config";
 import CtaButton from "./CtaButton";
-import { GiftLead, GiftPair, PriceRow } from "./OfferBlocks";
+import { GiftPair, PriceRow } from "./OfferBlocks";
 import { Bauble, Bow, Crystal, Divider, Lights, SnowField } from "./Ornaments";
 import Reveal from "./Reveal";
 import Survey from "./Survey";
@@ -189,13 +189,13 @@ function Hero() {
       </div>
 
       {/* 写真：実際のレッスン風景。上下をボルドーとアイボリーへ溶かす */}
-      <div style={{ position: "relative", marginTop: 22, zIndex: 2 }}>
+      <div style={{ position: "relative", marginTop: 18, zIndex: 2 }}>
         <ImageSlot
           src={h.photo.src}
           alt={h.photo.alt}
           placeholder="レッスン風景"
           objectPosition={h.photo.position}
-          style={{ width: "100%", height: 262 }}
+          style={{ width: "100%", height: 214 }}
         />
         <div
           aria-hidden="true"
@@ -228,86 +228,67 @@ function Hero() {
         />
       </div>
 
-      {/* キャンペーンカード（写真に重ねる） */}
+      {/* キャンペーンカード（写真に重ねる）。
+          アンケートを主役にするため、カードは小さく・低くしてある。 */}
       <div
         style={{
           position: "relative",
           zIndex: 4,
-          margin: "-62px 16px 0",
-          padding: "40px 18px 22px",
+          margin: "-40px 16px 0",
+          padding: "26px 14px 14px",
           background: C.ivory,
           border: `1px solid ${C.gold}`,
           borderRadius: 8,
           color: C.ink,
-          boxShadow: `0 0 0 4px ${C.bordeaux}, 0 0 0 5px rgba(197,164,109,0.6), 0 18px 36px rgba(30,6,12,0.45)`,
+          boxShadow: `0 0 0 3px ${C.bordeaux}, 0 0 0 4px rgba(197,164,109,0.6), 0 14px 28px rgba(30,6,12,0.4)`,
         }}
       >
         <div
           aria-hidden="true"
           style={{
             position: "absolute",
-            top: -29,
+            top: -21,
             left: "50%",
-            marginLeft: -42,
-            filter: "drop-shadow(0 4px 6px rgba(60,16,24,0.4))",
+            marginLeft: -30,
+            filter: "drop-shadow(0 3px 5px rgba(60,16,24,0.4))",
           }}
         >
-          <Bow width={84} />
+          <Bow width={60} />
         </div>
 
         <p
           style={{
-            margin: 0,
-            textAlign: "center",
-            fontFamily: FONT.script,
-            fontStyle: "italic",
-            fontWeight: 600,
-            fontSize: 16,
-            letterSpacing: "0.14em",
-            color: C.goldDeep,
-          }}
-        >
-          TRIAL LESSON
-        </p>
-        <p
-          style={{
-            margin: "2px 0 12px",
+            margin: "0 0 6px",
             textAlign: "center",
             fontFamily: FONT.mincho,
             fontWeight: 700,
-            fontSize: 19,
+            fontSize: 15,
             color: C.ink,
           }}
         >
           {c.offer.label}
         </p>
-        <PriceRow size={104} />
+        <PriceRow size={60} />
+
         <p
           style={{
-            margin: "10px 0 0",
+            margin: "12px 0 8px",
             textAlign: "center",
-            fontFamily: FONT.gothic,
-            fontSize: 13.5,
+            fontFamily: FONT.mincho,
             fontWeight: 700,
-            letterSpacing: "0.03em",
-            color: C.bordeaux,
+            fontSize: 13,
+            color: C.green,
           }}
         >
-          {c.offer.campaign}
+          {c.offer.giftLead}
         </p>
-
-        <Divider color={C.gold} style={{ margin: "18px 0 14px" }} />
-
-        <GiftLead />
-        <div style={{ marginTop: 12 }}>
-          <GiftPair />
-        </div>
+        <GiftPair compact />
         <p
           style={{
-            margin: "11px 0 0",
+            margin: "8px 0 0",
             textAlign: "center",
             fontFamily: FONT.gothic,
-            fontSize: 12.5,
+            fontSize: 11.5,
             fontWeight: 500,
             color: C.inkSoft,
           }}
@@ -315,33 +296,58 @@ function Hero() {
           {c.offer.note}
         </p>
 
-        <CtaButton marginTop={20} />
+        <CtaButton marginTop={12} compact />
       </div>
 
-      {/* アンケートへの誘導 */}
-      <a
-        href="#survey"
+      {/* アンケートへの誘導（FVの主役） */}
+      <div
         style={{
           position: "relative",
           zIndex: 3,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: 4,
-          padding: "22px 16px 26px",
-          textDecoration: "none",
-          color: C.goldLight,
-          fontFamily: FONT.gothic,
-          fontSize: 13.5,
-          fontWeight: 700,
-          letterSpacing: "0.08em",
+          padding: "22px 16px 28px",
+          textAlign: "center",
         }}
       >
-        <span>ご自身の理想の身体を、30秒でチェック</span>
-        <span aria-hidden="true" style={{ fontSize: 16, lineHeight: 1 }}>
-          ⌄
-        </span>
-      </a>
+        <p
+          style={{
+            margin: "0 0 10px",
+            fontFamily: FONT.script,
+            fontStyle: "italic",
+            fontWeight: 500,
+            fontSize: 17,
+            letterSpacing: "0.1em",
+            color: C.goldLight,
+          }}
+        >
+          簡単30秒・全3問
+        </p>
+        <a
+          href="#survey"
+          className="xs-cta xs-shine"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 10,
+            minHeight: 64,
+            padding: "0 18px",
+            borderRadius: 999,
+            background: GOLD_GRAD,
+            color: C.bordeauxDeep,
+            textDecoration: "none",
+            fontFamily: FONT.gothic,
+            fontSize: 16.5,
+            fontWeight: 800,
+            letterSpacing: "0.06em",
+            boxShadow: "0 0 0 3px rgba(197,164,109,0.3), 0 10px 22px rgba(30,6,12,0.45)",
+          }}
+        >
+          理想の身体を、30秒でチェック
+          <span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>
+            ↓
+          </span>
+        </a>
+      </div>
     </header>
   );
 }
