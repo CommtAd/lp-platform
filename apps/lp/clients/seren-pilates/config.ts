@@ -127,10 +127,10 @@ export interface SerenConfig {
 const ASSET = "/clients/seren-pilates";
 
 /**
- * 年代訴求。LP内の「40代から」はすべてここから組み立てている。
+ * 年代訴求。LP内の「30代から」はすべてここから組み立てている。
  * 「35歳」のように書き換えると「35歳からのマシンピラティス」になる。
  */
-export const TARGET_AGE = "40代";
+export const TARGET_AGE = "30代";
 
 const config: SerenConfig = {
   slug: "seren-pilates",
@@ -161,8 +161,9 @@ const config: SerenConfig = {
   },
 
   fv: {
-    /* 顧客撮影（2026/10/30・錦糸町店）。カウンセリング中の1枚。 */
-    hero: { placeholder: "FVメイン写真", src: `${ASSET}/fv-counseling.jpg` },
+    /* 30代訴求に合わせ、明るいレッスン風景（トレーナーが補助するストレッチ）に変更。
+       横長写真なので左寄せで2人の表情を中央に入れ、手前の後ろ頭を外している。 */
+    hero: { placeholder: "FVメイン写真", src: `${ASSET}/hero.jpg`, position: "10% center" },
     catchAge: TARGET_AGE,
     catchAgeSuffix: "からの",
     catchMain: "マシンピラティス",
@@ -242,7 +243,7 @@ const config: SerenConfig = {
         num: "03",
         title: "運動が久しぶりでも\n無理なく始められるマシンピラティス",
         body: "マシンのスプリングが動きを支えてくれるので、筋力や柔軟性に自信がなくても正しいフォームで動けます。運動経験や身体の状態に合わせて負荷を細かく調整し、無理のない範囲から少しずつ進めます。",
-        img: { placeholder: "マシンピラティス", src: `${ASSET}/reason-03-machine.jpg` },
+        img: { placeholder: "マシンピラティス", src: `${ASSET}/hero.jpg`, position: "10% center" },
       },
       {
         num: "04",
