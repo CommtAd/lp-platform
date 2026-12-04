@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import config from "./config";
 import CtaButton from "./CtaButton";
-import { GiftLead, GiftPair, PriceRow } from "./OfferBlocks";
+import { GiftLead, GiftPair, PriceRow, ReserveBy } from "./OfferBlocks";
 import { Bauble, Bow, Crystal, Divider, SnowField, Sparkles } from "./Ornaments";
 import { C, FONT, GOLD_GRAD } from "./theme";
 
@@ -613,8 +613,11 @@ export default function Survey() {
 
           <div
             className="xs-rise"
-            style={{ animationDelay: "1.5s", padding: "24px 20px 30px" }}
+            style={{ animationDelay: "1.5s", padding: "22px 20px 30px" }}
           >
+            <div style={{ marginBottom: 18 }}>
+              <ReserveBy />
+            </div>
             <CtaButton />
           </div>
         </div>
