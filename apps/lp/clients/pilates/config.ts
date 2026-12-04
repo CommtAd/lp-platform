@@ -12,7 +12,7 @@ import type { LPFormField } from "@/components/LPForm";
  * 発火する＝中間指標。広告側の最適化イベントは `Schedule` に向けること。
  * 実装は `SimulationSection.tsx`。
  *
- * **PatternBConfig は使わない。** 参照元（旧 pilates.commitad.com/lp/simulation/）が
+ * **PatternBConfig は使わない。** 参照元（pilates.commitad.com/lp/simulation/）が
  * 「MV → 訴求 → フォーム」だけの極端に短いLPで、パターンBの
  * problem / solution / benefits / advantage / closing を持たないため。
  * 使わないセクションのconfigを残すと「直したのに反映されない」罠になるので、
@@ -20,16 +20,13 @@ import type { LPFormField } from "@/components/LPForm";
  *
  * 配色は参照元から継承: ブランドパープル #C88DC2 / CTA緑 #39BA36。
  * ただし #C88DC2 は白地で 2.6:1 しか出ないため、文字・数字には
- * 深いプラム #4A2F47 を使う（`page.tsx` の PLUM）。
+ * 深いプラム #4A2F47 を使う（`SimulationSection.tsx` の PLUM）。
  */
 
-interface Slot {
-  placeholder: string;
-  src?: string | null;
-  position?: string;
-  /** 画像本来の縦横比（例 "640 / 1225"）。ImageSlot は cover なので、
-      ここを実寸に合わせておけばトリミングされない。 */
-  aspect?: string;
+interface Img {
+  src: string;
+  /** 画像本来の縦横比（例 "640 / 1225"）。 */
+  aspect: string;
 }
 
 export interface PilatesConfig {
@@ -37,43 +34,33 @@ export interface PilatesConfig {
   status?: ClientStatus;
   meta: { title: string; description: string; ogpImage?: string };
 
-  /** CTAの緑。 */
-  cta: string;
-
   /**
-   * FV。**バッジ・見出し・リード・ロゴはすべて MV 画像に焼き込まれている**ため
-   * config には持たない（HTMLで持つと二重表示になる）。文言を変えるには
-   * 画像を差し替える必要がある。
+   * 参照元の画像をそのまま使う（ページ部分は参照元と完全一致・2026-12-04）。
+   * 訴求文言はすべて画像に焼き込まれているので config には持たない。
+   * `aspect` は画像の実寸比。ImageSlot は cover なので実寸に合わせてトリミングを防ぐ。
    */
-  fv: {
-    /** MV画像に無い煽り。画像の下に帯で置く。 */
-    highlight: string;
-    ctaText: string;
-    trust: string[];
-    hero: Slot;
-  };
-
-  /** 「なぜ先に件数が出せるのか」。参照元の point 画像に相当する訴求ブロック。 */
-  reasons: {
-    heading: string;
-    items: { title: string; body: string }[];
+  images: {
+    hero: Img;
+    /** MVに重ねるCTA画像。 */
+    heroCta: Img;
+    point: Img;
+    banner: Img;
+    /** 画面下の追従ボタン。 */
+    follow: Img;
   };
 
   form: {
     heading: string;
     lead: string;
-    /** カードを包む帯の煽り。 */
-    bandLabel?: string;
+    /** カードを包む帯の煽り。参照元どおり後半（big）を一回り大きくする。 */
+    band: { small: string; big: string };
     fields: LPFormField[];
     submitLabel: string;
     disclaimer: string;
     errorMessage: string;
   };
 
-  /** 離脱の核心だけに絞る。数を増やすとLPが伸びる。 */
-  faq: { heading: string; items: { q: string; a: string }[] };
-
-  sticky: { offerText: string; buttonText: string; anchor: string; showAfter?: number };
+  footer: string;
 }
 
 const config: PilatesConfig = {
@@ -88,44 +75,20 @@ const config: PilatesConfig = {
        フィットネスのLPにブライダルのドメインが出る（本番で実測）。 */
     ogpImage: "https://fitness-lp.commitad.com/clients/pilates/mv.jpg",
   },
-  cta: "#39BA36",
-
-  fv: {
-    highlight: "カンタン30秒・完全無料",
-    ctaText: "まずは無料でシミュレーション",
-    trust: ["入力30秒", "費用は一切かかりません", "しつこい営業なし"],
-    hero: {
-      placeholder: "MV（ロゴ・見出し込み）",
-      /* 顧客支給のMV。PC版 mv.jpg は 1920x1000 で、390pxキャンバスに置くと
-         高さ203px＝焼き込まれた見出しが約7pxになり読めないため、同じデザインの
-         縦版 mv-sp.jpg（640x1225）を使う。PC版はOGPに回している。 */
-      src: "/clients/pilates/mv-sp.jpg",
-      aspect: "640 / 1225",
-    },
-  },
-
-  reasons: {
-    heading: "なぜ、先に件数が分かるのか",
-    items: [
-      {
-        title: "ピラティス専門",
-        body: "業種を絞って運用してきたため、どの訴求が刺さるかの見当が最初からついています。",
-      },
-      {
-        title: "エリアごとの実績",
-        body: "商圏の人口構成とレッスン形態から、同条件での獲得実績を引き当てて試算します。",
-      },
-      {
-        title: "制作から運用まで一社",
-        body: "LPと広告を分けないため、数字が動かないときの原因を切り分けられます。",
-      },
-    ],
+  images: {
+    /* PC版 mv.jpg（1920x1000）は390pxキャンバスだと焼き込みの見出しが読めないため
+       スマホ版を使う。PC版はOGPにだけ使っている。 */
+    hero: { src: "/clients/pilates/mv-sp.jpg", aspect: "640 / 1225" },
+    heroCta: { src: "/clients/pilates/btn.png", aspect: "660 / 110" },
+    point: { src: "/clients/pilates/point-sp.jpg", aspect: "640 / 868" },
+    banner: { src: "/clients/pilates/banner-sp.png", aspect: "640 / 596" },
+    follow: { src: "/clients/pilates/btn-follow.png", aspect: "660 / 136" },
   },
 
   form: {
     heading: "ピラティス集客シミュレーション",
-    lead: "貴社の店舗についてご入力ください。\n送信するとその場で集客予測が表示されます。",
-    bandLabel: "カンタン30秒!!",
+    lead: "貴社の店舗についてご入力ください\n入力完了画面で「何件の集客が可能か」を\nご確認いただけます。",
+    band: { small: "カンタン", big: "30秒!!" },
     fields: [
       {
         type: "toggle",
@@ -225,26 +188,7 @@ const config: PilatesConfig = {
     errorMessage: "必須項目をご入力ください。",
   },
 
-  faq: {
-    heading: "よくあるご質問",
-    items: [
-      {
-        q: "集客予測はすぐに見られますか？",
-        a: "はい。フォームを送信いただくと、その場で集客予測が表示されます。ただしエリアや形態によって前提が大きく変わるため、数字だけでは誤解を招きかねません。続けて無料相談をご予約いただければ、その数字の根拠と前提をあわせてご説明します。",
-      },
-      {
-        q: "シミュレーションだけの利用でも大丈夫ですか？",
-        a: "はい、問題ありません。集客予測の確認だけで終えていただいても費用は一切かかりませんし、その後しつこくご連絡することもありません。",
-      },
-    ],
-  },
-
-  sticky: {
-    offerText: "カンタン30秒・無料",
-    buttonText: "無料でシミュレーション",
-    anchor: "#form",
-    showAfter: 400,
-  },
+  footer: "© 2025 rusk Inc.",
 };
 
 export default config;

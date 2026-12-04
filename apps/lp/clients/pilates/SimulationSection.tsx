@@ -31,6 +31,9 @@ const GREEN = "#39BA36";
 const LINE = "#E5E7EB";
 const BODY = "#5C545A";
 const MINCHO = "'Shippori Mincho', 'Hiragino Mincho ProN', serif";
+/** 参照元の `font-serif`（tailwind.config で上書きされた明朝スタック）。 */
+const SERIF =
+  '"Times New Roman", YuMincho, "Hiragino Mincho ProN", "Yu Mincho", "MS PMincho", serif';
 
 /* ── 集客予測ロジック ───────────────────────────────────────────
    顧客指定の条件表（2026-09-01）をそのまま実装している。係数の掛け算ではなく
@@ -441,8 +444,8 @@ export interface SimulationSectionProps {
   submitLabel: string;
   disclaimer: string;
   errorMessage: string;
-  /** カードを包む帯の煽り（例「カンタン30秒!!」）。 */
-  bandLabel?: string;
+  /** カードを包む帯の煽り（例「カンタン」+「30秒!!」）。 */
+  band: { small: string; big: string };
 }
 
 function nl(text: string): ReactNode {
@@ -463,34 +466,30 @@ export default function SimulationSection({
   submitLabel,
   disclaimer,
   errorMessage,
-  bandLabel,
+  band,
 }: SimulationSectionProps) {
   const [step, setStep] = useState(1);
 
   return (
     <>
-      <h2
-        className="relative pb-5 text-center text-[21px] leading-[1.55] font-semibold"
-        style={{ fontFamily: MINCHO, color: PLUM }}
-      >
+      {/* 見出し・リード・帯は参照元と完全一致させている（2026-12-04）。
+          参照元: text-xl font-serif + 下に黒の細罫（w-28・-bottom-5）、リードは leading-relaxed。
+          親の `space-y-14` が3要素の間隔を作る。 */}
+      <h2 className="relative text-center text-xl" style={{ fontFamily: SERIF }}>
         {heading}
         <span
-          className="absolute bottom-0 left-1/2 block h-px w-24 -translate-x-1/2"
-          style={{ background: PURPLE }}
+          className="absolute -bottom-5 left-1/2 block h-px w-28 -translate-x-1/2 bg-black"
           aria-hidden
         />
       </h2>
-      <p className="mt-6 text-center text-[13px] leading-[1.95]" style={{ color: BODY }}>
-        {nl(lead)}
-      </p>
+      <p className="text-center leading-relaxed">{nl(lead)}</p>
 
-      {/* パープルの帯で白カードを包む（既存LPの `bg-secondary` + 白カード） */}
-      <div className="mt-8 overflow-hidden rounded-xl px-2 pb-2" style={{ background: PURPLE }}>
-        {bandLabel && (
-          <div className="py-3 text-center text-[16px] tracking-[0.14em] text-white">
-            {bandLabel}
-          </div>
-        )}
+      {/* パープルの帯で白カードを包む（参照元の `bg-secondary` + 白カード） */}
+      <div className="overflow-hidden rounded-xl p-2 pt-0" style={{ background: PURPLE }}>
+        <div className="my-4 text-center text-lg tracking-widest text-white">
+          {band.small}
+          <span className="text-xl">{band.big}</span>
+        </div>
         <div className="overflow-hidden rounded-xl bg-white">
           <StepBar step={step} />
 
