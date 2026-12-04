@@ -44,7 +44,8 @@ export default function FollowButton({
       <LPCanvas>
         <div className="px-[5%]">
           <a href={href} className="block">
-            <ImageSlot src={src} alt={alt} style={{ width: "100%", aspectRatio: aspect }} />
+            {/* 角が透明なPNG。ImageSlot の下地色が角に透けないよう透明にする。 */}
+            <ImageSlot src={src} alt={alt} style={{ width: "100%", aspectRatio: aspect, background: "transparent" }} />
           </a>
         </div>
       </LPCanvas>
