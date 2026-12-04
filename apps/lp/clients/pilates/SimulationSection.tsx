@@ -228,9 +228,9 @@ function Result({
         <br />
         さらに詳しい分析結果をお伝えします。
         <br />
-        打ち合わせの方法は、
+        Google Meet のURLを記載したメールを
         <br />
-        担当者よりメールでご案内いたします。
+        お送りしましたのでご確認ください。
       </p>
       <dl
         className="flex flex-col gap-2 rounded-2xl bg-white px-4 py-4 text-left"

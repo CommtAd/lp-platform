@@ -11,10 +11,13 @@ import { SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/env";
  * 見た目は rusk-reservation の SlotGrid（週送り＋時間×日付のマス目、◎空き／×不可）
  * を参考にしているが、仕組みは切り離してこの基盤の中だけで完結させている。
  *
- *   - 空き枠 = `config.ts` の `schedule`（曜日・時間帯・刻み・休業日）から生成。
- *   - 埋まった枠 = Supabase `get_booked_slots`。予約の送信は form_data に
- *     date1 / time1 を持つので、そのまま「埋まった枠」として返ってくる
- *     （sakura-shinjuku-sanchome2/3 と同じ仕組み）。
+ *   - 受付枠 = `config.ts` の `schedule`（曜日・時間帯・刻み・休業日）から生成。
+ *   - 埋まった枠 = 担当者の Google カレンダーで予定が入っている時間
+ *     （Edge Function `calendar-busy`）＋ LPで入った予約（`get_booked_slots`）。
+ *     予約は Google カレンダーにも入るので通常は前者だけで足りるが、カレンダー
+ *     連携が止まっていても二重予約にならないよう両方を見ている。
+ *   - 予約時は form-submit が Google 側でもう一度空きを確かめてから、Meet 付きの
+ *     予定を作る（埋まっていたら 409 → LPForm がエラー文を出す）。
  *   - 予約の送信は LPForm（送信先固定）。入力欄なし（`fields: []`）で、
  *     シミュレーションで受け取った顧客情報＋選んだ日時を `initialValues` で渡す。
  *     訪問者は日時を選んで「この日時で予約する」を押すだけ。
@@ -22,8 +25,7 @@ import { SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/env";
  *     発火するので、この LPForm だけ CvEventProvider で包んで Schedule にしている。
  *     シミュレーション送信（Lead）とは event_id が別なので二重計上にはならない。
  *
- * 同じ枠への同時予約は防いでいない（選択時に取り直すだけ）。30分枠1名・BtoBの
- * 流入量では実害がなく、万一重なっても担当者が日程調整で吸収できるため。
+ * 取得に失敗しても予約は止めない（その場合も form-submit の最終確認が効く）。
  */
 
 export interface ScheduleConfig {
@@ -83,26 +85,49 @@ export function formatSlot(date: string, time: string, slotMinutes: number): str
   return `${m}月${d}日（${WEEK[weekday(date)]}）${time}〜${toHHMM(toMin(time) + slotMinutes)}`;
 }
 
-async function fetchBooked(slug: string): Promise<Set<string>> {
-  if (!SUPABASE_URL) return new Set();
-  try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_booked_slots`, {
-      method: "POST",
-      headers: {
-        apikey: SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ p_slug: slug }),
-      cache: "no-store",
-    });
-    if (!res.ok) return new Set();
-    const rows = (await res.json()) as { slot_date: string; slot_time: string }[];
-    return new Set(rows.map((r) => `${r.slot_date}|${r.slot_time}`));
-  } catch {
-    // 取れなくても予約は止めない（全枠を空きとして出す）。
-    return new Set();
-  }
+interface Busy {
+  start: number;
+  end: number;
+}
+
+/** 埋まっている時間帯（ミリ秒）。Google カレンダーの予定＋LPで入った予約。 */
+async function fetchBusy(slug: string, from: string, to: string, slotMinutes: number): Promise<Busy[]> {
+  if (!SUPABASE_URL) return [];
+  const headers = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` };
+
+  const google = fetch(
+    `${SUPABASE_URL}/functions/v1/calendar-busy?${new URLSearchParams({ slug, from, to })}`,
+    { cache: "no-store" },
+  )
+    .then(async (res) => {
+      if (!res.ok) return [];
+      const { busy } = (await res.json()) as { busy: { start: string; end: string }[] };
+      return busy.map((b) => ({ start: Date.parse(b.start), end: Date.parse(b.end) }));
+    })
+    .catch(() => [] as Busy[]);
+
+  const lp = fetch(`${SUPABASE_URL}/rest/v1/rpc/get_booked_slots`, {
+    method: "POST",
+    headers: { ...headers, "Content-Type": "application/json" },
+    body: JSON.stringify({ p_slug: slug }),
+    cache: "no-store",
+  })
+    .then(async (res) => {
+      if (!res.ok) return [];
+      const rows = (await res.json()) as { slot_date: string; slot_time: string }[];
+      return rows.map((r) => {
+        const start = slotStart(r.slot_date, r.slot_time);
+        return { start, end: start + slotMinutes * 60_000 };
+      });
+    })
+    .catch(() => [] as Busy[]);
+
+  return (await Promise.all([google, lp])).flat();
+}
+
+/** 日本時間の "YYYY-MM-DD" + "HH:MM" の開始時刻（ミリ秒）。 */
+function slotStart(date: string, time: string): number {
+  return Date.parse(`${date}T${time}:00+09:00`);
 }
 
 type Cell = "open" | "booked" | "closed";
@@ -124,15 +149,24 @@ export default function BookingCalendar({
   onBooked: (date: string, time: string) => void;
 }) {
   const [page, setPage] = useState(0);
-  const [booked, setBooked] = useState<Set<string> | null>(null);
+  const [busy, setBusy] = useState<Busy[] | null>(null);
   const [selected, setSelected] = useState<{ date: string; time: string } | null>(null);
   const [taken, setTaken] = useState(false);
 
-  useEffect(() => {
-    void fetchBooked(clientSlug).then(setBooked);
-  }, [clientSlug]);
-
   const today = useMemo(todayJST, []);
+  const range = useMemo(
+    () => ({
+      from: new Date(`${today}T00:00:00+09:00`).toISOString(),
+      to: new Date(`${addDays(today, schedule.weeks * DAYS_PER_PAGE)}T00:00:00+09:00`).toISOString(),
+    }),
+    [today, schedule.weeks],
+  );
+  const loadBusy = () => fetchBusy(clientSlug, range.from, range.to, schedule.slotMinutes);
+
+  useEffect(() => {
+    void loadBusy().then(setBusy);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clientSlug, range]);
   const firstBookable = addDays(today, schedule.leadDays);
   const lastPage = schedule.weeks - 1;
 
@@ -154,9 +188,15 @@ export default function BookingCalendar({
     !schedule.weekdays.includes(weekday(date)) ||
     schedule.closedDates.includes(date);
 
+  const isBusy = (list: Busy[], date: string, time: string) => {
+    const start = slotStart(date, time);
+    const end = start + schedule.slotMinutes * 60_000;
+    return list.some((b) => start < b.end && b.start < end);
+  };
+
   const cell = (date: string, time: string): Cell => {
     if (closedDay(date)) return "closed";
-    if (booked?.has(`${date}|${time}`)) return "booked";
+    if (busy && isBusy(busy, date, time)) return "booked";
     return "open";
   };
 
@@ -164,9 +204,9 @@ export default function BookingCalendar({
   const choose = async (date: string, time: string) => {
     setSelected({ date, time });
     setTaken(false);
-    const latest = await fetchBooked(clientSlug);
-    setBooked(latest);
-    if (latest.has(`${date}|${time}`)) {
+    const latest = await loadBusy();
+    setBusy(latest);
+    if (isBusy(latest, date, time)) {
       setSelected(null);
       setTaken(true);
     }
@@ -247,7 +287,7 @@ export default function BookingCalendar({
                 {time}
               </div>
               {days.map((date) => {
-                const state = booked === null ? "closed" : cell(date, time);
+                const state = busy === null ? "closed" : cell(date, time);
                 const isSel = selected?.date === date && selected.time === time;
                 if (state !== "open") {
                   return (
@@ -310,7 +350,7 @@ export default function BookingCalendar({
                 fields={[]}
                 initialValues={{ ...values, date1: selected.date, time1: selected.time }}
                 submitLabel="この日時で予約する"
-                errorMessage="予約できませんでした。通信環境をご確認のうえ、もう一度お試しください。"
+                errorMessage="予約できませんでした。その日時が埋まった可能性があります。別の日時を選び直すか、時間をおいてお試しください。"
                 submitStyle={{
                   height: 56,
                   borderRadius: 12,

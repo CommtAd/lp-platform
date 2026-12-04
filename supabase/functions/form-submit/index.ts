@@ -5,9 +5,20 @@
 //   4. (form_submit のみ) Brevo経由でメール通知: 管理者宛の新規送信通知 +
 //      入力者宛の確認メール（form_data.emailがある場合のみ）。
 //      いずれも失敗しても本処理は継続する（best-effort、リトライなし）。
+//   0. (confirmation_meta.calendar が有効なクライアントの予約のみ) 担当者の Google
+//      カレンダーで空きを確かめ、Meet 付きの予定を作る。埋まっていたら 409 で弾く
+//      （submission は記録しない）。Google 側の失敗では予約を落とさない。
 // See docs/lp-platform-spec.md §7. CommitAd's receiving side is a separate session.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  CALENDAR_CONFIGURED,
+  createMeetEvent,
+  eventIdFor,
+  freeBusy,
+  getEvent,
+  overlaps,
+} from "../_shared/google-calendar.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -385,6 +396,19 @@ interface ConfirmationMeta {
    * top-level ones; anything omitted falls back to them. No effect when unset.
    */
   scheduled?: Omit<ConfirmationMeta, "scheduled">;
+  /**
+   * Book submissions that carry a slot (`form_data.date1` + `time1`, JST) into
+   * the staff member's Google Calendar with a Meet link — see
+   * `_shared/google-calendar.ts`. The Meet URL is added to the submission as
+   * `form_data.meet_url`, so declare it in `formFields` to show it in the mails.
+   */
+  calendar?: {
+    enabled: boolean;
+    /** Length of the meeting; must match the LP's slot length. */
+    durationMinutes: number;
+    /** Event title. Supports {{company}} and {{name}}. */
+    summary: string;
+  };
 }
 
 /** `confirmation_meta` with `scheduled` merged in when this submission booked a slot. */
@@ -599,7 +623,9 @@ function buildConfirmationHtml(params: {
           "===========",
           params.meta.echoHeading ?? "お問い合わせ内容",
           ...renderFormFieldRows(echoFields, params.formData),
-          ...undeclaredFormEntries(echoFields, params.formData).map(
+          ...undeclaredFormEntries(echoFields, params.formData)
+            .filter(([k]) => !STAFF_ONLY_KEYS.has(k))
+            .map(
             ([k, v]) => `${k}: ${v}`,
           ),
           "===========",
@@ -653,6 +679,69 @@ function buildConfirmationSubject(params: {
   const storeLabel = storeInfo?.label ? `${params.clientName}${storeInfo.label}` : undefined;
   if (storeLabel && dt1) return `【ご予約完了】${storeLabel} ${dt1}`;
   return `【${params.clientName}】お申し込みを受け付けました`;
+}
+
+class SlotTaken extends Error {}
+
+/** form_data keys written for staff only — never echoed back to the submitter. */
+const STAFF_ONLY_KEYS = new Set(["calendar_error"]);
+
+/**
+ * 予約を担当者の Google カレンダーに入れる（`confirmation_meta.calendar` が有効な
+ * クライアントの、日時付きの送信のみ）。結果は form_data に書き足す:
+ *   - meet_url       … 成功時の Google Meet のURL
+ *   - calendar_error … Google 側で失敗したとき。予約そのものは落とさず、
+ *                       管理者宛メールで手動対応を促す
+ * 埋まっていた場合だけ "unavailable" を返し、呼び出し側が 409 で弾く。
+ */
+async function bookCalendar(
+  meta: ConfirmationMeta | null,
+  payload: Payload,
+): Promise<"skipped" | "booked" | "unavailable"> {
+  const cal = meta?.calendar;
+  const { date1, time1 } = payload.form_data;
+  if (!cal?.enabled || !date1 || !time1) return "skipped";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date1) || !/^\d{2}:\d{2}$/.test(time1)) return "skipped";
+
+  if (!CALENDAR_CONFIGURED) {
+    payload.form_data.calendar_error = "Googleカレンダー連携が未設定です。予定とMeetを手動で作成してください。";
+    return "booked";
+  }
+
+  const start = new Date(`${date1}T${time1}:00+09:00`).toISOString();
+  const end = new Date(Date.parse(start) + cal.durationMinutes * 60_000).toISOString();
+  const eventId = eventIdFor(payload.event_id);
+  const fields = resolveMeta(meta, payload.form_data).formFields ?? [];
+
+  try {
+    // 同じ送信の再試行なら、作成済みの予定をそのまま使う（自分の予定で「埋まっている」と判定しない）。
+    let event = eventId ? await getEvent(eventId) : null;
+    if (!event) {
+      const busy = await freeBusy(start, end);
+      if (busy.some((b) => overlaps(start, end, b))) throw new SlotTaken();
+      const vars = { company: payload.form_data.company ?? "", name: payload.form_data.name ?? "" };
+      event = await createMeetEvent({
+        eventId,
+        summary: cal.summary.replace(/\{\{(\w+)\}\}/g, (_, k: string) => vars[k as keyof typeof vars] ?? ""),
+        description: [
+          ...renderFormFieldRows(fields.filter((f) => f.name !== "meet_url"), payload.form_data),
+          "",
+          `送信元: ${payload.page_url ?? ""}`,
+        ].join("\n"),
+        start,
+        end,
+        attendeeEmail: payload.form_data.email?.trim() || undefined,
+        attendeeName: payload.form_data.name,
+      });
+    }
+    payload.form_data.meet_url = event.meetUrl;
+    return "booked";
+  } catch (e) {
+    if (e instanceof SlotTaken) return "unavailable";
+    console.error(`[form-submit] calendar booking failed: ${e}`);
+    payload.form_data.calendar_error = "Googleカレンダーへの登録に失敗しました。予定とMeetを手動で作成してください。";
+    return "booked";
+  }
 }
 
 /** 管理者宛通知 + 入力者宛確認メールを送信する（form_submit イベントのみ呼ばれる想定）。 */
@@ -742,6 +831,12 @@ Deno.serve(async (req) => {
 
   if (clientErr) return json({ error: "client lookup failed" }, 500);
   if (!client) return json({ error: "unknown client_slug" }, 404);
+
+  // 予約付きの送信は、記録より先にカレンダーを押さえる。埋まっていたら記録もしない。
+  if (payload.event_type === "form_submit") {
+    const booking = await bookCalendar(client.confirmation_meta, payload);
+    if (booking === "unavailable") return json({ error: "slot unavailable" }, 409);
+  }
 
   // Insert the submission. event_id is the idempotency key (PK), so a retried
   // POST with the same id is ignored rather than double-counted.
