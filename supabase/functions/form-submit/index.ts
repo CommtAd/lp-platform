@@ -377,6 +377,21 @@ interface ConfirmationMeta {
   echoFields?: FormFieldMeta[];
   /** Heading of the submitter's echo block. Defaults to 「お問い合わせ内容」. */
   echoHeading?: string;
+  /**
+   * Overrides applied only to submissions that carry a booked slot
+   * (`form_data.date1`). For LPs that send twice — a lead form first, then a
+   * booking from the same visitor — so the booking mails can say 「予約確定」
+   * while the lead mails keep their own wording. Keys set here replace the
+   * top-level ones; anything omitted falls back to them. No effect when unset.
+   */
+  scheduled?: Omit<ConfirmationMeta, "scheduled">;
+}
+
+/** `confirmation_meta` with `scheduled` merged in when this submission booked a slot. */
+function resolveMeta(meta: ConfirmationMeta | null, formData: Record<string, string>): ConfirmationMeta {
+  const base = meta ?? {};
+  if (!base.scheduled || !formData.date1) return base;
+  return { ...base, ...base.scheduled };
 }
 
 interface FormFieldMeta {
@@ -647,6 +662,7 @@ async function sendNotificationEmails(
 ): Promise<void> {
   const tasks: Promise<void>[] = [];
   const clientName = client.name || payload.client_slug;
+  const meta = resolveMeta(client.confirmation_meta, payload.form_data);
 
   // 通知先が複数ある場合、宛先同士がお互いのアドレスを見えないよう
   // 1通のメールにまとめず、宛先ごとに個別送信する。
@@ -657,12 +673,12 @@ async function sendNotificationEmails(
         fromName: `${clientName} LP通知`,
         subject: buildAdminNotificationSubject(
           payload.form_data,
-          client.confirmation_meta ?? {},
+          meta,
         ),
         htmlContent: buildAdminNotificationHtml({
           formData: payload.form_data,
           utm: payload.utm,
-          meta: client.confirmation_meta ?? {},
+          meta,
           pageUrl: payload.page_url,
         }),
       }).catch((e) => console.error(`[form-submit] admin notify email failed (${notifyEmail}): ${e}`)),
@@ -682,13 +698,13 @@ async function sendNotificationEmails(
         subject: buildConfirmationSubject({
           clientName,
           formData: payload.form_data,
-          meta: client.confirmation_meta ?? {},
+          meta,
         }),
         htmlContent: buildConfirmationHtml({
           clientName,
           submitterName,
           formData: payload.form_data,
-          meta: client.confirmation_meta ?? {},
+          meta,
           pageUrl: payload.page_url,
         }),
       }).catch((e) => console.error(`[form-submit] confirmation email failed: ${e}`)),

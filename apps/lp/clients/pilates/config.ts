@@ -1,14 +1,15 @@
 import type { ClientStatus } from "@shared/index";
 import type { LPFormField } from "@/components/LPForm";
 import type { StyleOption } from "./SimulationSection";
+import type { ScheduleConfig } from "./BookingCalendar";
 
 /**
  * コミットアドforピラティス — 集客シミュレーションLP。
  *
  * 対象: ピラティススタジオのオーナー（BtoB）。Meta広告からのスマホ流入が中心。
- * 導線: 店舗情報入力 → 集客予測を表示 → 同じ画面の下でTimeRex日程予約 → 予約完了。
+ * 導線: 店舗情報入力 → 獲得見込みを表示 → 同じ画面の下で日時を選んで予約 → 予約完了。
  *
- * **最終CVは「TimeRex予約完了」（`Schedule`）で、フォーム送信ではない。**
+ * **最終CVは「予約完了」（`Schedule`）で、シミュレーションの送信ではない。**
  * フォーム送信では LPForm が `clients.meta_cv_event`（fitness既定 = Lead）を
  * 発火する＝中間指標。広告側の最適化イベントは `Schedule` に向けること。
  * 実装は `SimulationSection.tsx`。
@@ -63,6 +64,9 @@ export interface PilatesConfig {
     submitLabel: string;
     errorMessage: string;
   };
+
+  /** 送信後に出す無料相談の予約カレンダー（`BookingCalendar.tsx`）。 */
+  schedule: ScheduleConfig;
 
   footer: string;
 }
@@ -120,6 +124,23 @@ const config: PilatesConfig = {
     ],
     submitLabel: "集客数を確認する",
     errorMessage: "送信に失敗しました。時間をおいて再度お試しください。",
+  },
+
+  /* 無料相談（オンライン30分）の受付枠。担当者の都合に合わせてここを直す。
+     埋まった枠は予約が入った時点で自動的に × になる（get_booked_slots）。 */
+  schedule: {
+    weekdays: [1, 2, 3, 4, 5],
+    open: "10:00",
+    close: "19:00",
+    slotMinutes: 30,
+    leadDays: 1,
+    weeks: 4,
+    /* 祝日・年末年始。過ぎた日付は消してよい。 */
+    closedDates: [
+      "2026-12-29", "2026-12-30", "2026-12-31",
+      "2027-01-01", "2027-01-02", "2027-01-03", "2027-01-11",
+      "2027-02-11", "2027-02-23", "2027-03-22",
+    ],
   },
 
   footer: "© 2025 rusk Inc.",

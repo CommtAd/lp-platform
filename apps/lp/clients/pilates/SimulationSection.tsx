@@ -2,27 +2,27 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import LPForm, { type LPFormField } from "@/components/LPForm";
+import BookingCalendar, { formatSlot, type ScheduleConfig } from "./BookingCalendar";
 
 /**
  * 集客シミュレーション導線。
  *
- * 入力 → 集客予測を表示（同じ画面の下にTimeRex）→ 予約完了、の3ステップ。
+ * 入力 → 獲得見込みを表示（同じ画面の下に予約カレンダー）→ 予約完了。
  *
- * 2026-09-02に「結果は予約完了まで出さない」ゲート方式から変更した（顧客指定）。
- * 先に数字を見せて信頼を作り、その根拠を聞くために予約してもらう組み立て。
- * ゲートに戻す場合は `BookingGate` の未予約分岐から `<ForecastCard>` を外すだけでよい。
+ * 予約はこのLP専用のカレンダー（`BookingCalendar.tsx`・2026-12-04 にTimeRexから
+ * 置き換え）。顧客情報はシミュレーションで受け取ったものを引き継ぐので、
+ * 訪問者は日時を選んで押すだけ。
  *
- * CV設計:
- *   - フォーム送信 → LPForm が `clients.meta_cv_event`（fitness既定 = Lead）を発火。
+ * CV設計（どちらも form_submit として submissions に入る）:
+ *   - シミュレーション送信 → LPForm が `clients.meta_cv_event`（fitness既定 = Lead）を発火。
  *     これは中間指標であって最終CVではない。
- *   - 予約完了 → ここで `Schedule` を発火。**これが最終CV。**
+ *   - 予約 → 予約の LPForm が `Schedule` を発火。**これが最終CV。**
+ *     form_data に date1 / time1 が入るので、通知メールは予約用の文面
+ *     （`confirmation_meta.scheduled`）に切り替わり、枠は get_booked_slots で埋まる。
  *   広告側の最適化イベントは `Schedule` に向けること。
  *
  * 見た目は顧客の既存LPに合わせ、パープルの帯で白カードを包む形にしている。
  */
-
-const TIMEREX_URL = "https://timerex.net/s/ru-sk/74f10a86";
-const TIMEREX_EMBED_SRC = "https://asset.timerex.net/js/embed.js";
 
 const CREAM = "#F9F8F7";
 const PURPLE = "#C88DC2";
@@ -52,7 +52,7 @@ const SERIF =
      「地方の無料体験あり（10〜15件）」を下回る。無料体験の有無を最も強い要因と
      置く指定のため意図どおり。
    - ピラティスのタイプ（style）は結果に影響しない。入力は営業情報として
-     TimeRex と通知メールには引き継がれる。 */
+     予約と通知メールには引き継がれる。 */
 
 /** 無料体験ありのとき最上位になるエリア。 */
 const TOP_AREAS = new Set(["東京都", "愛知県", "大阪府", "福岡県"]);
@@ -104,312 +104,149 @@ function StepBar({ step }: { step: number }) {
   );
 }
 
-/* ── 集客予測カード ─────────────────────────────────────────── */
-
-/**
- * 予測件数の表示。フォーム送信直後（STEP2）と予約完了後（STEP3）の両方で
- * 出すため、同一の見た目になるよう切り出している。
- */
-function ForecastCard({ lo, hi }: { lo: number; hi: number }) {
-  return (
-    <div
-      className="rounded-2xl px-4 py-6 text-center"
-      style={{ background: `linear-gradient(160deg, ${PLUM} 0%, #33203180 100%), ${PLUM}` }}
-    >
-      <p className="text-[10.5px] font-bold tracking-[0.22em] text-white/75">SIMULATION RESULT</p>
-      {/* 数字は白プレート＋深いプラムで置く。ブランドパープル #C88DC2 は
-          白地で 2.6:1 しか出ないため、一番見せたい桁が一番弱い要素になってしまう。 */}
-      <div className="mt-3.5 rounded-xl bg-white px-3.5 py-5">
-        <p className="text-[12.5px]" style={{ color: BODY }}>
-          貴社店舗の場合
-        </p>
-        <p
-          className="mt-1.5 text-[24px] leading-[1.25] font-semibold tabular-nums"
-          style={{ fontFamily: MINCHO, color: PLUM }}
-        >
-          毎月 約<span className="text-[46px]">{lo}</span>〜
-          <span className="text-[46px]">{hi}</span>
-          <span className="text-[20px]">件</span>
-        </p>
-        <p className="mt-1 text-[14px] font-bold" style={{ color: PLUM }}>
-          新規体験予約の獲得が見込めます
-        </p>
-      </div>
-      <p className="mt-3.5 text-[10px] leading-[1.7] text-white/70">
-        ※過去の運用実績等をもとにした参考値であり、成果を保証するものではありません。
-      </p>
-    </div>
-  );
-}
-
-/* ── 予約ステップ（結果表示 + TimeRex） ─────────────────────── */
+/* ── 予約ステップ（獲得見込み + 日時選択） ───────────────────── */
 
 interface BookingGateProps {
+  clientSlug: string;
+  schedule: ScheduleConfig;
   values: Record<string, string>;
   onStep: (step: number) => void;
 }
 
-function BookingGate({ values, onStep }: BookingGateProps) {
-  const [booked, setBooked] = useState(false);
+/**
+ * シミュレーション送信後の画面。獲得見込みを1行で見せ、その場で
+ * 無料相談の日時を選ばせる（2026-12-04・営業指定でTimeRexから置き換え）。
+ * 顧客情報は送信済みのものを引き継ぐので、訪問者は日時を選んで押すだけ。
+ */
+function BookingGate({ clientSlug, schedule, values, onStep }: BookingGateProps) {
+  const [booked, setBooked] = useState<{ date: string; time: string } | null>(null);
   const hostRef = useRef<HTMLDivElement>(null);
-  /** 予測直下のCTAからスクロールで送る先。 */
-  const bookingRef = useRef<HTMLParagraphElement>(null);
-  const bootedRef = useRef(false);
 
-  /* 送信ボタンはフォーム下端にあるため、差し替え直後は肝心の数字が画面外に
-     なりうる。予測まで自動で送る。 */
+  /* 送信ボタンはフォーム下端にあるため、差し替え直後は見込み件数が画面外に
+     なりうる。上端まで自動で送る。 */
   useEffect(() => {
     onStep(2);
     hostRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [onStep]);
 
-  /* 予約完了 = 最終CV。ここでしか Schedule を発火させない。 */
-  const handleBookingComplete = () => {
-    const fbq = (window as unknown as { fbq?: (...a: unknown[]) => void }).fbq;
-    if (typeof fbq === "function") fbq("track", "Schedule");
+  const { lo, hi } = forecast(values);
+
+  /* 予約完了 = 最終CV。Meta の Schedule は予約の LPForm が発火済み
+     （BookingCalendar.tsx）なので、ここでは GA4 だけ送る。 */
+  const handleBooked = (date: string, time: string) => {
     const gtag = (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag;
-    if (typeof gtag === "function") gtag("event", "booking_complete", { method: "timerex" });
-    setBooked(true);
+    if (typeof gtag === "function") gtag("event", "booking_complete", { method: "lp_calendar" });
+    setBooked({ date, time });
     onStep(3);
     hostRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  useEffect(() => {
-    if (booked || bootedRef.current) return;
-
-    type TimerexOptions = {
-      guest_company?: string;
-      guest_name?: string;
-      guest_email?: string;
-      url_params?: Record<string, string>;
-      onBookingComplete?: () => void;
-    };
-    type WithTimerex = { TimerexCalendar?: (o: TimerexOptions) => void };
-
-    const call = () => {
-      /* call() は下の load リスナーとしても登録される。StrictMode の二重実行で
-         リスナーが2本張られるため、ここで弾かないと TimerexCalendar() が2回走り
-         カレンダーが2つ描画される（開発時に実測）。 */
-      if (bootedRef.current) return true;
-      const fn = (window as unknown as WithTimerex).TimerexCalendar;
-      if (typeof fn !== "function") return false;
-      bootedRef.current = true;
-      fn({
-        /* 標準の質問項目に自動転記（全プランで利用可）。二重入力による離脱を防ぐ。
-           カスタム項目（電話番号など）への転記はプレミアム限定なので url_params で送る。 */
-        guest_company: values.company ?? "",
-        guest_name: values.name ?? "",
-        guest_email: values.email ?? "",
-        /* 値は生のまま渡す。embed.js 側でURLエンコードされるため、ここで
-           encodeURIComponent すると二重エンコードになり、予約レコードに
-           "%E6%B8%8B%E8%B0%B7%E5%8C%BA" のような文字列が入る（実測で確認）。 */
-        url_params: {
-          style: values.style ?? "",
-          pref: values.prefecture ?? "",
-          city: values.city ?? "",
-          taiken: values.taiken ?? "",
-          tel: values.tel ?? "",
-        },
-        onBookingComplete: handleBookingComplete,
-      });
-      return true;
-    };
-
-    if (call()) return;
-
-    const existing = document.getElementById("timerex_embed");
-    if (existing) {
-      existing.addEventListener("load", call, { once: true });
-      return;
-    }
-    const s = document.createElement("script");
-    s.id = "timerex_embed";
-    s.src = TIMEREX_EMBED_SRC;
-    s.addEventListener("load", call, { once: true });
-    document.head.appendChild(s);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [booked]);
-
-  const { lo, hi } = forecast(values);
-
-  if (booked) return <Result lo={lo} hi={hi} values={values} />;
+  if (booked) {
+    return (
+      <div ref={hostRef} className="scroll-mt-6">
+        <Result
+          lo={lo}
+          hi={hi}
+          values={values}
+          when={formatSlot(booked.date, booked.time, schedule.slotMinutes)}
+        />
+      </div>
+    );
+  }
 
   return (
-    <div ref={hostRef} className="flex flex-col gap-5 py-6">
+    <div ref={hostRef} className="flex scroll-mt-6 flex-col gap-5 py-6">
+      <div className="rounded-2xl px-4 py-6 text-center" style={{ background: PLUM }}>
+        <p className="text-[11px] tracking-[0.2em]" style={{ color: "#E9D4E6" }}>
+          SIMULATION RESULT
+        </p>
+        <p className="mt-3 text-[15px] font-bold text-white">
+          月
+          <span className="mx-1 text-[34px] leading-none tabular-nums">
+            {lo}〜{hi}
+          </span>
+          件の
+          <br />
+          獲得見込みです！
+        </p>
+        <p className="mt-3 text-[12.5px] leading-[1.8]" style={{ color: "#F3E7F1" }}>
+          担当者より
+          <br />
+          さらに詳しい分析結果をお伝えします
+        </p>
+      </div>
+
+      <p className="text-center text-[14px] font-bold" style={{ color: PLUM }}>
+        ▼ ご希望の日時を選択してください
+      </p>
+
+      <BookingCalendar
+        clientSlug={clientSlug}
+        schedule={schedule}
+        values={{ ...values, forecast: `月${lo}〜${hi}件` }}
+        accent={PURPLE}
+        cta={GREEN}
+        onBooked={handleBooked}
+      />
+    </div>
+  );
+}
+
+/* ── 予約完了 ───────────────────────────────────────────────── */
+
+function Result({
+  lo,
+  hi,
+  values,
+  when,
+}: {
+  lo: number;
+  hi: number;
+  values: Record<string, string>;
+  when: string;
+}) {
+  const recap: [string, string][] = [
+    ["ご予約日時", when],
+    ["企業名", values.company ?? "—"],
+    ["お名前", values.name ? `${values.name} 様` : "—"],
+    ["獲得見込み", `月${lo}〜${hi}件`],
+  ];
+
+  return (
+    <div className="flex flex-col gap-4 py-6 text-center">
       <span
         className="mx-auto flex h-14 w-14 items-center justify-center rounded-full text-[26px] text-white"
         style={{ background: GREEN }}
       >
         ✓
       </span>
-      <p className="text-center text-[17px] font-bold" style={{ color: GREEN }}>
-        シミュレーション完了！
+      <p className="text-[18px] font-bold" style={{ color: PLUM }}>
+        ご予約が完了しました
       </p>
-      <h3
-        className="text-center text-[19px] leading-[1.55] font-semibold"
-        style={{ fontFamily: MINCHO, color: PLUM }}
-      >
-        あなたの店舗の
+      <p className="text-[13px] leading-[1.9]" style={{ color: BODY }}>
+        当日はシミュレーション結果をもとに、
         <br />
-        「集客予測」が算出されました。
-      </h3>
-
-      <ForecastCard lo={lo} hi={hi} />
-
-      {/* 件数を見た直後に動ける人向けの近道。下の訴求ブロックを読まなくても
-          カレンダーへ飛べるようにしている。このLPに遷移先の別ページは無いので
-          リンクではなくスクロールで送る（ボタンは1画面に2つ出るが、上は近道、
-          下はカレンダー本体という役割分担）。 */}
-      <button
-        type="button"
-        onClick={() =>
-          bookingRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
-        }
-        className="flex h-14 w-full items-center justify-center gap-1.5 rounded-xl text-[16px] font-bold text-white"
-        style={{
-          background: GREEN,
-          boxShadow: `0 8px 20px ${GREEN}59`,
-          letterSpacing: "0.04em",
-        }}
-      >
-        勝ちパターンを聞く
-        <span aria-hidden>↓</span>
-      </button>
-
-      {/* 数字を見せたうえで予約に進ませるブロック。予約の動機は「ロック解除」ではなく
-          「この件数をどう取るかの具体策」。文言は営業判断で確定（2026-09-02）。
-
-          ✓リストの見た目は STEP1 の `.lpform-note-items`（LPForm の note）と
-          意図的に揃えている。片方だけ直すと同じLP内で作りが割れるので、
-          見た目を変えるときは両方あわせて直すこと。
-
-          ここで挙げた4項目も `forecast()` の出力とは無関係で、無料相談で人が
-          共有する約束。LP側に実装は無い（config.ts の contactNote と同じ扱い）。 */}
-      <div
-        className="rounded-2xl px-4 py-5 text-center"
-        style={{ border: `1px solid ${PURPLE}`, background: "#FAF4F9" }}
-      >
-        <p
-          className="text-[16px] leading-[1.5] font-semibold"
-          style={{ fontFamily: MINCHO, color: PLUM }}
-        >
-          この件数、あなたの店舗では
-          <br />
-          どうやって獲得する？
-        </p>
-        <p className="mt-2.5 text-[11.5px] leading-[1.85]" style={{ color: BODY }}>
-          この数字を目指すためには、広告だけでなく、
-          <br />
-          クリエイティブ・予約導線・特典設計まで含めた集客設計が重要です！
-        </p>
-
-        <p className="mt-3.5 text-[12.5px] font-bold" style={{ color: PLUM }}>
-          【このページ限定】
-        </p>
-        <p className="mt-1 text-[11.5px] leading-[1.85]" style={{ color: BODY }}>
-          下記より日程をご予約いただいた方には、
-          <br />
-          シミュレーション結果をもとに、
-        </p>
-
-        {/* 淡いピンク地に直接置くとコントラストが足らないので白プレートに載せる。 */}
-        <ul className="mt-2.5 flex flex-col gap-1.5 rounded-xl bg-white px-2.5 py-3 text-left">
-          {[
-            "成果につながりやすい広告クリエイティブ",
-            "来店率を高める広告・予約導線",
-            "入会率を高めるキャンペーン・特典",
-            "あなたの店舗で優先すべき改善ポイント",
-          ].map((item) => (
-            <li
-              key={item}
-              className="flex gap-1 text-[11.5px] leading-[1.6] font-bold"
-              style={{ color: PLUM }}
-            >
-              <span aria-hidden className="shrink-0" style={{ color: PURPLE }}>
-                ✓
-              </span>
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
-
-        <p className="mt-2.5 text-[12.5px] font-bold" style={{ color: PLUM }}>
-          まで具体的にご共有します！
-        </p>
-      </div>
-
-      {/* scroll-mt-6: CTAからのスクロール時に上端へ張り付かないよう余白を持たせる
-          （下書きプレビューの帯にも隠れない）。 */}
-      <p
-        ref={bookingRef}
-        className="scroll-mt-6 text-center text-[14px] font-bold"
-        style={{ color: PLUM }}
-      >
-        ▼ ご希望の日程を選択してください
+        さらに詳しい分析結果をお伝えします。
+        <br />
+        打ち合わせの方法は、
+        <br />
+        担当者よりメールでご案内いたします。
       </p>
-
-      {/* Begin TimeRex Widget */}
-      {/* TimeRexはレイアウトを `window.innerWidth` で決める外部ウィジェットで、
-          キャンバスのzoomの外側＝ブラウザ幅を見る。そのためPC幅で検収すると
-          min-width:550px のPC版が出て、361pxの枠に対し190pxほどはみ出す
-          （実機幅では min-width が0に落ちてモバイル版になり、ほぼ収まる）。
-          **ラッパーを足して逃がす必要はない。** embed.js が `#timerex_calendar`
-          自体に `overflow-x: auto` をインラインで付けるので、横スクロールは
-          ウィジェット側で成立している（scrollWidth 550 / clientWidth 294 で
-          右端まで到達することを実測済み）。自前のスクロールコンテナで包むと
-          入れ子のスクロール領域ができてスワイプが曖昧になるだけ。
-          なおこのブロックはPC幅と実機幅で見た目が一致しない。外部ウィジェットの
-          都合なので、§20の改行一致の検収基準はここには適用できない。 */}
-      <div id="timerex_calendar" data-url={TIMEREX_URL} style={{ minHeight: 60 }} />
-      {/* End TimeRex Widget */}
-    </div>
-  );
-}
-
-/* ── 結果 ───────────────────────────────────────────────────── */
-
-function Result({
-  lo,
-  hi,
-  values,
-}: {
-  lo: number;
-  hi: number;
-  values: Record<string, string>;
-}) {
-  const recap: [string, string][] = [
-    ["ピラティスのタイプ", values.style ?? "—"],
-    ["店舗エリア", `${values.prefecture ?? ""} ${values.city ?? ""}`.trim() || "—"],
-    ["無料体験", values.taiken ?? "—"],
-  ];
-
-  return (
-    <div className="py-6">
-      <ForecastCard lo={lo} hi={hi} />
-
-      <div className="mt-4 rounded-2xl bg-white px-4 py-5" style={{ border: `1px solid ${LINE}` }}>
-        <p
-          className="text-[16px] leading-[1.5] font-semibold"
-          style={{ fontFamily: MINCHO, color: PLUM }}
-        >
-          無料相談のご予約ありがとうございます！
-        </p>
-        <p className="mt-2.5 text-[13px] leading-[1.95]" style={{ color: BODY }}>
-          当日はシミュレーション結果をもとに、店舗の状況に合わせた具体的な集客方法をご提案いたします。
-        </p>
-        <dl className="mt-4 flex flex-col gap-2 pt-3.5" style={{ borderTop: `1px solid ${LINE}` }}>
-          {recap.map(([k, v]) => (
-            <div key={k} className="flex justify-between gap-3 text-[12.5px]">
-              <dt className="shrink-0" style={{ color: "#9A9398" }}>
-                {k}
-              </dt>
-              <dd className="text-right font-bold" style={{ color: PLUM }}>
-                {v}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </div>
+      <dl
+        className="flex flex-col gap-2 rounded-2xl bg-white px-4 py-4 text-left"
+        style={{ border: `1px solid ${LINE}` }}
+      >
+        {recap.map(([k, v]) => (
+          <div key={k} className="flex justify-between gap-3 text-[12.5px]">
+            <dt className="shrink-0" style={{ color: "#9A9398" }}>
+              {k}
+            </dt>
+            <dd className="text-right font-bold" style={{ color: PLUM }}>
+              {v}
+            </dd>
+          </div>
+        ))}
+      </dl>
     </div>
   );
 }
@@ -434,6 +271,8 @@ export interface SimulationSectionProps {
   errorMessage: string;
   /** カードを包む帯の煽り（例「カンタン」+「30秒!!」）。 */
   band: { small: string; big: string };
+  /** 送信後の予約カレンダーの営業時間など。 */
+  schedule: ScheduleConfig;
 }
 
 function nl(text: string): ReactNode {
@@ -506,7 +345,7 @@ function Slider({ index, children }: { index: number; children: ReactNode[] }) {
  * 埋まるまで「次へ進む」は灰色で押せない。参照元との意図的な差は2点だけ:
  *   - 「無料体験の有無」は参照元の自由入力ではなく あり／なし の2択。
  *     `forecast()` がこの値で件数を出し分けるため。
- *   - 送信後は参照元の thanks.php ではなく、その場で集客予測 → TimeRex 予約。
+ *   - 送信後は参照元の thanks.php ではなく、その場で獲得見込み → 日時予約。
  *
  * 送信は STEP3 の LPForm が行う（送信先固定のため）。STEP1・2 の回答は
  * `initialValues` で LPForm に渡し、連絡先と一緒に送られる。LPForm は STEP3 の
@@ -522,6 +361,7 @@ export default function SimulationSection({
   submitLabel,
   errorMessage,
   band,
+  schedule,
 }: SimulationSectionProps) {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState({ style: "", prefecture: "", city: "", taiken: "" });
@@ -734,7 +574,12 @@ export default function SimulationSection({
                           pointerEvents: contactFilled ? "auto" : "none",
                         }}
                         thanks={(values) => (
-                          <BookingGate values={values} onStep={() => setSubmitted(true)} />
+                          <BookingGate
+                            clientSlug={clientSlug}
+                            schedule={schedule}
+                            values={values}
+                            onStep={() => setSubmitted(true)}
+                          />
                         )}
                       />
                       {!submitted && (

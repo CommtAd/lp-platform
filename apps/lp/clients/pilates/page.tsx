@@ -69,6 +69,7 @@ export default function Page() {
               submitLabel={c.form.submitLabel}
               errorMessage={c.form.errorMessage}
               band={c.form.band}
+              schedule={c.schedule}
             />
           </section>
 
