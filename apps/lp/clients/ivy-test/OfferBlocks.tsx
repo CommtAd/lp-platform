@@ -194,3 +194,54 @@ export function GiftLead({ dark = false }: { dark?: boolean }) {
     </div>
   );
 }
+
+/**
+ * 期間限定の条件表示。「予約日が期限内なら、来店日が期間外でも適用」を一目で伝える。
+ * 締切の日付はここ（config.offer.reserveBy）だけで管理する。
+ */
+export function ReserveBy({
+  compact = false,
+  tone = "light",
+}: {
+  compact?: boolean;
+  tone?: "light" | "dark";
+}) {
+  const r = config.offer.reserveBy;
+  const dark = tone === "dark";
+  return (
+    <div
+      style={{
+        textAlign: "center",
+        padding: compact ? "7px 8px 8px" : "11px 12px 12px",
+        border: `1.5px solid ${dark ? C.gold : C.bordeaux}`,
+        borderRadius: 6,
+        background: dark ? "rgba(197,164,109,0.12)" : "rgba(133,44,57,0.05)",
+      }}
+    >
+      <p
+        style={{
+          margin: 0,
+          fontFamily: FONT.mincho,
+          fontWeight: 800,
+          fontSize: compact ? 15 : 18,
+          letterSpacing: "0.04em",
+          color: dark ? C.goldLight : C.bordeaux,
+        }}
+      >
+        {r.lead}
+      </p>
+      <p
+        style={{
+          margin: compact ? "2px 0 0" : "3px 0 0",
+          fontFamily: FONT.gothic,
+          fontWeight: 700,
+          fontSize: compact ? 12 : 13.5,
+          letterSpacing: "0.02em",
+          color: dark ? C.ivory : C.ink,
+        }}
+      >
+        {r.body}
+      </p>
+    </div>
+  );
+}

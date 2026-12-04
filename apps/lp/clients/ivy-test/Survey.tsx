@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import config from "./config";
 import CtaButton from "./CtaButton";
-import { GiftLead, GiftPair, PriceRow } from "./OfferBlocks";
+import { GiftLead, GiftPair, PriceRow, ReserveBy } from "./OfferBlocks";
 import { Bauble, Bow, Crystal, Divider, SnowField, Sparkles } from "./Ornaments";
 import { C, FONT, GOLD_GRAD } from "./theme";
 
@@ -76,7 +76,7 @@ export default function Survey() {
       style={{
         position: "relative",
         background: `radial-gradient(rgba(197,164,109,0.14) 1px, transparent 1.4px) 0 0 / 20px 20px, radial-gradient(130% 70% at 50% 0%, #3B5C4F 0%, ${C.green} 45%, ${C.greenDeep} 100%)`,
-        padding: "52px 18px 56px",
+        padding: "40px 18px 46px",
         overflow: "hidden",
         scrollMarginTop: 0,
       }}
@@ -131,7 +131,7 @@ export default function Survey() {
             position: "relative",
             zIndex: 2,
             textAlign: "center",
-            marginBottom: 24,
+            marginBottom: 14,
           }}
         >
           <p
@@ -141,19 +141,19 @@ export default function Survey() {
               fontFamily: FONT.script,
               fontStyle: "italic",
               fontWeight: 600,
-              fontSize: 21,
-              letterSpacing: "0.12em",
+              fontSize: 18,
+              letterSpacing: "0.1em",
             }}
           >
             Your Ideal Body Survey
           </p>
           <h2
             style={{
-              margin: "10px 0 0",
+              margin: "4px 0 0",
               fontFamily: FONT.mincho,
               fontWeight: 600,
-              fontSize: 24,
-              lineHeight: 1.6,
+              fontSize: 21,
+              lineHeight: 1.45,
               letterSpacing: "0.04em",
               color: C.ivory,
             }}
@@ -166,9 +166,9 @@ export default function Survey() {
           </h2>
           <p
             style={{
-              margin: "14px 0 0",
+              margin: "8px 0 0",
               fontFamily: FONT.gothic,
-              fontSize: 14,
+              fontSize: 13,
               fontWeight: 500,
               letterSpacing: "0.05em",
               color: "rgba(250,245,235,0.9)",
@@ -179,12 +179,12 @@ export default function Survey() {
           <p
             style={{
               display: "inline-block",
-              margin: "12px 0 0",
-              padding: "5px 16px",
+              margin: "8px 0 0",
+              padding: "3px 14px",
               border: `1px solid ${C.gold}`,
               borderRadius: 999,
               fontFamily: FONT.gothic,
-              fontSize: 12.5,
+              fontSize: 12,
               fontWeight: 700,
               letterSpacing: "0.1em",
               color: C.goldLight,
@@ -202,7 +202,7 @@ export default function Survey() {
             zIndex: 2,
             background: `linear-gradient(${C.ivory}, ${C.ivory}) padding-box, ${GOLD_GRAD} border-box`,
             borderRadius: 8,
-            padding: "26px 18px 20px",
+            padding: "16px 14px 14px",
             border: "2.5px solid transparent",
             boxShadow: `0 0 0 4px ${C.green}, 0 0 0 5px rgba(197,164,109,0.55), 0 18px 40px rgba(0,0,0,0.3), 0 0 36px rgba(230,211,166,0.16)`,
           }}
@@ -269,18 +269,18 @@ export default function Survey() {
           <div key={step} className="xs-step">
             <h3
               style={{
-                margin: "18px 0 16px",
+                margin: "12px 0 11px",
                 fontFamily: FONT.mincho,
                 fontWeight: 700,
-                fontSize: 19.5,
-                lineHeight: 1.65,
+                fontSize: 17.5,
+                lineHeight: 1.55,
                 color: C.ink,
                 letterSpacing: "0.02em",
               }}
             >
               {q.question}
             </h3>
-            <div style={{ display: "grid", gap: 10 }}>
+            <div style={{ display: "grid", gap: 7 }}>
               {q.options.map((opt, i) => {
                 const on = picked === i || (picked === null && answers[step] === i);
                 return (
@@ -295,8 +295,8 @@ export default function Survey() {
                       alignItems: "center",
                       gap: 12,
                       width: "100%",
-                      minHeight: 58,
-                      padding: "10px 14px",
+                      minHeight: 48,
+                      padding: "7px 12px",
                       textAlign: "left",
                       cursor: "pointer",
                       borderRadius: 8,
@@ -304,9 +304,9 @@ export default function Survey() {
                       background: on ? C.bordeaux : "#FFFFFF",
                       color: on ? C.ivory : C.ink,
                       fontFamily: FONT.gothic,
-                      fontSize: 15.5,
+                      fontSize: 15,
                       fontWeight: 700,
-                      lineHeight: 1.45,
+                      lineHeight: 1.4,
                       letterSpacing: "0.02em",
                       WebkitTapHighlightColor: "transparent",
                       boxShadow: on
@@ -340,7 +340,7 @@ export default function Survey() {
             </div>
           </div>
 
-          <div style={{ minHeight: 34, marginTop: 12, textAlign: "center" }}>
+          <div style={{ position: "absolute", top: "100%", left: 0, right: 0, marginTop: 10, textAlign: "center" }}>
             {step > 0 && (
               <button
                 type="button"
@@ -353,7 +353,7 @@ export default function Survey() {
                   fontFamily: FONT.gothic,
                   fontSize: 13,
                   fontWeight: 500,
-                  color: C.inkSoft,
+                  color: "rgba(250,245,235,0.85)",
                   textDecoration: "underline",
                   textUnderlineOffset: 3,
                 }}
@@ -613,8 +613,11 @@ export default function Survey() {
 
           <div
             className="xs-rise"
-            style={{ animationDelay: "1.5s", padding: "24px 20px 30px" }}
+            style={{ animationDelay: "1.5s", padding: "22px 20px 30px" }}
           >
+            <div style={{ marginBottom: 18 }}>
+              <ReserveBy />
+            </div>
             <CtaButton />
           </div>
         </div>

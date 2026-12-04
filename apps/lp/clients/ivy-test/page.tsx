@@ -3,7 +3,7 @@ import LPCanvas from "@/components/LPCanvas";
 import ImageSlot from "@/components/ImageSlot";
 import config from "./config";
 import CtaButton from "./CtaButton";
-import { GiftPair, PriceRow } from "./OfferBlocks";
+import { GiftPair, PriceRow, ReserveBy } from "./OfferBlocks";
 import {
   Bow,
   Crystal,
@@ -289,6 +289,9 @@ function Hero() {
         </p>
         <PriceRow size={60} />
 
+        <div style={{ margin: "10px 0 8px" }}>
+          <ReserveBy compact />
+        </div>
         <p
           style={{
             margin: "12px 0 8px",
@@ -649,7 +652,11 @@ function Closing() {
           </div>
         </Reveal>
 
-        <Reveal delay={0.15} style={{ marginTop: 26 }}>
+        <Reveal delay={0.1} style={{ marginTop: 18 }}>
+          <ReserveBy tone="dark" />
+        </Reveal>
+
+        <Reveal delay={0.15} style={{ marginTop: 22 }}>
           <CtaButton noteColor="rgba(250,245,235,0.85)" />
         </Reveal>
       </div>
