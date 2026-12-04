@@ -19,13 +19,13 @@ import {
   getEvent,
   overlaps,
 } from "../_shared/google-calendar.ts";
+import { escapeHtml, formatJaDateTime, sendBrevoEmail } from "../_shared/mail.ts";
+import { type BookingCardMeta, buildCardAdminMail, buildCardCustomerMail } from "../_shared/booking-card.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const COMMITAD_WEBHOOK_URL = Deno.env.get("COMMITAD_WEBHOOK_URL") ?? "";
 const COMMITAD_WEBHOOK_SECRET = Deno.env.get("COMMITAD_WEBHOOK_SECRET") ?? "";
-const BREVO_API_KEY = Deno.env.get("BREVO_API_KEY") ?? "";
-const EMAIL_FROM_ADDRESS = Deno.env.get("EMAIL_FROM_ADDRESS") ?? "no-reply@mail.commitad.com";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -92,14 +92,6 @@ function validate(p: unknown): { ok: true; value: Payload } | { ok: false; error
   };
 }
 
-function escapeHtml(input: string): string {
-  return input
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
 
 /**
  * 行の配列をHTMLの改行に変換する（エスケープ込み）。
@@ -120,40 +112,6 @@ function linesToHtml(lines: string[]): string {
     .join("<br>");
 }
 
-/** Brevo (旧Sendinblue) Transactional Email API 経由でメール送信。失敗時は throw。 */
-async function sendBrevoEmail(params: {
-  toEmail: string;
-  toName?: string;
-  fromName: string;
-  subject: string;
-  htmlContent: string;
-  /** Plain-text alternative. Optional; mail clients fall back to the HTML when omitted. */
-  textContent?: string;
-}): Promise<void> {
-  if (!BREVO_API_KEY) {
-    console.log("[form-submit] BREVO_API_KEY not configured — skipping email send");
-    return;
-  }
-  const res = await fetch("https://api.brevo.com/v3/smtp/email", {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      accept: "application/json",
-      "api-key": BREVO_API_KEY,
-    },
-    body: JSON.stringify({
-      sender: { name: params.fromName, email: EMAIL_FROM_ADDRESS },
-      to: [{ email: params.toEmail, name: params.toName || undefined }],
-      subject: params.subject,
-      htmlContent: params.htmlContent,
-      ...(params.textContent ? { textContent: params.textContent } : {}),
-    }),
-  });
-  if (!res.ok) {
-    const detail = await res.text().catch(() => "");
-    throw new Error(`Brevo API responded ${res.status}: ${detail}`);
-  }
-}
 
 /** "2026-06-01" + "13:00" -> "2026年06月01日 13:00" (zero-padded, no weekday — admin email style). */
 function formatJaDateTimeAdmin(dateStr: string, timeStr?: string): string {
@@ -419,6 +377,11 @@ interface ConfirmationMeta {
     durationMinutes: number;
     /** Event title. Supports {{company}} and {{name}}. */
     summary: string;
+    /**
+     * How long before the start the customer can still reschedule / cancel by
+     * themselves (booking-manage). Defaults to 60.
+     */
+    changeDeadlineMinutes?: number;
   };
 }
 
@@ -519,17 +482,6 @@ function renderLetterLine(line: string, vars: Record<string, string>): string {
   return line.replace(/\{\{(\w+)\}\}/g, (_, key) => vars[key] ?? "");
 }
 
-/** "2026-06-01" + "12:00" -> "2026年6月1日(月) 12:00" (JST calendar date, no TZ conversion). */
-function formatJaDateTime(dateStr: string, timeStr?: string): string | undefined {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
-  if (!m) return undefined;
-  const [, y, mo, d] = m;
-  const weekday = ["日", "月", "火", "水", "木", "金", "土"][
-    new Date(Number(y), Number(mo) - 1, Number(d)).getDay()
-  ];
-  const base = `${y}年${Number(mo)}月${Number(d)}日(${weekday})`;
-  return timeStr ? `${base} ${timeStr}` : base;
-}
 
 function buildConfirmationHtml(params: {
   clientName: string;
@@ -692,194 +644,31 @@ function buildConfirmationSubject(params: {
   return `【${params.clientName}】お申し込みを受け付けました`;
 }
 
-interface BookingCardMeta {
-  /** Shown in the 「メニュー」 row, e.g. 「オンライン無料相談」. */
-  menu: string;
-  /** Shown in the 「所要時間」 row, e.g. 「30分」. Also used to print the end time when `durationMinutes` is set. */
-  durationLabel: string;
-  durationMinutes?: number;
-  /** Shown in the 「場所」 row, e.g. 「オンライン（Google Meet）」. */
-  place?: string;
-  /** Extra form_data rows shown under the fixed ones, in this order (label/value like the rest). */
-  inputFields?: FormFieldMeta[];
-  /** Customer mail: the note block under the button (heading + lines). */
-  noteTitle?: string;
-  noteLines?: string[];
-}
-
-/* ── カード形式の予約メール（rusk-reservation の lib/notifications/templates.ts と同じ見た目） ── */
-
-function cardWrap(title: string, body: string): string {
-  return `<!DOCTYPE html>
-<html lang="ja">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>${escapeHtml(title)}</title>
-</head>
-<body style="margin:0;padding:0;background:#f6f6f6;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue','Hiragino Sans','Yu Gothic',Meiryo,sans-serif;color:#1f1f1f;">
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background:#f6f6f6;">
-  <tr><td align="center" style="padding:24px 12px;">
-    <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="max-width:560px;background:#ffffff;border-radius:8px;border:1px solid #e5e5e5;">
-      <tr><td style="padding:24px;">
-        ${body}
-      </td></tr>
-    </table>
-    <p style="margin:16px 0 0;font-size:11px;color:#999;">
-      このメールは予約システムから自動送信されています
-    </p>
-  </td></tr>
-</table>
-</body>
-</html>`;
-}
-
-function cardButton(href: string, label: string): string {
-  return `<p style="text-align:center;margin:24px 0;">
-  <a href="${escapeHtml(href)}" style="display:inline-block;padding:12px 24px;background:#111;color:#fff;border-radius:6px;text-decoration:none;font-weight:600;font-size:14px;">${escapeHtml(label)}</a>
-</p>`;
-}
-
-interface CardBooking {
-  clientName: string;
-  when: string;
-  rows: [string, string][];
-  meetUrl: string;
-}
-
-function cardBooking(meta: BookingCardMeta, clientName: string, formData: Record<string, string>): CardBooking {
-  const start = formatJaDateTime(formData.date1, formData.time1) ?? formData.date1;
-  let when = start;
-  if (meta.durationMinutes && /^\d{2}:\d{2}$/.test(formData.time1 ?? "")) {
-    const [h, m] = formData.time1.split(":").map(Number);
-    const end = h * 60 + m + meta.durationMinutes;
-    when = `${start}〜${String(Math.floor(end / 60)).padStart(2, "0")}:${String(end % 60).padStart(2, "0")}`;
-  }
-  const rows: [string, string][] = [
-    ["日時", when],
-    ["所要時間", meta.durationLabel],
-    ["メニュー", meta.menu],
-    ...(meta.place ? [["場所", meta.place] as [string, string]] : []),
-    ...(meta.inputFields ?? [])
-      .map((f) => [f.label, formData[f.name] ?? ""] as [string, string])
-      .filter(([, v]) => v),
-  ];
-  return { clientName, when: start, rows, meetUrl: formData.meet_url ?? "" };
-}
-
-function cardDetailsHtml(b: CardBooking): string {
-  const rows = [["予約先", b.clientName] as [string, string], ...b.rows]
-    .map(
-      ([label, value], i) => `
-    <p style="margin:0 0 6px;font-size:12px;color:#888;">${escapeHtml(label)}</p>
-    <p style="margin:0 0 12px;font-size:${i < 2 ? "15px;font-weight:600" : "14px"};white-space:pre-wrap;">${escapeHtml(value)}</p>`,
-    )
-    .join("");
-  return `
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border:1px solid #eee;border-radius:6px;margin:16px 0;">
-  <tr><td style="padding:14px;">${rows}
-  </td></tr>
-</table>`;
-}
-
-function cardDetailsText(b: CardBooking): string {
-  return [["予約先", b.clientName] as [string, string], ...b.rows]
-    .map(([label, value]) => `${label}: ${value}`)
-    .join("\n");
-}
-
-function buildCardCustomerMail(
-  meta: BookingCardMeta,
-  clientName: string,
-  formData: Record<string, string>,
-): { subject: string; html: string; text: string } {
-  const b = cardBooking(meta, clientName, formData);
-  const name = formData.name ?? "";
-  const subject = `【ご予約完了】${clientName} ${b.when}`;
-  const noteHtml = meta.noteLines?.length
-    ? `<p style="margin:0;font-size:12px;color:#666;line-height:1.7;">
-  <strong style="color:#111;">${escapeHtml(meta.noteTitle ?? "【予約の変更・キャンセルについて】")}</strong><br />
-  ${meta.noteLines.map(escapeHtml).join("<br />\n  ")}
-</p>`
-    : "";
-  const html = cardWrap(
-    subject,
-    `
-<h1 style="margin:0 0 8px;font-size:18px;">ご予約ありがとうございます</h1>
-<p style="margin:0 0 16px;font-size:14px;line-height:1.7;">
-  ${escapeHtml(name)} 様<br />
-  以下の内容で予約を承りました。お時間になりましたら、下のボタンからご参加ください。
-</p>
-${cardDetailsHtml(b)}
-${b.meetUrl ? cardButton(b.meetUrl, "Google Meet に参加する") : ""}
-${noteHtml}
-`,
-  );
-  const text = `${name} 様
-
-このたびはご予約ありがとうございます。
-以下の内容で予約を承りました。
-
-${cardDetailsText(b)}
-${b.meetUrl ? `\n▼ Google Meet（お時間になりましたらこちらからご参加ください）\n${b.meetUrl}\n` : ""}${
-    meta.noteLines?.length
-      ? `\n${meta.noteTitle ?? "【予約の変更・キャンセルについて】"}\n${meta.noteLines.join("\n")}\n`
-      : ""
-  }`;
-  return { subject, html, text };
-}
-
-function buildCardAdminMail(
-  meta: BookingCardMeta,
-  clientName: string,
-  formData: Record<string, string>,
-  pageUrl?: string,
-): { subject: string; html: string; text: string } {
-  const b = cardBooking(meta, clientName, formData);
-  const name = formData.name ?? "";
-  const tel = formData.tel ?? "";
-  const email = formData.email ?? "";
-  const company = formData.company ?? "";
-  const subject = `【新規予約】${name}様 ${b.when}`;
-  const calendarError = formData.calendar_error
-    ? `<p style="margin:0 0 16px;padding:10px 12px;font-size:13px;line-height:1.7;color:#b42318;background:#fef3f2;border:1px solid #fecdca;border-radius:6px;">
-  ⚠ ${escapeHtml(formData.calendar_error)}
-</p>`
-    : "";
-  const html = cardWrap(
-    subject,
-    `
-<h1 style="margin:0 0 8px;font-size:18px;">新規予約が入りました</h1>
-${calendarError}
-${cardDetailsHtml(b)}
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border:1px solid #eee;border-radius:6px;margin:16px 0;">
-  <tr><td style="padding:14px;font-size:13px;line-height:1.8;">
-    <strong>お客様情報</strong><br />
-    ${company ? `企業名: ${escapeHtml(company)}<br />` : ""}氏名: ${escapeHtml(name)}<br />
-    電話: ${tel ? `<a href="tel:${escapeHtml(tel)}">${escapeHtml(tel)}</a>` : "未登録"}<br />
-    メール: ${email ? `<a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a>` : "未登録"}
-  </td></tr>
-</table>
-${b.meetUrl ? cardButton(b.meetUrl, "Google Meet を開く") : ""}
-${pageUrl ? `<p style="margin:0;font-size:11px;color:#999;">送信元: ${escapeHtml(pageUrl)}</p>` : ""}
-`,
-  );
-  const text = `新規予約が入りました。
-${formData.calendar_error ? `\n⚠ ${formData.calendar_error}\n` : ""}
-${cardDetailsText(b)}
-
-▼ お客様情報
-${company ? `企業名:  ${company}\n` : ""}氏名:    ${name}
-電話:    ${tel || "未登録"}
-メール:  ${email || "未登録"}
-${b.meetUrl ? `\n▼ Google Meet\n${b.meetUrl}\n` : ""}${pageUrl ? `\n送信元: ${pageUrl}\n` : ""}`;
-  return { subject, html, text };
-}
-
 class SlotTaken extends Error {}
 
 /** form_data keys written for staff only — never echoed back to the submitter. */
-const STAFF_ONLY_KEYS = new Set(["calendar_error"]);
+const STAFF_ONLY_KEYS = new Set(["calendar_error", "booking_token", "calendar_event_id", "booking_status"]);
+
+/**
+ * 予約ごとの操作用トークン（予約の確認・変更・キャンセルのページで使う）。
+ * 推測されないことだけが要件なので、24バイトの乱数を URL セーフな base64 にする。
+ */
+function newBookingToken(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(24));
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+/** 予約の確認・変更・キャンセルのページ。送信元のLPと同じドメインに置く（apps/lp の /[slug]/booking）。 */
+function bookingManageUrl(payload: Payload): string | undefined {
+  const token = payload.form_data.booking_token;
+  if (!token || !payload.page_url) return undefined;
+  try {
+    const origin = new URL(payload.page_url).origin;
+    return `${origin}/${payload.client_slug}/booking?t=${encodeURIComponent(token)}`;
+  } catch {
+    return undefined;
+  }
+}
 
 /**
  * 予約を担当者の Google カレンダーに入れる（`confirmation_meta.calendar` が有効な
@@ -930,6 +719,8 @@ async function bookCalendar(
       });
     }
     payload.form_data.meet_url = event.meetUrl;
+    payload.form_data.calendar_event_id = event.id;
+    payload.form_data.booking_token ??= newBookingToken();
     return "booked";
   } catch (e) {
     if (e instanceof SlotTaken) return "unavailable";
@@ -965,7 +756,7 @@ async function sendNotificationEmails(
     }
     const to = payload.form_data.email?.trim();
     if (to) {
-      const customer = buildCardCustomerMail(card, clientName, payload.form_data);
+      const customer = buildCardCustomerMail(card, clientName, payload.form_data, bookingManageUrl(payload));
       tasks.push(
         sendBrevoEmail({
           toEmail: to,

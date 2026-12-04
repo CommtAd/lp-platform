@@ -59,6 +59,17 @@ export const clientRegistry: Record<
 export const clientSlugs = Object.keys(clientRegistry);
 
 /**
+ * Slug → 予約の確認・変更・キャンセルのページ（`/{slug}/booking?t=…`）。
+ * 予約カレンダーを Google カレンダーと連動させているクライアントだけが持つ
+ * （Edge Function booking-manage・docs/google-calendar-booking.md）。
+ */
+export const clientBookingRegistry: Partial<
+  Record<string, () => Promise<{ default: ComponentType }>>
+> = {
+  "pilates": () => import("./pilates/ManageBooking"),
+};
+
+/**
  * Slug → thank-you page module registry. Optional per client — only clients
  * that pass `thanksHref` to `LPForm` need an entry here; others keep the
  * inline thank-you card and are absent from this map.

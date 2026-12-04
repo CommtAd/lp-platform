@@ -23,6 +23,25 @@ LPの予約カレンダーを、担当者1人の Google カレンダーと連動
 
 `durationMinutes` は LP の `config.ts` → `schedule.slotMinutes` と必ず揃えること。
 
+## お客様による日程変更・キャンセル
+
+予約完了メールの「予約の確認・変更・キャンセル」ボタンから、お客様が自分で操作できる。
+ページは `/{slug}/booking?t=<トークン>`（`apps/lp/app/[slug]/booking`・`clientBookingRegistry`）。
+処理は Edge Function `booking-manage` が受ける。
+
+- **トークン**: 予約時に form-submit が `form_data.booking_token` に入れる推測不能な値。
+  これを知っている人だけが、その予約を操作できる
+- **締め切り**: 開始の `confirmation_meta.calendar.changeDeadlineMinutes` 分前まで（既定60）。
+  過ぎるとページに「招待メールからご返信ください」と出る
+- **日程変更**: Google の予定を新しい時間へ移す（Meet のURLは変わらない）→ `date1` / `time1` を書き換える →
+  変更メールを送る（お客様宛・担当者宛）。変更前の枠は自動で空く
+- **キャンセル**: Google の予定を削除する（お客様にも Google から通知）→ `booking_status = "cancelled"` →
+  キャンセルメールを送る。`get_booked_slots` はキャンセル済みを返さない（0045）
+- ページは LPShell を使わない（広告タグ・ヒートマップを載せない）。検索にも出さない
+
+担当者が Google カレンダー側で予定を動かした・消した場合は、LP側には反映されない
+（お客様が変更すると、消えていた予定は作り直される）。
+
 ## 初期設定（1回だけ・担当者のGoogleアカウントで行う）
 
 前提: 担当者は Google Workspace のアカウント。同意画面を「内部」にできるので、
