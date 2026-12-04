@@ -56,15 +56,17 @@ export default function Page() {
           <ImageSlot src={img.point.src} alt="" style={{ width: "100%", aspectRatio: img.point.aspect }} />
           <ImageSlot src={img.banner.src} alt="" style={{ width: "100%", aspectRatio: img.banner.aspect }} />
 
-          {/* ── シミュレーション ── 参照元 `#contact`（my-20 px-[5%] space-y-14） */}
+          {/* ── シミュレーション ── 参照元 `#contact`（my-20 px-[5%] space-y-14）。
+              フォームの中身も参照元と同じ（`SimulationSection.tsx`）。 */}
           <section id="form" className="my-20 space-y-14 px-[5%]">
             <SimulationSection
               clientSlug={c.slug}
               heading={c.form.heading}
               lead={c.form.lead}
-              fields={c.form.fields}
+              styles={c.form.styles}
+              prefectures={c.form.prefectures}
+              contactFields={c.form.contactFields}
               submitLabel={c.form.submitLabel}
-              disclaimer={c.form.disclaimer}
               errorMessage={c.form.errorMessage}
               band={c.form.band}
             />

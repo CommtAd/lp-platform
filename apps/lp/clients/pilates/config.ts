@@ -1,5 +1,6 @@
 import type { ClientStatus } from "@shared/index";
 import type { LPFormField } from "@/components/LPForm";
+import type { StyleOption } from "./SimulationSection";
 
 /**
  * コミットアドforピラティス — 集客シミュレーションLP。
@@ -54,9 +55,12 @@ export interface PilatesConfig {
     lead: string;
     /** カードを包む帯の煽り。参照元どおり後半（big）を一回り大きくする。 */
     band: { small: string; big: string };
-    fields: LPFormField[];
+    /** STEP1「ピラティスのタイプは？」。value がそのまま送信値になる。 */
+    styles: StyleOption[];
+    prefectures: string[];
+    /** STEP3「貴社の情報」。ここだけ LPForm が描画・送信する。 */
+    contactFields: LPFormField[];
     submitLabel: string;
-    disclaimer: string;
     errorMessage: string;
   };
 
@@ -85,107 +89,37 @@ const config: PilatesConfig = {
     follow: { src: "/clients/pilates/btn-follow.png", aspect: "660 / 136" },
   },
 
+  /* 入力部分は参照元と完全一致（2026-12-04・営業指定）。参照元との差は
+     「無料体験の有無」を あり／なし の2択にしている点だけ（`forecast()` が使うため）。
+     連絡先4項目は参照元どおり必須。2026-09-02 に一度任意にしたが、予約まで
+     進まなかった訪問者の連絡先が残らないため必須に戻した（2026-12-04・営業判断）。 */
   form: {
     heading: "ピラティス集客シミュレーション",
     lead: "貴社の店舗についてご入力ください\n入力完了画面で「何件の集客が可能か」を\nご確認いただけます。",
     band: { small: "カンタン", big: "30秒!!" },
-    fields: [
-      {
-        type: "toggle",
-        name: "style",
-        label: "ピラティスのタイプ",
-        required: true,
-        columns: 2,
-        options: [
-          { value: "マットピラティス", label: "マット" },
-          { value: "マシンピラティス", label: "マシン" },
-          { value: "両方", label: "両方" },
-          { value: "その他", label: "その他" },
-        ],
-      },
-      {
-        type: "select",
-        name: "prefecture",
-        label: "店舗のエリア（都道府県）",
-        required: true,
-        placeholder: "選択してください",
-        options: [
-          "北海道", "青森県", "岩手県", "宮城県", "秋田県", "山形県", "福島県",
-          "茨城県", "栃木県", "群馬県", "埼玉県", "千葉県", "東京都", "神奈川県",
-          "新潟県", "富山県", "石川県", "福井県", "山梨県", "長野県",
-          "岐阜県", "静岡県", "愛知県", "三重県",
-          "滋賀県", "京都府", "大阪府", "兵庫県", "奈良県", "和歌山県",
-          "鳥取県", "島根県", "岡山県", "広島県", "山口県",
-          "徳島県", "香川県", "愛媛県", "高知県",
-          "福岡県", "佐賀県", "長崎県", "熊本県", "大分県", "宮崎県", "鹿児島県", "沖縄県",
-        ].map((p) => ({ value: p, label: p })),
-      },
-      {
-        type: "text",
-        name: "city",
-        label: "市区町村",
-        optionalTag: "任意",
-        placeholder: "例：渋谷区",
-      },
-      {
-        type: "toggle",
-        name: "taiken",
-        label: "無料体験の有無",
-        required: true,
-        columns: 2,
-        options: [
-          { value: "あり", label: "あり" },
-          { value: "なし", label: "なし" },
-        ],
-      },
-      /* 連絡先4項目の前に、入力する意味を伝える説明ブロックを置く。
-         文言は営業判断で確定（2026-09-02）。
-
-         **重要: ここで挙げた4項目はLP上の数値では出ない。**
-         `forecast()` が見るのは taiken と prefecture だけで、連絡先も市区町村も
-         件数を一切動かさない（同じ体験有無・同じ都道府県なら必ず同じ件数が出る）。
-         とくに「想定CPA・獲得件数」はLPに一切実装がなく、画面に出るのは
-         `forecast()` のレンジだけ。したがってこの4項目は**無料相談で人が提示する
-         約束**であり、LPの表示で満たされるものではない。
-         この文言のままLPだけを触る場合、実装の追加は不要（表示は変わらない）。
-         逆に「入力すると画面の予測が変わる」ように見せたくなったら、先に条件表
-         （顧客指定・2026-09-01）の改訂が必要。 */
-      {
-        type: "note",
-        name: "contactNote",
-        label: "店舗情報をご入力いただくと、より詳しい集客予測がわかります！",
-        body: "入力内容をもとに、あなたの店舗に合わせて",
-        items: [
-          "店舗に合った集客方法",
-          "狙うべきユーザー層",
-          "体験予約を増やす改善ポイント",
-          "想定CPA・獲得件数",
-        ],
-        outro: "まで、詳しくチェックできます。",
-      },
-      /* 連絡先4項目は任意（2026-09-02・顧客指定）。集客予測の算出に必要な入力
-         （style / prefecture / taiken）は上でぜんぶ必須にしてあるので、予測は
-         連絡先が空でも出せる。氏名とメールは後段の TimeRex 予約フォームが改めて
-         必須で取るため、ここで必須にすると二重入力になり、予測を見る前の離脱要因
-         になる。入力があれば TimeRex へ自動転記される
-         （`SimulationSection.tsx` の guest_* / url_params）。
-         **予約まで進まなかった訪問者は連絡先が残らない**点に注意。
-         フォーム送信のLeadは件数の指標としてのみ使い、リストとしては使えない。 */
-      {
-        type: "text",
-        name: "company",
-        label: "企業名・店舗名",
-        optionalTag: "任意",
-        placeholder: "例：株式会社コミットアド",
-      },
-      { type: "text", name: "name", label: "ご担当者名", optionalTag: "任意", placeholder: "例：山田 太郎" },
-      { type: "email", name: "email", label: "メールアドレス", optionalTag: "任意", placeholder: "例：info@example.com" },
-      { type: "tel", name: "tel", label: "電話番号", optionalTag: "任意", placeholder: "例：0312345678" },
+    styles: [
+      { value: "マットピラティス", image: "/clients/pilates/step1-opt1.png" },
+      { value: "マシンピラティス", image: "/clients/pilates/step1-opt2.png" },
+      { value: "その他", image: "/clients/pilates/step1-opt3.png" },
     ],
-    submitLabel: "結果を見る",
-    disclaimer:
-      "ご入力内容は無料相談のご案内にのみ使用します。\n算出される件数は運用実績をもとにした参考値であり、成果を保証するものではありません。",
-    errorMessage: "必須項目をご入力ください。",
+    prefectures: [
+      "北海道", "青森県", "岩手県", "宮城県", "秋田県", "山形県", "福島県",
+      "茨城県", "栃木県", "群馬県", "埼玉県", "千葉県", "東京都", "神奈川県",
+      "新潟県", "富山県", "石川県", "福井県", "山梨県", "長野県",
+      "岐阜県", "静岡県", "愛知県", "三重県",
+      "滋賀県", "京都府", "大阪府", "兵庫県", "奈良県", "和歌山県",
+      "鳥取県", "島根県", "岡山県", "広島県", "山口県",
+      "徳島県", "香川県", "愛媛県", "高知県",
+      "福岡県", "佐賀県", "長崎県", "熊本県", "大分県", "宮崎県", "鹿児島県", "沖縄県",
+    ],
+    contactFields: [
+      { type: "text", name: "company", label: "企業名", required: true },
+      { type: "text", name: "name", label: "氏名", required: true },
+      { type: "email", name: "email", label: "メールアドレス", required: true },
+      { type: "tel", name: "tel", label: "電話番号", required: true },
+    ],
+    submitLabel: "集客数を確認する",
+    errorMessage: "送信に失敗しました。時間をおいて再度お試しください。",
   },
 
   footer: "© 2025 rusk Inc.",
