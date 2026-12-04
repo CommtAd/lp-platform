@@ -37,22 +37,23 @@ LPの予約カレンダーを、担当者1人の Google カレンダーと連動
    アプリケーションの種類に **デスクトップ アプリ** を選ぶ
 5. 表示された **クライアント ID** と **クライアント シークレット** を控える
 
-### 2. 担当者のリフレッシュトークンを取る
+### 2. 担当者の許可と Supabase への保存
 
-リポジトリ直下で実行する。
-
-```bash
-GOOGLE_CLIENT_ID='xxxx.apps.googleusercontent.com' GOOGLE_CLIENT_SECRET='xxxx' npx tsx scripts/google-calendar-auth.ts
-```
-
-表示されたURLを開き、**予約を入れたいカレンダーの持ち主（担当者本人）** でログインして許可する。
-ターミナルに `supabase secrets set ...` のコマンドが出るので、それを実行する。
-
-担当者のメインカレンダー以外（共有カレンダーなど）に入れたい場合は、あわせて次も設定する。
+先に、CommitAd_rusk 組織のアカウントで Supabase CLI にログインしておく（`supabase login`）。
+そのうえでリポジトリ直下で実行し、聞かれる順に入力する。
 
 ```bash
-supabase secrets set GOOGLE_CALENDAR_ID='xxxx@group.calendar.google.com'
+npx tsx scripts/google-calendar-auth.ts
 ```
+
+1. 手順1でダウンロードした JSON のパスを入れる（ターミナルにドラッグ＆ドロップで可）。
+   JSON が無ければ空のまま Enter を押し、クライアントIDとシークレットを手入力する（シークレットは画面に表示されない）
+2. ブラウザが開くので、**予約を入れたいカレンダーの持ち主（担当者本人）** でログインし、すべて許可する
+3. 予約を入れるカレンダーを聞かれる。メインカレンダーなら空のまま Enter、共有カレンダーなら
+   そのカレンダーID（`xxxx@group.calendar.google.com`）を入れる
+4. 「保存しますか？」で `y` を入れると、`supabase secrets set` まで自動で実行される
+
+リフレッシュトークンは画面に出ず、Supabase へ直接渡される。
 
 ### 3. 関数をデプロイし、設定を流す（この順番で）
 
