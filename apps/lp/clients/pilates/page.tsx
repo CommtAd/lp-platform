@@ -43,18 +43,24 @@ export default function Page() {
               style={{ width: "100%", aspectRatio: img.hero.aspect }}
               loading="eager"
             />
+            {/* ボタン画像（PNG）は角が透明。ImageSlot の下地色（#EDE8DE）が角に透けて
+                四角く見えるので、透過PNGには background: transparent を渡す。 */}
             <a href="#form" className="absolute bottom-[20%] left-1/2 block w-[90%] -translate-x-1/2">
               <ImageSlot
                 src={img.heroCta.src}
                 alt="今すぐ集客を始める"
-                style={{ width: "100%", aspectRatio: img.heroCta.aspect }}
+                style={{ width: "100%", aspectRatio: img.heroCta.aspect, background: "transparent" }}
                 loading="eager"
               />
             </a>
           </div>
 
           <ImageSlot src={img.point.src} alt="" style={{ width: "100%", aspectRatio: img.point.aspect }} />
-          <ImageSlot src={img.banner.src} alt="" style={{ width: "100%", aspectRatio: img.banner.aspect }} />
+          <ImageSlot
+            src={img.banner.src}
+            alt=""
+            style={{ width: "100%", aspectRatio: img.banner.aspect, background: "transparent" }}
+          />
 
           {/* ── シミュレーション ── 参照元 `#contact`（my-20 px-[5%] space-y-14）。
               フォームの中身も参照元と同じ（`SimulationSection.tsx`）。 */}

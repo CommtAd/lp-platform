@@ -428,3 +428,8 @@ enabled = true
 # form-submit と同じく JWT 検証を切らないと、LP からの GET が 401 になる。
 [functions.calendar-busy]
 verify_jwt = false
+
+# 予約の確認・変更・キャンセル（お客様がメールのリンクから開くページが呼ぶ）。
+# 認証はトークン（予約ごとの推測不能な値）で行うので、JWT 検証は切る。
+[functions.booking-manage]
+verify_jwt = false

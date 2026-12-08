@@ -139,3 +139,55 @@ export async function createMeetEvent(params: {
 export function overlaps(aStart: string, aEnd: string, b: BusyInterval): boolean {
   return Date.parse(aStart) < Date.parse(b.end) && Date.parse(b.start) < Date.parse(aEnd);
 }
+
+/**
+ * 予定を削除する（お客様の予約キャンセル）。`sendUpdates: "all"` なので、お客様にも
+ * Google からキャンセル通知が届く。担当者がすでに消していた場合（404/410）も成功扱い。
+ */
+export async function deleteEvent(eventId: string): Promise<void> {
+  const res = await google(
+    `/calendars/${encodeURIComponent(CALENDAR_ID)}/events/${eventId}?sendUpdates=all`,
+    { method: "DELETE" },
+  );
+  if (res.ok || res.status === 404 || res.status === 410) return;
+  throw new Error(`google events.delete ${res.status}: ${await res.text()}`);
+}
+
+/**
+ * 予定の時間だけを動かす（お客様の日程変更）。Meet のURLはそのまま残る。
+ * 担当者が予定を消していた場合は null を返す（呼び出し側で作り直す）。
+ */
+export async function moveEvent(eventId: string, start: string, end: string): Promise<MeetEvent | null> {
+  const res = await google(
+    `/calendars/${encodeURIComponent(CALENDAR_ID)}/events/${eventId}?sendUpdates=all&conferenceDataVersion=1`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({
+        start: { dateTime: start, timeZone: "Asia/Tokyo" },
+        end: { dateTime: end, timeZone: "Asia/Tokyo" },
+      }),
+    },
+  );
+  if (res.status === 404 || res.status === 410) return null;
+  if (!res.ok) throw new Error(`google events.patch ${res.status}: ${await res.text()}`);
+  const e = await res.json();
+  return e.status === "cancelled" ? null : toMeetEvent(e);
+}
+
+/**
+ * 指定の時間帯に、`excludeEventId` 以外の予定が入っているか。
+ * 日程変更では自分の予定が元の時間を埋めているので、freeBusy では判定できない
+ * （中身が見えないため自分の予定を除けない）。予定一覧から自分を除いて数える。
+ * 「空き時間として表示」の予定（transparent）は freeBusy と同じく数えない。
+ */
+export async function hasOtherEvents(timeMin: string, timeMax: string, excludeEventId?: string): Promise<boolean> {
+  const params = new URLSearchParams({ timeMin, timeMax, singleEvents: "true", maxResults: "50" });
+  const res = await google(`/calendars/${encodeURIComponent(CALENDAR_ID)}/events?${params}`);
+  if (!res.ok) throw new Error(`google events.list ${res.status}: ${await res.text()}`);
+  const body = (await res.json()) as {
+    items?: { id: string; status?: string; transparency?: string }[];
+  };
+  return (body.items ?? []).some(
+    (e) => e.id !== excludeEventId && e.status !== "cancelled" && e.transparency !== "transparent",
+  );
+}

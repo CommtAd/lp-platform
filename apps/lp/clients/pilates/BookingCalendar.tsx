@@ -132,27 +132,27 @@ function slotStart(date: string, time: string): number {
 
 type Cell = "open" | "booked" | "closed";
 
-export default function BookingCalendar({
+/**
+ * 週送りのマス目（◎/×）だけの部品。予約（下の BookingCalendar）と、
+ * 予約の日程変更（ManageBooking.tsx）の両方で使う。
+ * 埋まり状況の取得と、選んだ瞬間の取り直しまでをここで持つ。
+ */
+export function SlotPicker({
   clientSlug,
   schedule,
-  values,
   accent,
-  cta,
-  onBooked,
+  selected,
+  onSelect,
 }: {
   clientSlug: string;
   schedule: ScheduleConfig;
-  /** シミュレーションで送信済みの値。予約にもそのまま載せる。 */
-  values: Record<string, string>;
   accent: string;
-  cta: string;
-  onBooked: (date: string, time: string) => void;
+  selected: { date: string; time: string } | null;
+  onSelect: (slot: { date: string; time: string } | null) => void;
 }) {
   const [page, setPage] = useState(0);
   const [busy, setBusy] = useState<Busy[] | null>(null);
-  const [selected, setSelected] = useState<{ date: string; time: string } | null>(null);
   const [taken, setTaken] = useState(false);
-
   const today = useMemo(todayJST, []);
   const range = useMemo(
     () => ({
@@ -202,12 +202,12 @@ export default function BookingCalendar({
 
   /* 選んだ瞬間に取り直し、他の人に先を越されていたら選ばせない。 */
   const choose = async (date: string, time: string) => {
-    setSelected({ date, time });
+    onSelect({ date, time });
     setTaken(false);
     const latest = await loadBusy();
     setBusy(latest);
     if (isBusy(latest, date, time)) {
-      setSelected(null);
+      onSelect(null);
       setTaken(true);
     }
   };
@@ -328,6 +328,38 @@ export default function BookingCalendar({
           申し訳ありません。その枠はたった今埋まりました。別の日時をお選びください。
         </p>
       )}
+
+    </div>
+  );
+}
+
+export default function BookingCalendar({
+  clientSlug,
+  schedule,
+  values,
+  accent,
+  cta,
+  onBooked,
+}: {
+  clientSlug: string;
+  schedule: ScheduleConfig;
+  /** シミュレーションで送信済みの値。予約にもそのまま載せる。 */
+  values: Record<string, string>;
+  accent: string;
+  cta: string;
+  onBooked: (date: string, time: string) => void;
+}) {
+  const [selected, setSelected] = useState<{ date: string; time: string } | null>(null);
+
+  return (
+    <div>
+      <SlotPicker
+        clientSlug={clientSlug}
+        schedule={schedule}
+        accent={accent}
+        selected={selected}
+        onSelect={setSelected}
+      />
 
       {selected ? (
         <div className="mt-5 rounded-xl px-4 py-4" style={{ background: MUTED_BG }}>

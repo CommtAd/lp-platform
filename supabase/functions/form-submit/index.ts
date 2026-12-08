@@ -19,13 +19,13 @@ import {
   getEvent,
   overlaps,
 } from "../_shared/google-calendar.ts";
+import { escapeHtml, formatJaDateTime, sendBrevoEmail } from "../_shared/mail.ts";
+import { type BookingCardMeta, buildCardAdminMail, buildCardCustomerMail } from "../_shared/booking-card.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const COMMITAD_WEBHOOK_URL = Deno.env.get("COMMITAD_WEBHOOK_URL") ?? "";
 const COMMITAD_WEBHOOK_SECRET = Deno.env.get("COMMITAD_WEBHOOK_SECRET") ?? "";
-const BREVO_API_KEY = Deno.env.get("BREVO_API_KEY") ?? "";
-const EMAIL_FROM_ADDRESS = Deno.env.get("EMAIL_FROM_ADDRESS") ?? "no-reply@mail.commitad.com";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -92,14 +92,6 @@ function validate(p: unknown): { ok: true; value: Payload } | { ok: false; error
   };
 }
 
-function escapeHtml(input: string): string {
-  return input
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
 
 /**
  * 行の配列をHTMLの改行に変換する（エスケープ込み）。
@@ -120,37 +112,6 @@ function linesToHtml(lines: string[]): string {
     .join("<br>");
 }
 
-/** Brevo (旧Sendinblue) Transactional Email API 経由でメール送信。失敗時は throw。 */
-async function sendBrevoEmail(params: {
-  toEmail: string;
-  toName?: string;
-  fromName: string;
-  subject: string;
-  htmlContent: string;
-}): Promise<void> {
-  if (!BREVO_API_KEY) {
-    console.log("[form-submit] BREVO_API_KEY not configured — skipping email send");
-    return;
-  }
-  const res = await fetch("https://api.brevo.com/v3/smtp/email", {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      accept: "application/json",
-      "api-key": BREVO_API_KEY,
-    },
-    body: JSON.stringify({
-      sender: { name: params.fromName, email: EMAIL_FROM_ADDRESS },
-      to: [{ email: params.toEmail, name: params.toName || undefined }],
-      subject: params.subject,
-      htmlContent: params.htmlContent,
-    }),
-  });
-  if (!res.ok) {
-    const detail = await res.text().catch(() => "");
-    throw new Error(`Brevo API responded ${res.status}: ${detail}`);
-  }
-}
 
 /** "2026-06-01" + "13:00" -> "2026年06月01日 13:00" (zero-padded, no weekday — admin email style). */
 function formatJaDateTimeAdmin(dateStr: string, timeStr?: string): string {
@@ -402,12 +363,25 @@ interface ConfirmationMeta {
    * `_shared/google-calendar.ts`. The Meet URL is added to the submission as
    * `form_data.meet_url`, so declare it in `formFields` to show it in the mails.
    */
+  /**
+   * Card-style booking mails (the rusk-reservation layout: grey page, white
+   * card, label/value rows, one black button) for submissions with a booked
+   * slot. Replaces both the admin notification and the submitter confirmation
+   * for those submissions; everything else keeps the regular format. Usually
+   * set inside `scheduled`.
+   */
+  bookingCard?: BookingCardMeta;
   calendar?: {
     enabled: boolean;
     /** Length of the meeting; must match the LP's slot length. */
     durationMinutes: number;
     /** Event title. Supports {{company}} and {{name}}. */
     summary: string;
+    /**
+     * How long before the start the customer can still reschedule / cancel by
+     * themselves (booking-manage). Defaults to 60.
+     */
+    changeDeadlineMinutes?: number;
   };
 }
 
@@ -508,17 +482,6 @@ function renderLetterLine(line: string, vars: Record<string, string>): string {
   return line.replace(/\{\{(\w+)\}\}/g, (_, key) => vars[key] ?? "");
 }
 
-/** "2026-06-01" + "12:00" -> "2026年6月1日(月) 12:00" (JST calendar date, no TZ conversion). */
-function formatJaDateTime(dateStr: string, timeStr?: string): string | undefined {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
-  if (!m) return undefined;
-  const [, y, mo, d] = m;
-  const weekday = ["日", "月", "火", "水", "木", "金", "土"][
-    new Date(Number(y), Number(mo) - 1, Number(d)).getDay()
-  ];
-  const base = `${y}年${Number(mo)}月${Number(d)}日(${weekday})`;
-  return timeStr ? `${base} ${timeStr}` : base;
-}
 
 function buildConfirmationHtml(params: {
   clientName: string;
@@ -684,7 +647,28 @@ function buildConfirmationSubject(params: {
 class SlotTaken extends Error {}
 
 /** form_data keys written for staff only — never echoed back to the submitter. */
-const STAFF_ONLY_KEYS = new Set(["calendar_error"]);
+const STAFF_ONLY_KEYS = new Set(["calendar_error", "booking_token", "calendar_event_id", "booking_status"]);
+
+/**
+ * 予約ごとの操作用トークン（予約の確認・変更・キャンセルのページで使う）。
+ * 推測されないことだけが要件なので、24バイトの乱数を URL セーフな base64 にする。
+ */
+function newBookingToken(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(24));
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+/** 予約の確認・変更・キャンセルのページ。送信元のLPと同じドメインに置く（apps/lp の /[slug]/booking）。 */
+function bookingManageUrl(payload: Payload): string | undefined {
+  const token = payload.form_data.booking_token;
+  if (!token || !payload.page_url) return undefined;
+  try {
+    const origin = new URL(payload.page_url).origin;
+    return `${origin}/${payload.client_slug}/booking?t=${encodeURIComponent(token)}`;
+  } catch {
+    return undefined;
+  }
+}
 
 /**
  * 予約を担当者の Google カレンダーに入れる（`confirmation_meta.calendar` が有効な
@@ -735,6 +719,8 @@ async function bookCalendar(
       });
     }
     payload.form_data.meet_url = event.meetUrl;
+    payload.form_data.calendar_event_id = event.id;
+    payload.form_data.booking_token ??= newBookingToken();
     return "booked";
   } catch (e) {
     if (e instanceof SlotTaken) return "unavailable";
@@ -752,6 +738,39 @@ async function sendNotificationEmails(
   const tasks: Promise<void>[] = [];
   const clientName = client.name || payload.client_slug;
   const meta = resolveMeta(client.confirmation_meta, payload.form_data);
+
+  // 予約（日時付き）でカード形式が設定されていれば、両方のメールをそちらで送る。
+  const card = meta.bookingCard && payload.form_data.date1 ? meta.bookingCard : undefined;
+  if (card) {
+    const admin = buildCardAdminMail(card, clientName, payload.form_data, payload.page_url);
+    for (const notifyEmail of client.notify_emails ?? []) {
+      tasks.push(
+        sendBrevoEmail({
+          toEmail: notifyEmail,
+          fromName: `【予約通知】${clientName}`,
+          subject: admin.subject,
+          htmlContent: admin.html,
+          textContent: admin.text,
+        }).catch((e) => console.error(`[form-submit] admin booking email failed (${notifyEmail}): ${e}`)),
+      );
+    }
+    const to = payload.form_data.email?.trim();
+    if (to) {
+      const customer = buildCardCustomerMail(card, clientName, payload.form_data, bookingManageUrl(payload));
+      tasks.push(
+        sendBrevoEmail({
+          toEmail: to,
+          toName: payload.form_data.name,
+          fromName: clientName,
+          subject: customer.subject,
+          htmlContent: customer.html,
+          textContent: customer.text,
+        }).catch((e) => console.error(`[form-submit] customer booking email failed: ${e}`)),
+      );
+    }
+    if (tasks.length > 0) await Promise.all(tasks);
+    return;
+  }
 
   // 通知先が複数ある場合、宛先同士がお互いのアドレスを見えないよう
   // 1通のメールにまとめず、宛先ごとに個別送信する。
