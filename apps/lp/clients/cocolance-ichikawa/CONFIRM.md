@@ -8,7 +8,7 @@
 |---|---|---|---|
 | A1 | ダッシュボードに slug `cocolance-ichikawa` の枠を作成（業種 = fitness） | 未確認。ローカルに Supabase の env が無ければ `check-slug-sync` はスキップされる。枠が無いとタグが一切入らない | ダッシュボード |
 | A2 | **hacomono の体験予約URL** | 顧客指示でページ内フォームを削除し、全CTAを予約ボタンにした。URLは未設定（空のあいだは最終CTAへのページ内リンク）。公式HPの導線は公式LINE（`https://lin.ee/ReoZxOo`）だが流用していない | `reserve.url`（1か所で全CTA・追従CTAに反映。外部URLは新しいタブで開く） |
-| A3 | **口コミ特典（ピラティスソックス）の対象媒体と規約** | 「口コミのご記入で」として特典03に掲載中（FV以外）。公式HPには記載なし。**Googleマップ（ビジネスプロフィール）は口コミへの見返り提供をポリシーで禁止**しているため、Googleが対象なら掲載不可。媒体確定まで公開しないこと | `campaign.reviewGift.enabled` を `false` にすると全箇所から消える |
+| A3 | ~~口コミ特典（ピラティスソックス）の対象媒体と規約~~ **解決済み（2026-12-08）** | 顧客指示で削除。「Google口コミ記載で物品プレゼント」はGoogleのガイドライン違反のため、**デジタル上（LP・広告CR）での記載は一切禁止**。店頭での案内のみ可。復活させないこと | `campaign.reviewGift` ごと削除済み |
 | A4 | Metaピクセル / GTM の設定 | ダッシュボードのタグ設定で注入。**予約完了（CV）は hacomono 側で起きるため、LPでは撃たない。** LPで取れるのはCTAクリック（`reserve_click`（dataLayer）/ `ReserveClick`（fbq）、`cta_position` 付き）まで＝中間指標 | ダッシュボード |
 | A5 | 予約完了の計測 | hacomono の予約完了ページにMetaピクセル／GTMを入れられるか（hacomono の管理画面のタグ設定）。入れられない場合、Meta広告の最適化はLP側のCTAクリックまでになる | hacomono・広告運用 |
 
@@ -46,5 +46,5 @@
 
 - 予約URLが決まったら `reserve.url` に入れる。全CTAが新しいタブで hacomono を開き、クリック計測はそのまま動く。
 - ページ内フォームは持たないため、`scripts/check-rules.ts` の FORM_EXEMPT に登録済み。
-- 口コミ特典を止めるときは `campaign.reviewGift.enabled: false`（特典・最終CTAから消える。FVには元々出していない）。
+- 口コミ記載での物品プレゼントはLPに載せない（A3。顧客指示で禁止）。
 - 電話番号（公式: 047-707-3811）は指示書に無いため未掲載。載せる場合は `trackEvent('tel_tap', slug)` を付ける。
