@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { setPublishState, updateClientRecord, updateCustomDomain } from "../../actions";
+import ConfirmButton from "../../members/ConfirmButton";
+import { deleteClientRecord, setPublishState, updateClientRecord, updateCustomDomain } from "../../actions";
 import { getDomainStatus, type DomainStatus } from "@/lib/vercel-domains";
 import {
   DEFAULT_META_CV_EVENT,
@@ -36,6 +37,7 @@ export default async function ClientDetailPage({
   const update = updateClientRecord.bind(null, client.id);
   const publish = setPublishState.bind(null, client.id, "published");
   const unpublish = setPublishState.bind(null, client.id, "unpublished");
+  const remove = deleteClientRecord.bind(null, client.id);
   const domainUpdate = updateCustomDomain.bind(null, client.id);
   const domainStatus = client.custom_domain ? await getDomainStatus(client.custom_domain) : null;
   // 独自ドメインがあればそちら、無ければ業種で fitness-lp / bridal-lp に振り分ける。
@@ -285,6 +287,22 @@ export default async function ClientDetailPage({
           設定を保存
         </button>
       </form>
+
+      {client.status !== "published" ? (
+        <form action={remove} className="mt-6 rounded-lg border border-red-200 bg-white p-5">
+          <h2 className="text-sm font-semibold text-red-700">この顧客を削除</h2>
+          <p className="mt-1 text-xs text-neutral-500">
+            CVデータ・ヒートマップも一緒に消えます。元に戻せません。
+            {client.custom_domain ? " 独自ドメインの登録も外れます。" : ""}
+          </p>
+          <ConfirmButton
+            message={`「${client.name}」を削除します。CVデータとヒートマップも消え、元に戻せません。よろしいですか？`}
+            className="mt-3 rounded-md border border-red-300 px-3 py-1.5 text-sm font-medium text-red-700 transition hover:bg-red-50"
+          >
+            削除する
+          </ConfirmButton>
+        </form>
+      ) : null}
     </main>
   );
 }
