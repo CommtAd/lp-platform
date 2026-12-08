@@ -28,7 +28,7 @@ import config, { type Benefit, type Slot } from "./config";
  *      重要な文字は画像に焼き込まない。余白は8pxの倍数。
  *   4. 指示書の禁止事項に合わせ、グラデーション・影・グラスモーフィズム・英語キッカー・絵文字は使わない。
  *      セクションごとに写真とテキストの組み方を変え、同じカードを並べ続けない。
- *   5. 口コミ特典は `campaign.reviewGift.enabled` で一括で出し入れする（規約確認待ち）。
+ *   5. 口コミ記載での物品プレゼントはデジタル上での訴求禁止（顧客指示・Googleのポリシー）。LPに載せない。
  */
 
 const c = config;
@@ -68,7 +68,6 @@ const SERIF_CSS = "https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@
  */
 const RESERVE_HREF = c.reserve.url || "#reserve";
 const isExternal = /^https?:\/\//.test(RESERVE_HREF);
-const rg = c.campaign.reviewGift;
 
 /**
  * フォーカスリング（黒＋黄の二重線。デジタル庁デザインシステムと同じ考え方で、どの地色でも見える）。
@@ -321,8 +320,8 @@ function Num({ label, num, color = C.deep }: { label: string; num: string; color
 /* ── ページ ─────────────────────────────────────────────── */
 
 export default function Page() {
-  const benefits: Benefit[] = [c.campaign.trial, c.campaign.admission, ...(rg.enabled ? [rg] : [])];
-  const faqItems = c.faq.items.filter((f) => rg.enabled || !f.reviewGiftOnly);
+  const benefits: Benefit[] = [c.campaign.trial, c.campaign.admission];
+  const faqItems = c.faq.items;
 
   return (
     <LPShell clientSlug={c.slug} fallback={{ name: c.meta.title, status: c.status }}>
@@ -501,7 +500,7 @@ export default function Page() {
                   {c.brand.access}
                 </p>
 
-                {/* キャンペーン（メイン訴求と0円を最も目立たせる。特典03はFVには載せない） */}
+                {/* キャンペーン（メイン訴求と0円を最も目立たせる。特典は01・02の2つ） */}
                 <div style={{ marginTop: S.md, background: C.white, border: `1px solid ${C.line}`, padding: `0 ${S.md}px` }}>
                   {[c.campaign.trial, c.campaign.admission].map((b, i) => (
                     <div
@@ -848,43 +847,6 @@ export default function Page() {
                     </li>
                   ))}
                 </ul>
-                <table
-                  style={{
-                    width: "100%",
-                    marginTop: S.lg,
-                    borderCollapse: "collapse",
-                    fontSize: 15,
-                    lineHeight: 1.6,
-                    tableLayout: "fixed",
-                  }}
-                >
-                  <caption style={{ textAlign: "left", fontSize: T.lead, fontWeight: 700, color: C.ink, paddingBottom: S.sm }}>
-                    {c.beginner.compare.heading}
-                  </caption>
-                  <thead>
-                    <tr>
-                      <th scope="col" style={{ width: 64 }} />
-                      <th scope="col" style={{ padding: "10px 6px", background: C.deep, color: C.white, fontWeight: 700 }}>
-                        パーソナル
-                      </th>
-                      <th scope="col" style={{ padding: "10px 6px", background: C.linen, color: C.ink, fontWeight: 700 }}>
-                        グループ
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {c.beginner.compare.rows.map((r) => (
-                      <tr key={r.label} style={{ borderBottom: `1px solid ${C.line}` }}>
-                        <th scope="row" style={{ padding: "12px 4px", textAlign: "left", fontWeight: 700, color: C.mute }}>
-                          {r.label}
-                        </th>
-                        <td style={{ padding: "12px 8px", background: C.sand, fontWeight: 700, color: C.ink }}>{r.personal}</td>
-                        <td style={{ padding: "12px 8px", color: C.body }}>{r.group}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                <p style={{ margin: `${S.sm}px 0 0`, fontSize: T.small, lineHeight: 1.7, color: C.mute }}>{c.beginner.compare.note}</p>
               </div>
             </Section>
 

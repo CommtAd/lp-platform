@@ -62,11 +62,6 @@ export interface CocolanceConfig {
     heading: string;
     trial: Benefit;
     admission: Benefit;
-    /**
-     * 口コミ特典。**対象媒体の規約確認が済むまで公開前必須の確認項目（CONFIRM.md A3）。**
-     * `enabled: false` にすると特典03がLP全体（FV・特典・最終CTA・FAQ）から消える。
-     */
-    reviewGift: Benefit & { enabled: boolean };
     plus: string;
     reassurance: string[];
     priceNote: string;
@@ -103,7 +98,6 @@ export interface CocolanceConfig {
     body: string[];
     photo: Slot;
     merits: string[];
-    compare: { heading: string; rows: { label: string; personal: string; group: string }[]; note: string };
   };
 
   amenities: {
@@ -157,7 +151,7 @@ export interface CocolanceConfig {
     mapUrl: string;
   };
 
-  faq: { heading: string; items: { q: string; a: string; reviewGiftOnly?: boolean }[] };
+  faq: { heading: string; items: { q: string; a: string }[] };
 
   closing: { heading: string; tags: string; photo: Slot };
 
@@ -217,13 +211,6 @@ const config: CocolanceConfig = {
       condition: "体験当日のご入会で",
       regular: "33,000",
       now: "0円",
-    },
-    reviewGift: {
-      enabled: true,
-      label: "特典03",
-      title: "ピラティスソックス",
-      condition: "口コミのご記入で",
-      now: "プレゼント",
     },
     plus: "解剖学・運動学に基づく姿勢分析も無料",
     reassurance: ["手ぶらOK", "お子様連れOK", "無理な勧誘なし"],
@@ -388,16 +375,6 @@ const config: CocolanceConfig = {
       "周りを気にせず質問できる",
       "自分のペースでレッスンできる",
     ],
-    compare: {
-      heading: "パーソナルとグループの違い",
-      rows: [
-        { label: "指導", personal: "あなた一人に合わせて", group: "参加者全体に向けて" },
-        { label: "ペース", personal: "自分のペースで", group: "クラスの進行に合わせて" },
-        { label: "質問", personal: "その場で気軽に", group: "レッスンの前後に" },
-        { label: "空間", personal: "完全個室", group: "ほかの参加者と一緒" },
-      ],
-      note: "大勢で楽しめるグループにも良さがあります。初めての方や、自分の身体に合わせて進めたい方にはパーソナルがおすすめです。",
-    },
   },
 
   amenities: {
