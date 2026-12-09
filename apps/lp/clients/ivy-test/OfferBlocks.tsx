@@ -1,39 +1,25 @@
 import config from "./config";
-import { C, FONT } from "./theme";
+import { Medal, RibbonTag, RuledLabel } from "./Heading";
+import { C, CARD_GRAD, FONT } from "./theme";
 
 /**
  * キャンペーン表示の共通部品（FV／回答完了画面／クロージングで使い回す）。
  * 金額は本番LP（ivy-fujisawa）と同じ「通常4,500円 → 初回0円」。
- * 0円は最大の要素として置く。飾りは付けず、文字の大小と余白で見せる。
+ * 入会特典は「体験後にご入会された方が対象」と必ず併記する（config.offer.note）。
  */
 
 /** 通常4,500円 → 0円。 */
-export function PriceRow({
-  tone = "light",
-  size = 88,
-}: {
-  tone?: "light" | "dark";
-  size?: number;
-}) {
-  const dark = tone === "dark";
+export function PriceRow({ size = 64 }: { size?: number }) {
   const o = config.offer;
   return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: 16,
-      }}
-    >
-      <div style={{ textAlign: "center", flexShrink: 0 }}>
+    <div style={{ display: "flex", alignItems: "flex-end", gap: 8 }}>
+      <div style={{ paddingBottom: size * 0.14, lineHeight: 1.3 }}>
         <div
           style={{
             fontFamily: FONT.gothic,
-            fontSize: 12,
+            fontSize: 11,
             fontWeight: 500,
-            letterSpacing: "0.1em",
-            color: dark ? "rgba(255,255,255,0.85)" : C.inkSoft,
+            color: C.inkSoft,
           }}
         >
           通常
@@ -41,53 +27,33 @@ export function PriceRow({
         <div
           style={{
             fontFamily: FONT.gothic,
-            fontSize: 16,
+            fontSize: 14,
             fontWeight: 500,
-            color: dark ? "rgba(255,255,255,0.85)" : C.inkSoft,
+            color: C.inkSoft,
             textDecoration: "line-through",
-            textDecorationThickness: "1px",
+            textDecorationColor: C.red,
             whiteSpace: "nowrap",
           }}
         >
           {o.was.replace("通常", "")}
         </div>
       </div>
-      <span
-        aria-hidden="true"
-        style={{
-          display: "block",
-          width: 9,
-          height: 9,
-          borderTop: `1.5px solid ${dark ? C.white : C.inkSoft}`,
-          borderRight: `1.5px solid ${dark ? C.white : C.inkSoft}`,
-          transform: "rotate(45deg)",
-          flexShrink: 0,
-        }}
-      />
-      <div
-        style={{
-          display: "flex",
-          alignItems: "baseline",
-          lineHeight: 1,
-          color: dark ? C.white : C.blue,
-        }}
-      >
+      <div style={{ display: "flex", alignItems: "baseline", lineHeight: 0.9, color: C.red }}>
         <span
           style={{
             fontFamily: FONT.serifEn,
-            fontWeight: 600,
+            fontWeight: 700,
             fontSize: size,
-            letterSpacing: "-0.02em",
           }}
         >
           {o.now}
         </span>
         <span
           style={{
-            fontFamily: FONT.gothic,
+            fontFamily: FONT.mincho,
             fontWeight: 700,
-            fontSize: size * 0.26,
-            marginLeft: 4,
+            fontSize: size * 0.34,
+            marginLeft: 2,
           }}
         >
           {o.nowUnit}
@@ -97,46 +63,43 @@ export function PriceRow({
   );
 }
 
-/** 入会特典 1 / 2。白い面に細い罫だけ。 */
-export function GiftPair({ compact = false }: { compact?: boolean }) {
-  // 白いカードなので、地が深緑でもそのまま使える。
+/** 入会特典 1 / 2。 */
+export function GiftPair() {
   return (
-    <div
-      style={{
-        display: "grid",
-        gridTemplateColumns: "1fr 1fr",
-        gap: 8,
-      }}
-    >
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
       {config.offer.gifts.map((g) => (
         <div
           key={g.no}
           style={{
-            padding: compact ? "10px 6px 11px" : "14px 6px 15px",
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
+            minHeight: 58,
+            padding: "7px 6px 8px",
             textAlign: "center",
             background: C.white,
             border: `1px solid ${C.line}`,
-            borderRadius: 6,
+            borderRadius: 4,
           }}
         >
           <div
             style={{
-              fontFamily: FONT.gothic,
+              fontFamily: FONT.mincho,
               fontWeight: 700,
-              fontSize: 11.5,
-              letterSpacing: "0.12em",
-              color: C.holly,
+              fontSize: 11,
+              letterSpacing: "0.1em",
+              color: C.red,
             }}
           >
             {g.no}
           </div>
           <div
             style={{
-              marginTop: 3,
+              marginTop: 2,
               fontFamily: FONT.gothic,
               fontWeight: 700,
-              fontSize: compact ? 14 : 15,
-              lineHeight: 1.5,
+              fontSize: 13,
+              lineHeight: 1.4,
               color: C.ink,
               whiteSpace: "pre-line",
             }}
@@ -149,72 +112,143 @@ export function GiftPair({ compact = false }: { compact?: boolean }) {
   );
 }
 
-/** 「さらに、ご入会で…」の小見出し。 */
-export function GiftLead({ dark = false }: { dark?: boolean }) {
-  return (
-    <p
-      style={{
-        margin: 0,
-        textAlign: "center",
-        fontFamily: FONT.gothic,
-        fontWeight: 700,
-        fontSize: 14,
-        lineHeight: 1.6,
-        letterSpacing: "0.04em",
-        color: dark ? C.white : C.ink,
-      }}
-    >
-      {config.offer.giftLead}
-    </p>
-  );
-}
-
 /**
- * 期間限定の条件表示。「予約日が期限内なら、来店日が期間外でも適用」を一目で伝える。
- * 締切の日付はここ（config.offer.reserveBy）だけで管理する。
+ * キャンペーンのカード。生成りのカード＋金の二重罫、右上に期間のリボンタグ、
+ * 左に金のメダル、右に「初回体験レッスン 通常4,500円 → 0円」。
  */
-export function ReserveBy({
-  compact = false,
-  tone = "light",
-}: {
-  compact?: boolean;
-  tone?: "light" | "dark";
-}) {
-  const r = config.offer.reserveBy;
-  const dark = tone === "dark";
+export function OfferCard({ gifts = true }: { gifts?: boolean }) {
+  const o = config.offer;
   return (
     <div
       style={{
-        textAlign: "center",
-        padding: compact ? "9px 8px 10px" : "12px 12px 13px",
-        borderRadius: 6,
-        background: dark ? "rgba(255,255,255,0.14)" : C.mist,
+        position: "relative",
+        padding: "24px 14px 14px",
+        background: CARD_GRAD,
+        border: `1px solid ${C.gold}`,
+        borderRadius: 8,
+        boxShadow: `inset 0 0 0 3px ${C.ivory}, inset 0 0 0 4px rgba(201,169,97,0.45), 0 6px 18px rgba(90,70,40,0.14)`,
       }}
     >
+      <div style={{ position: "absolute", top: -12, right: -6 }}>
+        <RibbonTag head={o.ribbon.head}>{o.ribbon.text}</RibbonTag>
+      </div>
+
+      <RuledLabel>{o.cardLabel}</RuledLabel>
+
+      <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 10 }}>
+        <Medal lines={o.medal} />
+        <div style={{ minWidth: 0 }}>
+          <p
+            style={{
+              margin: 0,
+              fontFamily: FONT.mincho,
+              fontWeight: 600,
+              fontSize: 12.5,
+              letterSpacing: "0.04em",
+              color: C.inkSoft,
+            }}
+          >
+            {o.sublabel}
+          </p>
+          <p
+            style={{
+              display: "inline-block",
+              margin: "2px 0 0",
+              paddingBottom: 2,
+              fontFamily: FONT.mincho,
+              fontWeight: 700,
+              fontSize: 21,
+              letterSpacing: "0.06em",
+              color: C.ink,
+              borderBottom: `1px solid ${C.gold}`,
+            }}
+          >
+            {o.label}
+          </p>
+          <div style={{ marginTop: 6 }}>
+            <PriceRow />
+          </div>
+        </div>
+      </div>
+
+      {gifts && (
+        <>
+          <p
+            style={{
+              margin: "12px 0 6px",
+              textAlign: "center",
+              fontFamily: FONT.mincho,
+              fontWeight: 700,
+              fontSize: 13,
+              letterSpacing: "0.06em",
+              color: C.goldText,
+            }}
+          >
+            {o.giftLead}
+          </p>
+          <GiftPair />
+        </>
+      )}
+
       <p
         style={{
-          margin: 0,
+          margin: "8px 0 0",
+          textAlign: "center",
           fontFamily: FONT.gothic,
-          fontWeight: 700,
-          fontSize: compact ? 15 : 16.5,
-          letterSpacing: "0.04em",
-          color: dark ? C.white : C.blue,
-        }}
-      >
-        {r.lead}
-      </p>
-      <p
-        style={{
-          margin: "2px 0 0",
-          fontFamily: FONT.gothic,
+          fontSize: 10.5,
           fontWeight: 500,
-          fontSize: compact ? 12 : 13,
-          letterSpacing: "0.02em",
-          color: dark ? C.white : C.ink,
+          lineHeight: 1.6,
+          color: C.inkSoft,
+          whiteSpace: "pre-line",
         }}
       >
-        {r.body}
+        {o.cardNote}
       </p>
+    </div>
+  );
+}
+
+/** 回答完了画面の「キャンペーン概要」2×2。 */
+export function InfoGrid() {
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+      {config.offer.info.map((it) => (
+        <div
+          key={it.k}
+          style={{
+            padding: "10px 8px 11px",
+            textAlign: "center",
+            background: C.white,
+            border: `1px solid ${C.line}`,
+            borderRadius: 4,
+          }}
+        >
+          <div
+            style={{
+              fontFamily: FONT.mincho,
+              fontWeight: 700,
+              fontSize: 12,
+              letterSpacing: "0.08em",
+              color: C.goldText,
+            }}
+          >
+            {it.k}
+          </div>
+          <div
+            style={{
+              marginTop: 4,
+              fontFamily: FONT.gothic,
+              fontWeight: 700,
+              fontSize: 13,
+              lineHeight: 1.5,
+              color: C.ink,
+              whiteSpace: "pre-line",
+            }}
+          >
+            {it.v}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
