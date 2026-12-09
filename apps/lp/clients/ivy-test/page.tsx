@@ -61,7 +61,7 @@ function GoldBar() {
 function Points() {
   const p = c.points;
   return (
-    <section style={{ background: "#FDFBF7", padding: "52px 20px 52px" }}>
+    <section style={{ background: C.skyPale, padding: "52px 20px 52px" }}>
       <Reveal>
         <SectionTitle script={p.script}>{p.heading}</SectionTitle>
       </Reveal>
@@ -78,7 +78,7 @@ function Points() {
               aspectRatio: "3 / 4",
               borderRadius: 6,
               overflow: "hidden",
-              border: `1px solid ${C.gold}`,
+              border: `1px solid ${C.skyLine}`,
             }}
           />
           <ImageSlot
@@ -92,7 +92,7 @@ function Points() {
               aspectRatio: "3 / 4",
               borderRadius: 6,
               overflow: "hidden",
-              border: `1px solid ${C.gold}`,
+              border: `1px solid ${C.skyLine}`,
             }}
           />
         </div>
@@ -108,8 +108,8 @@ function Points() {
                   gap: 14,
                   padding: "16px 16px 17px",
                   background: C.white,
-                  border: `1px solid ${C.line}`,
-                  borderTop: `2px solid ${C.gold}`,
+                  border: `1px solid ${C.skyLine}`,
+                  borderTop: `2px solid ${C.sky}`,
                   borderRadius: 4,
                 }}
               >
@@ -121,7 +121,7 @@ function Points() {
                     fontWeight: 600,
                     fontSize: 30,
                     lineHeight: 1,
-                    color: C.goldMid,
+                    color: C.sky,
                   }}
                 >
                   {it.num}
@@ -244,7 +244,7 @@ function Store() {
                   fontFamily: FONT.mincho,
                   fontSize: 13,
                   fontWeight: 700,
-                  color: C.goldText,
+                  color: C.skyText,
                 }}
               >
                 {row.k}
@@ -303,7 +303,7 @@ function Store() {
             fontFamily: FONT.gothic,
             fontSize: 14,
             fontWeight: 700,
-            color: C.red,
+            color: C.skyText,
             textUnderlineOffset: 4,
           }}
         >
@@ -320,7 +320,7 @@ function Footer() {
   return (
     <footer
       style={{
-        background: C.cream,
+        background: C.skyPale,
         color: C.inkSoft,
         padding: "34px 22px 34px",
         textAlign: "center",
@@ -371,7 +371,7 @@ export default function Page() {
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       {/* キャンバスの外側。地色を画面いっぱいに敷くためのビューポート高さは、
           キャンバス外なので拡大縮小の影響を受けない唯一の例外（CLAUDE.md §17）。 */}
-      <div className="xs-root" style={{ background: "#EFE8DC", minHeight: "100vh" }}>
+      <div className="xs-root" style={{ background: "#E6EEF4", minHeight: "100vh" }}>
         <LPCanvas background={C.cream} boxShadow="0 0 24px rgba(60,40,20,0.10)">
           <Survey />
           <GoldBar />
