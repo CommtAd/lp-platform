@@ -42,6 +42,8 @@ const config = {
 
   hero: {
     kicker: "CHRISTMAS CAMPAIGN",
+    /** 写真の左下に重ねるラベル。 */
+    photoTag: "Christmas 2026",
     copy: ["マシンピラティスを", "はじめるなら、", "クリスマスキャンペーン中に。"],
     sub: "藤沢駅から徒歩5分。完全個室のマンツーマンで、\nはじめての方も自分のペースで受けられます。",
     photo: {
@@ -111,6 +113,7 @@ const config = {
   },
 
   result: {
+    kicker: "MERRY CHRISTMAS",
     heading: "ご回答ありがとうございました",
     copy: ["気になることは、体験レッスンで", "インストラクターにご相談ください。"],
     offerKicker: "CHRISTMAS CAMPAIGN",
@@ -149,8 +152,8 @@ const config = {
   },
 
   closing: {
-    kicker: "TRIAL LESSON",
-    heading: ["まずは初回体験から"],
+    kicker: "CHRISTMAS CAMPAIGN",
+    heading: ["この冬、まずは初回体験から"],
     body: "レッスンは1回50分。\nお身体の状態を伺いながら進めます。",
   },
 

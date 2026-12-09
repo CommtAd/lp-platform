@@ -11,6 +11,7 @@ export default function CtaButton({
   note = true,
   noteColor = C.inkSoft,
   compact = false,
+  onDark = false,
 }: {
   marginTop?: number;
   /** ボタン下の「通常4,500円の体験レッスンが、初回0円」。 */
@@ -18,7 +19,10 @@ export default function CtaButton({
   noteColor?: string;
   /** FVなど、他の要素を主役にしたい場所で使う小さめの寸法。注記も出さない。 */
   compact?: boolean;
+  /** 深緑のキャンペーン枠の中に置くとき。白いボタンにする。 */
+  onDark?: boolean;
 }) {
+  const fg = onDark ? C.pine : C.white;
   return (
     <div style={{ marginTop, textAlign: "center" }}>
       <a
@@ -34,8 +38,8 @@ export default function CtaButton({
           minHeight: compact ? 52 : 58,
           padding: "0 40px",
           borderRadius: 999,
-          background: C.blue,
-          color: C.white,
+          background: onDark ? C.white : C.blue,
+          color: fg,
           textDecoration: "none",
           fontFamily: FONT.gothic,
           fontSize: compact ? 15.5 : 16.5,
@@ -53,8 +57,8 @@ export default function CtaButton({
             width: 8,
             height: 8,
             marginTop: -4,
-            borderTop: `1.5px solid ${C.white}`,
-            borderRight: `1.5px solid ${C.white}`,
+            borderTop: `1.5px solid ${fg}`,
+            borderRight: `1.5px solid ${fg}`,
             transform: "rotate(45deg)",
           }}
         />
