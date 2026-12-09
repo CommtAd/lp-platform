@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import config from "./config";
 import CtaButton from "./CtaButton";
-import { Kicker } from "./Heading";
+import { Holly, Kicker } from "./Heading";
 import { GiftLead, GiftPair, PriceRow, ReserveBy } from "./OfferBlocks";
 import { C, FONT } from "./theme";
 
@@ -267,8 +267,9 @@ export default function Survey() {
       ) : (
         <div className="xs-fade" style={{ ...card, overflow: "hidden" }}>
           {/* 見出し */}
-          <div style={{ padding: "30px 20px 24px", textAlign: "center" }}>
-            <Kicker>THANK YOU</Kicker>
+          <div style={{ padding: "28px 20px 24px", textAlign: "center" }}>
+            <Holly size={40} style={{ margin: "0 auto 10px" }} />
+            <Kicker xmas>{r.kicker}</Kicker>
             <h2
               style={{
                 margin: "10px 0 0",
@@ -369,7 +370,7 @@ export default function Survey() {
               textAlign: "center",
             }}
           >
-            <Kicker>{r.offerKicker}</Kicker>
+            <Kicker xmas>{r.offerKicker}</Kicker>
             <p
               style={{
                 margin: "8px 0 12px",

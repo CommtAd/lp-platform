@@ -99,6 +99,7 @@ export function PriceRow({
 
 /** 入会特典 1 / 2。白い面に細い罫だけ。 */
 export function GiftPair({ compact = false }: { compact?: boolean }) {
+  // 白いカードなので、地が深緑でもそのまま使える。
   return (
     <div
       style={{
@@ -124,7 +125,7 @@ export function GiftPair({ compact = false }: { compact?: boolean }) {
               fontWeight: 700,
               fontSize: 11.5,
               letterSpacing: "0.12em",
-              color: C.blue,
+              color: C.holly,
             }}
           >
             {g.no}

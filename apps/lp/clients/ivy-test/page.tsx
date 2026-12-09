@@ -3,7 +3,7 @@ import LPCanvas from "@/components/LPCanvas";
 import ImageSlot from "@/components/ImageSlot";
 import config from "./config";
 import CtaButton from "./CtaButton";
-import { Kicker, SectionTitle } from "./Heading";
+import { Holly, Kicker, SectionTitle } from "./Heading";
 import { GiftLead, GiftPair, PriceRow, ReserveBy } from "./OfferBlocks";
 import Reveal from "./Reveal";
 import Survey from "./Survey";
@@ -73,7 +73,8 @@ function Hero() {
           fontWeight: 500,
           letterSpacing: "0.12em",
           color: C.white,
-          background: C.blue,
+          background: C.pine,
+          borderBottom: `3px solid ${C.holly}`,
         }}
       >
         {c.topBand}
@@ -84,18 +85,40 @@ function Hero() {
         <Logo width={104} center={false} />
       </div>
 
-      {/* 写真 */}
-      <ImageSlot
-        src={h.photo.src}
-        alt={h.photo.alt}
-        placeholder="レッスン風景"
-        objectPosition={h.photo.position}
-        style={{ width: "100%", height: 250 }}
-      />
+      {/* 写真。左下にキャンペーンのラベルを1枚だけ重ねる */}
+      <div style={{ position: "relative" }}>
+        <ImageSlot
+          src={h.photo.src}
+          alt={h.photo.alt}
+          placeholder="レッスン風景"
+          objectPosition={h.photo.position}
+          style={{ width: "100%", height: 250 }}
+        />
+        <p
+          style={{
+            position: "absolute",
+            left: 0,
+            bottom: 16,
+            margin: 0,
+            padding: "7px 14px 7px 16px",
+            background: C.holly,
+            color: C.white,
+            fontFamily: FONT.serifEn,
+            fontWeight: 600,
+            fontSize: 15,
+            letterSpacing: "0.14em",
+            lineHeight: 1.2,
+          }}
+        >
+          {h.photoTag}
+        </p>
+      </div>
 
       {/* コピー */}
       <div style={{ padding: "28px 24px 0" }}>
-        <Kicker align="left">{h.kicker}</Kicker>
+        <Kicker align="left" xmas>
+          {h.kicker}
+        </Kicker>
         <h1
           style={{
             margin: "12px 0 0",
@@ -129,15 +152,17 @@ function Hero() {
         </p>
       </div>
 
-      {/* キャンペーン */}
+      {/* キャンペーン。深緑のフラットな面をクリスマスカードに見立てる（装飾は柊1つだけ） */}
       <div
         style={{
           margin: "24px 16px 0",
           padding: "22px 16px 20px",
-          background: C.blush,
+          background: C.pine,
           borderRadius: 10,
+          color: C.white,
         }}
       >
+        <Holly size={40} onDark style={{ margin: "0 auto 8px" }} />
         <p
           style={{
             margin: "0 0 8px",
@@ -146,19 +171,19 @@ function Hero() {
             fontWeight: 600,
             fontSize: 16,
             letterSpacing: "0.06em",
-            color: C.ink,
+            color: C.white,
           }}
         >
           {c.offer.label}
         </p>
-        <PriceRow size={72} />
+        <PriceRow size={72} tone="dark" />
 
         <div style={{ marginTop: 16 }}>
-          <ReserveBy compact />
+          <ReserveBy compact tone="dark" />
         </div>
 
         <div style={{ marginTop: 18 }}>
-          <GiftLead />
+          <GiftLead dark />
         </div>
         <div style={{ marginTop: 8 }}>
           <GiftPair compact />
@@ -170,13 +195,13 @@ function Hero() {
             fontFamily: FONT.gothic,
             fontSize: 11.5,
             fontWeight: 500,
-            color: C.inkSoft,
+            color: "rgba(255,255,255,0.88)",
           }}
         >
           {c.offer.note}
         </p>
 
-        <CtaButton marginTop={16} compact />
+        <CtaButton marginTop={16} compact onDark />
       </div>
 
       {/* アンケートへの誘導（FVの主役） */}
@@ -358,7 +383,10 @@ function Closing() {
   return (
     <section style={{ background: C.mist, padding: "56px 20px 52px" }}>
       <Reveal>
-        <SectionTitle kicker={k.kicker}>{k.heading.join("\n")}</SectionTitle>
+        <Holly size={44} style={{ margin: "0 auto 14px" }} />
+        <SectionTitle kicker={k.kicker} xmas>
+          {k.heading.join("\n")}
+        </SectionTitle>
         <p
           style={{
             margin: "14px 0 0",
