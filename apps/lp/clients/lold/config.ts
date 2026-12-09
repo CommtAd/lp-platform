@@ -53,9 +53,9 @@ const config: PatternCConfig = {
 
   fv: {
     brand: "ザ・フォレストオブロルド",
-    kicker: "＼豪華10大特典／",
+    kicker: "＼12月限定／",
     // 英字前提のキッカー枠なので、数字を明朝の立体に逃がさないと "1o" に見える。
-    kickerEmphasis: "10",
+    kickerEmphasis: "12",
     catch: ["プレミア試食つきBIGフェア"],
     // キッカー・キャッチ・訴求を1枚のプレートにまとめる。
     framed: true,
