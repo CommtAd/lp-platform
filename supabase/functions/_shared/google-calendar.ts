@@ -191,3 +191,14 @@ export async function hasOtherEvents(timeMin: string, timeMax: string, excludeEv
     (e) => e.id !== excludeEventId && e.status !== "cancelled" && e.transparency !== "transparent",
   );
 }
+
+/**
+ * 予定の件名。`{{company}}` `{{stance_tag}}` のように form_data の任意の項目を差し込める。
+ * 値の無い項目で「【】」だけが残った場合は消す（古い予約や任意項目が空のとき）。
+ */
+export function renderEventSummary(template: string, formData: Record<string, string>): string {
+  return template
+    .replace(/\{\{(\w+)\}\}/g, (_, k: string) => formData[k] ?? "")
+    .replace(/【\s*】/g, "")
+    .trim();
+}

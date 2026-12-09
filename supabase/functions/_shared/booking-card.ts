@@ -12,6 +12,8 @@ export interface BookingCardMeta {
   durationMinutes?: number;
   /** Shown in the 「場所」 row, e.g. 「オンライン（Google Meet）」. */
   place?: string;
+  /** form_data rows shown right under 「日時」 — what staff should see first (e.g. ご相談内容). */
+  leadFields?: { name: string; label: string }[];
   /** Extra form_data rows shown under the fixed ones, in this order (label/value like the rest). */
   inputFields?: { name: string; label: string }[];
   /** Customer mail: the note block under the button (heading + lines). */
@@ -72,6 +74,8 @@ function noteBlock(meta: BookingCardMeta): { html: string; text: string } {
 }
 
 export interface CardBooking {
+  /** rows の先頭から何行を太字・大きめにするか。 */
+  strong: number;
   clientName: string;
   when: string;
   rows: [string, string][];
@@ -86,16 +90,21 @@ export function cardBooking(meta: BookingCardMeta, clientName: string, formData:
     const end = h * 60 + m + meta.durationMinutes;
     when = `${start}〜${String(Math.floor(end / 60)).padStart(2, "0")}:${String(end % 60).padStart(2, "0")}`;
   }
+  const fieldRows = (fields?: { name: string; label: string }[]) =>
+    (fields ?? [])
+      .map((f) => [f.label, formData[f.name] ?? ""] as [string, string])
+      .filter(([, v]) => v);
   const rows: [string, string][] = [
     ["日時", when],
+    ...fieldRows(meta.leadFields),
     ["所要時間", meta.durationLabel],
     ["メニュー", meta.menu],
     ...(meta.place ? [["場所", meta.place] as [string, string]] : []),
-    ...(meta.inputFields ?? [])
-      .map((f) => [f.label, formData[f.name] ?? ""] as [string, string])
-      .filter(([, v]) => v),
+    ...fieldRows(meta.inputFields),
   ];
-  return { clientName, when: start, rows, meetUrl: formData.meet_url ?? "" };
+  // 太字にする行数: 日時 + 日時のすぐ下に出す項目（予約先は cardDetailsHtml 側で数える）。
+  const strong = 1 + fieldRows(meta.leadFields).length;
+  return { clientName, when: start, rows, meetUrl: formData.meet_url ?? "", strong };
 }
 
 export function cardDetailsHtml(b: CardBooking): string {
@@ -103,7 +112,7 @@ export function cardDetailsHtml(b: CardBooking): string {
     .map(
       ([label, value], i) => `
     <p style="margin:0 0 6px;font-size:12px;color:#888;">${escapeHtml(label)}</p>
-    <p style="margin:0 0 12px;font-size:${i < 2 ? "15px;font-weight:600" : "14px"};white-space:pre-wrap;">${escapeHtml(value)}</p>`,
+    <p style="margin:0 0 12px;font-size:${i <= b.strong ? "15px;font-weight:600" : "14px"};white-space:pre-wrap;">${escapeHtml(value)}</p>`,
     )
     .join("");
   return `
