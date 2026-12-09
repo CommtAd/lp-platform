@@ -1,10 +1,10 @@
 import config from "./config";
-import { C, FONT, GOLD_GRAD } from "./theme";
+import { C, FONT } from "./theme";
 
 /**
- * 予約CTA。ボルドー地にゴールドの二重罫で、高級コスメのホリデー用ボタンの質感にする。
+ * 予約CTA。公式サイトと同じ、ブルーのフラットな角丸ボタン。
+ * 金縁・発光・光が走る演出は付けない。
  * 文言は「無料体験を予約する」で統一。遷移先は config.cta.url（公式の予約システム）。
- * 地色が深緑／ボルドーの面に置いても罫が見えるよう、外周に薄い金の縁を付けている。
  */
 export default function CtaButton({
   marginTop = 0,
@@ -25,49 +25,44 @@ export default function CtaButton({
         href={config.cta.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="xs-cta xs-shine"
+        className="xs-cta"
         style={{
+          position: "relative",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          gap: 12,
-          minHeight: compact ? 50 : 62,
-          padding: "0 22px",
+          minHeight: compact ? 52 : 58,
+          padding: "0 40px",
           borderRadius: 999,
-          background: `linear-gradient(180deg, #5296C2 0%, ${C.blue} 55%, #2C6488 100%) padding-box, ${GOLD_GRAD} border-box`,
-          color: C.snow,
+          background: C.blue,
+          color: C.white,
           textDecoration: "none",
           fontFamily: FONT.gothic,
-          fontSize: compact ? 15 : 17,
-          fontWeight: 800,
-          letterSpacing: "0.1em",
-          border: "2px solid transparent",
-          boxShadow: `0 0 0 3px rgba(197,164,109,0.22), inset 0 0 0 3px ${C.blue}, inset 0 0 0 4px rgba(230,211,166,0.55), 0 10px 22px rgba(39,90,125,0.38), 0 0 26px rgba(197,164,109,0.25)`,
+          fontSize: compact ? 15.5 : 16.5,
+          fontWeight: 700,
+          letterSpacing: "0.08em",
         }}
       >
         {config.cta.label}
         <span
           aria-hidden="true"
           style={{
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            width: 24,
-            height: 24,
-            borderRadius: "50%",
-            background: C.gold,
-            color: C.blueDeep,
-            fontSize: 13,
-            lineHeight: 1,
+            position: "absolute",
+            right: 22,
+            top: "50%",
+            width: 8,
+            height: 8,
+            marginTop: -4,
+            borderTop: `1.5px solid ${C.white}`,
+            borderRight: `1.5px solid ${C.white}`,
+            transform: "rotate(45deg)",
           }}
-        >
-          ›
-        </span>
+        />
       </a>
       {note && !compact && (
         <p
           style={{
-            margin: "11px 0 0",
+            margin: "10px 0 0",
             fontFamily: FONT.gothic,
             fontSize: 12.5,
             fontWeight: 500,
