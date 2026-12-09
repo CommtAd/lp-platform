@@ -40,7 +40,7 @@ export function Kicker({ children, style }: { children: ReactNode; style?: CSSPr
         fontWeight: 600,
         fontSize: 14,
         letterSpacing: "0.24em",
-        color: C.goldText,
+        color: C.skyText,
         ...style,
       }}
     >
@@ -91,7 +91,7 @@ export function GoldDivider({ style }: { style?: CSSProperties }) {
       style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, ...style }}
     >
       <span style={{ width: 40, height: 1, background: C.gold }} />
-      <span style={{ width: 6, height: 6, background: C.gold, transform: "rotate(45deg)" }} />
+      <span style={{ width: 6, height: 6, background: C.sky, transform: "rotate(45deg)" }} />
       <span style={{ width: 40, height: 1, background: C.gold }} />
     </div>
   );
@@ -265,6 +265,11 @@ export function XmasSprig({ width = 132, style }: { width?: number; style?: CSSP
           <stop offset="45%" stopColor="#D8BC74" />
           <stop offset="100%" stopColor="#9C7A35" />
         </radialGradient>
+        <radialGradient id="xs-bauble-sky" cx="35%" cy="30%" r="75%">
+          <stop offset="0%" stopColor="#E4F1FA" />
+          <stop offset="50%" stopColor="#7DB3D6" />
+          <stop offset="100%" stopColor="#3B7BA6" />
+        </radialGradient>
         <linearGradient id="xs-bow" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#C8243F" />
           <stop offset="100%" stopColor="#8A0F23" />
@@ -278,6 +283,10 @@ export function XmasSprig({ width = 132, style }: { width?: number; style?: CSSP
       <line x1="112" y1="33" x2="112" y2="46" stroke={C.goldMid} strokeWidth={0.8} />
       <rect x="108.5" y="44" width="7" height="5" rx="1" fill="#B08A3F" />
       <circle cx="112" cy="59" r="11.5" fill="url(#xs-bauble)" />
+      {/* ブランドの水色のオーナメント（小） */}
+      <line x1="94" y1="40" x2="94" y2="62" stroke={C.goldMid} strokeWidth={0.8} />
+      <rect x="91.5" y="60.5" width="5" height="4" rx="1" fill="#B08A3F" />
+      <circle cx="94" cy="71" r="7.5" fill="url(#xs-bauble-sky)" />
       {/* 実 */}
       <circle cx="30" cy="66" r="3.4" fill="#B8122F" />
       <circle cx="36" cy="70" r="3" fill="#A51C30" />
