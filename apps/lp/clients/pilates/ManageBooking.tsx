@@ -38,6 +38,7 @@ interface BookingView {
   durationMinutes: number;
   name: string;
   company: string;
+  stance: string;
   meetUrl: string;
   status: "active" | "cancelled";
   canModify: boolean;
@@ -182,6 +183,7 @@ export default function ManageBooking() {
                 <dl className="mt-4 flex flex-col gap-2 pt-3.5 text-[12.5px]" style={{ borderTop: `1px solid ${LINE}` }}>
                   {[
                     ["メニュー", "オンライン無料相談"],
+                    ["ご相談内容", booking.stance || "—"],
                     ["企業名", booking.company || "—"],
                     ["お名前", booking.name ? `${booking.name} 様` : "—"],
                   ].map(([k, v]) => (

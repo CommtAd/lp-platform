@@ -18,6 +18,7 @@ import {
   freeBusy,
   getEvent,
   overlaps,
+  renderEventSummary,
 } from "../_shared/google-calendar.ts";
 import { escapeHtml, formatJaDateTime, sendBrevoEmail } from "../_shared/mail.ts";
 import { type BookingCardMeta, buildCardAdminMail, buildCardCustomerMail } from "../_shared/booking-card.ts";
@@ -375,7 +376,7 @@ interface ConfirmationMeta {
     enabled: boolean;
     /** Length of the meeting; must match the LP's slot length. */
     durationMinutes: number;
-    /** Event title. Supports {{company}} and {{name}}. */
+    /** Event title. Any form_data key can be inserted as {{key}} (e.g. {{company}}, {{stance_tag}}). */
     summary: string;
     /**
      * How long before the start the customer can still reschedule / cancel by
@@ -647,7 +648,7 @@ function buildConfirmationSubject(params: {
 class SlotTaken extends Error {}
 
 /** form_data keys written for staff only — never echoed back to the submitter. */
-const STAFF_ONLY_KEYS = new Set(["calendar_error", "booking_token", "calendar_event_id", "booking_status"]);
+const STAFF_ONLY_KEYS = new Set(["calendar_error", "booking_token", "calendar_event_id", "booking_status", "stance_tag"]);
 
 /**
  * 予約ごとの操作用トークン（予約の確認・変更・キャンセルのページで使う）。
@@ -703,10 +704,9 @@ async function bookCalendar(
     if (!event) {
       const busy = await freeBusy(start, end);
       if (busy.some((b) => overlaps(start, end, b))) throw new SlotTaken();
-      const vars = { company: payload.form_data.company ?? "", name: payload.form_data.name ?? "" };
       event = await createMeetEvent({
         eventId,
-        summary: cal.summary.replace(/\{\{(\w+)\}\}/g, (_, k: string) => vars[k as keyof typeof vars] ?? ""),
+        summary: renderEventSummary(cal.summary, payload.form_data),
         description: [
           ...renderFormFieldRows(fields.filter((f) => f.name !== "meet_url"), payload.form_data),
           "",

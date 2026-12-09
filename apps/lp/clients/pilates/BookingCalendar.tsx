@@ -373,11 +373,12 @@ export default function BookingCalendar({
             ご入力いただいた {values.company} {values.name} 様の情報でご予約します。
           </p>
 
-          {/* key: 日時を選び直したら LPForm を作り直して initialValues を入れ直す。 */}
+          {/* key: 日時やご相談内容を選び直したら LPForm を作り直して initialValues を入れ直す
+              （LPForm は initialValues をマウント時にしか読まない）。 */}
           <div className="[&>div]:!mt-3">
             <CvEventProvider value="Schedule">
               <LPForm
-                key={`${selected.date}|${selected.time}`}
+                key={`${selected.date}|${selected.time}|${values.stance ?? ""}`}
                 clientSlug={clientSlug}
                 fields={[]}
                 initialValues={{ ...values, date1: selected.date, time1: selected.time }}

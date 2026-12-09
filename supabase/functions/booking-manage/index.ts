@@ -25,6 +25,7 @@ import {
   eventIdFor,
   hasOtherEvents,
   moveEvent,
+  renderEventSummary,
 } from "../_shared/google-calendar.ts";
 import { formatJaDateTime, sendBrevoEmail } from "../_shared/mail.ts";
 
@@ -101,6 +102,7 @@ function view(b: Booking) {
     durationMinutes: cal.durationMinutes,
     name: b.formData.name ?? "",
     company: b.formData.company ?? "",
+    stance: b.formData.stance ?? "",
     meetUrl: cancelled ? "" : b.formData.meet_url ?? "",
     status: cancelled ? "cancelled" : "active",
     deadline: new Date(deadline).toISOString(),
@@ -210,7 +212,7 @@ Deno.serve(async (req) => {
         // 担当者がカレンダーから予定を消していた場合は作り直す（Meet の URL は新しくなる）。
         event = await createMeetEvent({
           eventId: null,
-          summary: cal.summary.replace(/\{\{(\w+)\}\}/g, (_, k: string) => b.formData[k] ?? ""),
+          summary: renderEventSummary(cal.summary, b.formData),
           description: `日程変更により再作成した予定です。\n送信ID: ${b.id}`,
           start,
           end,

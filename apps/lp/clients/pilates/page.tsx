@@ -76,6 +76,7 @@ export default function Page() {
               errorMessage={c.form.errorMessage}
               band={c.form.band}
               schedule={c.schedule}
+              consult={c.consult}
             />
           </section>
 

@@ -2,6 +2,7 @@ import type { ClientStatus } from "@shared/index";
 import type { LPFormField } from "@/components/LPForm";
 import type { StyleOption } from "./SimulationSection";
 import type { ScheduleConfig } from "./BookingCalendar";
+import type { ConsultOption } from "./SimulationSection";
 
 /**
  * コミットアドforピラティス — 集客シミュレーションLP。
@@ -67,6 +68,14 @@ export interface PilatesConfig {
 
   /** 送信後に出す無料相談の予約カレンダー（`BookingCalendar.tsx`）。 */
   schedule: ScheduleConfig;
+
+  /**
+   * 予約カレンダーの上で選んでもらう「当日のご相談内容」。商談に来るスタンスを
+   * 事前に知るため（2026-12-09・営業指定）。先頭が初期選択。
+   * value は予約の form_data.stance にそのまま入り、メールに出る。
+   * tag は Google カレンダーの予定の件名の頭に【】で付く（form_data.stance_tag）。
+   */
+  consult: { heading: string; options: ConsultOption[] };
 
   footer: string;
 }
@@ -140,6 +149,14 @@ const config: PilatesConfig = {
       "2026-12-29", "2026-12-30", "2026-12-31",
       "2027-01-01", "2027-01-02", "2027-01-03", "2027-01-11",
       "2027-02-11", "2027-02-23", "2027-03-22",
+    ],
+  },
+
+  consult: {
+    heading: "当日のご相談内容をお選びください",
+    options: [
+      { value: "まずは分析結果を知りたい", label: "まずは分析結果を\n知りたい", tag: "分析希望" },
+      { value: "サービスについて詳しく知りたい", label: "サービスについて\n詳しく知りたい", tag: "サービス希望" },
     ],
   },
 

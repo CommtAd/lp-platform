@@ -106,9 +106,18 @@ function StepBar({ step }: { step: number }) {
 
 /* ── 予約ステップ（獲得見込み + 日時選択） ───────────────────── */
 
+export interface ConsultOption {
+  value: string;
+  /** ボタン上の表示（\n で改行位置を固定）。省略時は value。送信されるのは value。 */
+  label?: string;
+  /** 予定の件名に付ける短い札（例「分析希望」）。 */
+  tag: string;
+}
+
 interface BookingGateProps {
   clientSlug: string;
   schedule: ScheduleConfig;
+  consult: { heading: string; options: ConsultOption[] };
   values: Record<string, string>;
   onStep: (step: number) => void;
 }
@@ -118,8 +127,10 @@ interface BookingGateProps {
  * 無料相談の日時を選ばせる（2026-12-04・営業指定でTimeRexから置き換え）。
  * 顧客情報は送信済みのものを引き継ぐので、訪問者は日時を選んで押すだけ。
  */
-function BookingGate({ clientSlug, schedule, values, onStep }: BookingGateProps) {
+function BookingGate({ clientSlug, schedule, consult, values, onStep }: BookingGateProps) {
   const [booked, setBooked] = useState<{ date: string; time: string } | null>(null);
+  /** 当日のご相談内容。初期値は先頭（「まずは分析結果を知りたい」）。 */
+  const [stance, setStance] = useState<ConsultOption>(consult.options[0]);
   const hostRef = useRef<HTMLDivElement>(null);
 
   /* 送信ボタンはフォーム下端にあるため、差し替え直後は見込み件数が画面外に
@@ -147,7 +158,7 @@ function BookingGate({ clientSlug, schedule, values, onStep }: BookingGateProps)
         <Result
           lo={lo}
           hi={hi}
-          values={values}
+          values={{ ...values, stance: stance.value }}
           when={formatSlot(booked.date, booked.time, schedule.slotMinutes)}
         />
       </div>
@@ -176,6 +187,36 @@ function BookingGate({ clientSlug, schedule, values, onStep }: BookingGateProps)
         </p>
       </div>
 
+      {/* 当日のご相談内容（2択・初期は先頭）。商談に来るスタンスを担当者が事前に知るため。
+          選んだ内容は予約と一緒に送られ、メールと予定の件名に出る。 */}
+      <div>
+        <p className="text-center text-[14px] font-bold" style={{ color: PLUM }}>
+          ▼ {consult.heading}
+        </p>
+        <div className="mt-3 grid grid-cols-2 gap-3" role="radiogroup" aria-label={consult.heading}>
+          {consult.options.map((o) => {
+            const checked = stance.value === o.value;
+            return (
+              <button
+                key={o.value}
+                type="button"
+                role="radio"
+                aria-checked={checked}
+                onClick={() => setStance(o)}
+                className="flex min-h-[64px] items-center justify-center rounded-xl border px-3 py-3 text-center text-[13px] leading-[1.5] font-bold whitespace-pre-line shadow"
+                style={
+                  checked
+                    ? { background: PURPLE, borderColor: PURPLE, color: "#FFFFFF" }
+                    : { background: "#FFFFFF", borderColor: LINE, color: PLUM }
+                }
+              >
+                {o.label ?? o.value}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <p className="text-center text-[14px] font-bold" style={{ color: PLUM }}>
         ▼ ご希望の日時を選択してください
       </p>
@@ -183,7 +224,7 @@ function BookingGate({ clientSlug, schedule, values, onStep }: BookingGateProps)
       <BookingCalendar
         clientSlug={clientSlug}
         schedule={schedule}
-        values={{ ...values, forecast: `月${lo}〜${hi}件` }}
+        values={{ ...values, forecast: `月${lo}〜${hi}件`, stance: stance.value, stance_tag: stance.tag }}
         accent={PURPLE}
         cta={GREEN}
         onBooked={handleBooked}
@@ -207,6 +248,7 @@ function Result({
 }) {
   const recap: [string, string][] = [
     ["ご予約日時", when],
+    ["ご相談内容", values.stance ?? "—"],
     ["企業名", values.company ?? "—"],
     ["お名前", values.name ? `${values.name} 様` : "—"],
     ["獲得見込み", `月${lo}〜${hi}件`],
@@ -273,6 +315,8 @@ export interface SimulationSectionProps {
   band: { small: string; big: string };
   /** 送信後の予約カレンダーの営業時間など。 */
   schedule: ScheduleConfig;
+  /** 予約カレンダーの上の「当日のご相談内容」2択。 */
+  consult: { heading: string; options: ConsultOption[] };
 }
 
 function nl(text: string): ReactNode {
@@ -362,6 +406,7 @@ export default function SimulationSection({
   errorMessage,
   band,
   schedule,
+  consult,
 }: SimulationSectionProps) {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState({ style: "", prefecture: "", city: "", taiken: "" });
@@ -577,6 +622,7 @@ export default function SimulationSection({
                           <BookingGate
                             clientSlug={clientSlug}
                             schedule={schedule}
+                            consult={consult}
                             values={values}
                             onStep={() => setSubmitted(true)}
                           />
