@@ -1,28 +1,18 @@
 import config from "./config";
-import { C, FONT } from "./theme";
+import { C, FONT, RED_GRAD } from "./theme";
 
 /**
- * 予約CTA。公式サイトと同じ、ブルーのフラットな角丸ボタン。
- * 金縁・発光・光が走る演出は付けない。
- * 文言は「無料体験を予約する」で統一。遷移先は config.cta.url（公式の予約システム）。
+ * 予約CTA。深紅の角丸ボタン＋内側の細い金罫。
+ * 文言は config.cta.label で統一。遷移先は config.cta.url（公式の予約システム）。
  */
 export default function CtaButton({
   marginTop = 0,
   note = true,
-  noteColor = C.inkSoft,
-  compact = false,
-  onDark = false,
 }: {
   marginTop?: number;
   /** ボタン下の「通常4,500円の体験レッスンが、初回0円」。 */
   note?: boolean;
-  noteColor?: string;
-  /** FVなど、他の要素を主役にしたい場所で使う小さめの寸法。注記も出さない。 */
-  compact?: boolean;
-  /** 深緑のキャンペーン枠の中に置くとき。白いボタンにする。 */
-  onDark?: boolean;
 }) {
-  const fg = onDark ? C.pine : C.white;
   return (
     <div style={{ marginTop, textAlign: "center" }}>
       <a
@@ -35,14 +25,15 @@ export default function CtaButton({
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          minHeight: compact ? 52 : 58,
-          padding: "0 40px",
+          minHeight: 60,
+          padding: "0 48px",
           borderRadius: 999,
-          background: onDark ? C.white : C.blue,
-          color: fg,
+          background: RED_GRAD,
+          boxShadow: `inset 0 0 0 3px ${C.redDeep}, inset 0 0 0 4px rgba(217,190,122,0.75), 0 4px 12px rgba(138,15,35,0.28)`,
+          color: C.white,
           textDecoration: "none",
-          fontFamily: FONT.gothic,
-          fontSize: compact ? 15.5 : 16.5,
+          fontFamily: FONT.mincho,
+          fontSize: 17,
           fontWeight: 700,
           letterSpacing: "0.08em",
         }}
@@ -52,18 +43,30 @@ export default function CtaButton({
           aria-hidden="true"
           style={{
             position: "absolute",
-            right: 22,
+            right: 16,
             top: "50%",
-            width: 8,
-            height: 8,
-            marginTop: -4,
-            borderTop: `1.5px solid ${fg}`,
-            borderRight: `1.5px solid ${fg}`,
-            transform: "rotate(45deg)",
+            width: 24,
+            height: 24,
+            marginTop: -12,
+            borderRadius: "50%",
+            background: C.white,
           }}
-        />
+        >
+          <span
+            style={{
+              position: "absolute",
+              left: 7,
+              top: 8,
+              width: 7,
+              height: 7,
+              borderTop: `2px solid ${C.red}`,
+              borderRight: `2px solid ${C.red}`,
+              transform: "rotate(45deg)",
+            }}
+          />
+        </span>
       </a>
-      {note && !compact && (
+      {note && (
         <p
           style={{
             margin: "10px 0 0",
@@ -71,7 +74,7 @@ export default function CtaButton({
             fontSize: 12.5,
             fontWeight: 500,
             letterSpacing: "0.04em",
-            color: noteColor,
+            color: C.inkSoft,
           }}
         >
           {config.cta.note}
