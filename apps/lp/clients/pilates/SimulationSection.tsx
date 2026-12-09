@@ -110,7 +110,7 @@ export interface ConsultOption {
   value: string;
   /** ボタン上の表示（\n で改行位置を固定）。省略時は value。送信されるのは value。 */
   label?: string;
-  /** 予定の件名に付ける短い札（例「分析希望」）。 */
+  /** 予定の件名に付ける短い札（例「お話希望」）。 */
   tag: string;
 }
 
@@ -129,7 +129,7 @@ interface BookingGateProps {
  */
 function BookingGate({ clientSlug, schedule, consult, values, onStep }: BookingGateProps) {
   const [booked, setBooked] = useState<{ date: string; time: string } | null>(null);
-  /** 当日のご相談内容。初期値は先頭（「まずは分析結果を知りたい」）。 */
+  /** 当日のご相談内容。初期値は先頭（「まずはお話を聞いてみる」）。 */
   const [stance, setStance] = useState<ConsultOption>(consult.options[0]);
   const hostRef = useRef<HTMLDivElement>(null);
 
