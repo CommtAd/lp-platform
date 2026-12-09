@@ -34,17 +34,16 @@ const config = {
     title:
       "【藤沢店限定 クリスマスキャンペーン】初回体験0円｜完全個室のマンツーマンピラティス｜STUDIO IVY 藤沢店",
     description:
-      "今年のクリスマスは、自分の身体にプレゼントを。藤沢駅徒歩5分・完全個室のマンツーマンピラティス。通常4,500円の初回体験レッスンが0円、ご入会で入会金無料＆ピラティスソックスプレゼント。",
+      "藤沢駅徒歩5分・完全個室のマンツーマンピラティス STUDIO IVY 藤沢店のクリスマスキャンペーン。通常4,500円の初回体験レッスンが0円、ご入会で入会金無料＆ピラティスソックスプレゼント。",
     ogpImage: `${ASSET}/manman.jpg`,
   },
 
-  topBand: "藤沢店限定　CHRISTMAS CAMPAIGN 2026",
+  topBand: "藤沢店限定　クリスマスキャンペーン実施中",
 
   hero: {
-    script: "Christmas Special Offer",
-    copy: ["今年のクリスマスは、", "自分の身体にプレゼントを。"],
-    sub: "完全個室 × マンツーマンピラティス",
-    access: "藤沢駅徒歩5分",
+    kicker: "CHRISTMAS CAMPAIGN",
+    copy: ["マシンピラティスを", "はじめるなら、", "クリスマスキャンペーン中に。"],
+    sub: "藤沢駅から徒歩5分。完全個室のマンツーマンで、\nはじめての方も自分のペースで受けられます。",
     photo: {
       src: `${ASSET}/manman.jpg`,
       alt: "ピラティスマシンの上で、インストラクターにマンツーマンで指導を受ける様子",
@@ -58,10 +57,10 @@ const config = {
     was: "通常4,500円",
     now: "0",
     nowUnit: "円",
-    giftLead: "さらに、ご入会で2つのクリスマスプレゼント",
+    giftLead: "さらに、ご入会の方に2つの特典",
     gifts: [
-      { no: "GIFT 01", text: "入会金無料" },
-      { no: "GIFT 02", text: "ピラティスソックス\nプレゼント" },
+      { no: "特典 1", text: "入会金無料" },
+      { no: "特典 2", text: "ピラティスソックス\nプレゼント" },
     ],
     /** 体験の特典ではなく入会特典であることの明示（有利誤認の防止）。 */
     note: "※体験後にご入会された方が対象です。",
@@ -73,13 +72,14 @@ const config = {
   },
 
   survey: {
-    heading: ["新しい年を、", "もっと好きな自分で", "迎えるために。"],
-    lead: "あなたの理想の身体について教えてください",
-    badge: "簡単30秒・全3問",
+    heading: ["3つの質問に", "お答えください"],
+    lead: "所要時間は約30秒です",
+    badge: "3つの質問・約30秒",
+    cta: "質問に答える",
     questions: [
       {
         label: "2027年に目指したい身体",
-        question: "2027年は、どんな身体を目指したいですか？",
+        question: "2027年は、どんな身体を\n目指したいですか？",
         options: [
           "すっきりとした美しい姿勢",
           "引き締まったボディライン",
@@ -99,7 +99,7 @@ const config = {
       },
       {
         label: "重視したいこと",
-        question: "ピラティスに通うなら、何を重視したいですか？",
+        question: "ピラティスに通うなら、\n何を重視したいですか？",
         options: [
           "マンツーマンで丁寧な指導",
           "自分の身体に合ったレッスン",
@@ -111,17 +111,14 @@ const config = {
   },
 
   result: {
-    en: "Merry Christmas",
-    heading: "ご回答ありがとうございます！",
-    copy: ["2027年、もっと好きな自分へ。", "今から始めるピラティス習慣。"],
-    offerKicker: "CHRISTMAS SPECIAL OFFER",
-    giftKicker: "CHRISTMAS GIFT",
-    giftHeading: "ご入会で2つのプレゼント",
-    answersHeading: "あなたが選んだこと",
+    heading: "ご回答ありがとうございました",
+    copy: ["気になることは、体験レッスンで", "インストラクターにご相談ください。"],
+    offerKicker: "CHRISTMAS CAMPAIGN",
+    answersHeading: "あなたの回答",
   },
 
   points: {
-    heading: "ひとりの時間を、\n上質に。",
+    heading: "STUDIO IVY 藤沢店の特徴",
     items: [
       {
         num: "01",
@@ -152,13 +149,13 @@ const config = {
   },
 
   closing: {
-    kicker: "Christmas Gift for You",
-    heading: ["自分の身体に、", "ちいさなプレゼントを。"],
-    body: "完全個室のマンツーマンだから、\nはじめての方も自分のペースで。",
+    kicker: "TRIAL LESSON",
+    heading: ["まずは初回体験から"],
+    body: "レッスンは1回50分。\nお身体の状態を伺いながら進めます。",
   },
 
   store: {
-    kicker: "STUDIO",
+    kicker: "ACCESS",
     heading: "店舗情報",
     rows: [
       { k: "店舗名", v: "STUDIO IVY 藤沢店" },

@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import config from "./config";
 import CtaButton from "./CtaButton";
+import { Kicker } from "./Heading";
 import { GiftLead, GiftPair, PriceRow, ReserveBy } from "./OfferBlocks";
-import { Bauble, Bow, Crystal, Divider, SnowField, Sparkles } from "./Ornaments";
-import { C, FONT, GOLD_GRAD } from "./theme";
+import { C, FONT } from "./theme";
 
 /**
  * 全3問のアンケート → 回答完了画面。
@@ -15,8 +15,8 @@ import { C, FONT, GOLD_GRAD } from "./theme";
  * - 「前の質問に戻る」で戻れる。選び直した回答は上書きされる。
  * - 回答は端末内だけで使う（結果画面に「あなたが選んだこと」として出すため）。
  *   送信はしない。CVは予約ページ側で発生する。
- * - 完了画面は、リボンがほどけて中身が現れる短いギフト開封演出（約1.4秒）。
- *   CTAは演出の途中でも押せる（オーバーレイは pointer-events: none）。
+ * - 完了画面は静かにフェードインするだけ。演出は付けない
+ *   （「AI生成感が強い」との指摘を受け、ギフト開封の演出は撤去した）。
  */
 export default function Survey() {
   const s = config.survey;
@@ -68,6 +68,13 @@ export default function Survey() {
 
   const q = s.questions[Math.min(step, total - 1)];
 
+  const card: CSSProperties = {
+    position: "relative",
+    background: C.white,
+    border: `1px solid ${C.line}`,
+    borderRadius: 10,
+  };
+
   return (
     <section
       id="survey"
@@ -75,88 +82,23 @@ export default function Survey() {
       aria-label="クリスマスキャンペーン アンケート"
       style={{
         position: "relative",
-        background: `radial-gradient(rgba(197,164,109,0.22) 1px, transparent 1.4px) 0 0 / 20px 20px, linear-gradient(180deg, #E6F0F7 0%, #F3F1F0 55%, ${C.blush} 100%)`,
-        padding: "40px 18px 46px",
-        overflow: "hidden",
+        background: C.blush,
+        padding: "44px 20px 52px",
         scrollMarginTop: 0,
       }}
     >
-      <SnowField count={13} fall={760} seed={21} tone="blue" />
-      <Sparkles
-        color={C.gold}
-        items={[
-          { x: 40, y: 120, size: 14, delay: 0.3 },
-          { x: 332, y: 96, size: 18, delay: 1.7 },
-          { x: 352, y: 380, size: 12, delay: 2.5 },
-          { x: 22, y: 470, size: 16, delay: 1.1 },
-        ]}
-      />
-
-      {/* 上辺の飾り罫 */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          right: 0,
-          height: 4,
-          background: `linear-gradient(90deg, transparent, ${C.gold}, transparent)`,
-          opacity: 0.8,
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="xs-sway"
-        style={{ position: "absolute", top: 4, left: 22, zIndex: 2 }}
-      >
-        <Bauble size={22} string={26} tone="gold" />
-      </div>
-      <div
-        aria-hidden="true"
-        className="xs-sway"
-        style={{
-          position: "absolute",
-          top: 4,
-          right: 28,
-          zIndex: 2,
-          animationDelay: "-2.4s",
-        }}
-      >
-        <Bauble size={18} string={14} tone="blue" />
-      </div>
-
       {!done && (
-        <header
-          style={{
-            position: "relative",
-            zIndex: 2,
-            textAlign: "center",
-            marginBottom: 14,
-          }}
-        >
-          <p
-            className="xs-foil-deep"
-            style={{
-              margin: 0,
-              fontFamily: FONT.script,
-              fontStyle: "italic",
-              fontWeight: 600,
-              fontSize: 18,
-              letterSpacing: "0.1em",
-            }}
-          >
-            Your Ideal Body Survey
-          </p>
+        <header style={{ textAlign: "center", marginBottom: 20 }}>
+          <Kicker>QUESTIONNAIRE</Kicker>
           <h2
             style={{
-              margin: "4px 0 0",
+              margin: "10px 0 0",
               fontFamily: FONT.mincho,
               fontWeight: 600,
-              fontSize: 21,
-              lineHeight: 1.45,
-              letterSpacing: "0.04em",
-              color: C.blue,
+              fontSize: 22,
+              lineHeight: 1.6,
+              letterSpacing: "0.06em",
+              color: C.ink,
             }}
           >
             {s.heading.map((line, i) => (
@@ -171,66 +113,32 @@ export default function Survey() {
               fontFamily: FONT.gothic,
               fontSize: 13,
               fontWeight: 500,
-              letterSpacing: "0.05em",
-              color: C.ink,
+              letterSpacing: "0.04em",
+              color: C.inkSoft,
             }}
           >
             {s.lead}
-          </p>
-          <p
-            style={{
-              display: "inline-block",
-              margin: "8px 0 0",
-              padding: "3px 14px",
-              border: `1px solid ${C.gold}`,
-              borderRadius: 999,
-              fontFamily: FONT.gothic,
-              fontSize: 12,
-              fontWeight: 700,
-              letterSpacing: "0.1em",
-              color: C.goldDeep,
-              background: "rgba(255,255,255,0.7)",
-            }}
-          >
-            {s.badge}
           </p>
         </header>
       )}
 
       {!done ? (
-        <div
-          style={{
-            position: "relative",
-            zIndex: 2,
-            background: `linear-gradient(${C.snow}, ${C.snow}) padding-box, ${GOLD_GRAD} border-box`,
-            borderRadius: 8,
-            padding: "16px 14px 14px",
-            border: "2.5px solid transparent",
-            boxShadow: `0 0 0 4px #FFFFFF, 0 0 0 5px rgba(197,164,109,0.55), 0 16px 34px rgba(39,90,125,0.16)`,
-          }}
-        >
+        <div style={{ ...card, padding: "18px 16px 16px" }}>
           {/* 進捗 */}
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <p
               style={{
                 margin: 0,
-                fontFamily: FONT.script,
-                fontStyle: "italic",
+                fontFamily: FONT.serifEn,
                 fontWeight: 600,
-                fontSize: 30,
+                fontSize: 24,
                 lineHeight: 1,
                 color: C.blue,
                 whiteSpace: "nowrap",
               }}
             >
               Q{step + 1}
-              <span
-                style={{
-                  fontSize: 16,
-                  marginLeft: 4,
-                  color: C.goldDeep,
-                }}
-              >
+              <span style={{ fontSize: 14, marginLeft: 4, color: C.inkSoft }}>
                 / {total}
               </span>
             </p>
@@ -240,16 +148,16 @@ export default function Survey() {
               aria-valuemax={total}
               aria-valuenow={step + 1}
               aria-label="アンケートの進み具合"
-              style={{ flex: 1, display: "flex", gap: 5 }}
+              style={{ flex: 1, display: "flex", gap: 4 }}
             >
               {s.questions.map((_, i) => (
                 <span
                   key={i}
                   style={{
                     flex: 1,
-                    height: 4,
+                    height: 3,
                     borderRadius: 2,
-                    background: C.blush,
+                    background: C.line,
                     overflow: "hidden",
                   }}
                 >
@@ -258,7 +166,7 @@ export default function Survey() {
                     style={{
                       display: "block",
                       height: "100%",
-                      background: `linear-gradient(90deg, ${C.gold}, ${C.blue})`,
+                      background: C.blueBrand,
                       transform: `scaleX(${i <= step ? 1 : 0})`,
                     }}
                   />
@@ -271,18 +179,19 @@ export default function Survey() {
           <div key={step} className="xs-step">
             <h3
               style={{
-                margin: "12px 0 11px",
-                fontFamily: FONT.mincho,
+                margin: "14px 0 12px",
+                fontFamily: FONT.gothic,
                 fontWeight: 700,
-                fontSize: 17.5,
-                lineHeight: 1.55,
+                fontSize: 16.5,
+                lineHeight: 1.6,
                 color: C.ink,
                 letterSpacing: "0.02em",
+                whiteSpace: "pre-line",
               }}
             >
               {q.question}
             </h3>
-            <div style={{ display: "grid", gap: 7 }}>
+            <div style={{ display: "grid", gap: 8 }}>
               {q.options.map((opt, i) => {
                 const on = picked === i || (picked === null && answers[step] === i);
                 return (
@@ -298,43 +207,33 @@ export default function Survey() {
                       gap: 12,
                       width: "100%",
                       minHeight: 48,
-                      padding: "7px 12px",
+                      padding: "7px 14px",
                       textAlign: "left",
                       cursor: "pointer",
-                      borderRadius: 8,
-                      border: `1.5px solid ${on ? C.blue : "#D8C79F"}`,
-                      background: on ? C.blue : "#FFFFFF",
-                      color: on ? C.snow : C.ink,
+                      borderRadius: 6,
+                      border: `1px solid ${on ? C.blue : "#D5D5D5"}`,
+                      background: on ? C.blue : C.white,
+                      color: on ? C.white : C.ink,
                       fontFamily: FONT.gothic,
                       fontSize: 15,
-                      fontWeight: 700,
+                      fontWeight: 500,
                       lineHeight: 1.4,
                       letterSpacing: "0.02em",
                       WebkitTapHighlightColor: "transparent",
-                      boxShadow: on
-                        ? "0 6px 14px rgba(59,123,166,0.28), 0 0 0 3px rgba(197,164,109,0.45)"
-                        : "0 1px 0 rgba(138,106,50,0.12)",
                     }}
                   >
                     <span
                       aria-hidden="true"
                       style={{
                         flexShrink: 0,
-                        display: "inline-flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        width: 24,
-                        height: 24,
+                        width: 18,
+                        height: 18,
                         borderRadius: "50%",
-                        border: `1.5px solid ${on ? C.gold : "#C9B27F"}`,
-                        background: on ? C.gold : "transparent",
-                        color: C.blueDeep,
-                        fontSize: 13,
-                        fontWeight: 800,
+                        border: `1.5px solid ${on ? C.white : "#BDBDBD"}`,
+                        boxShadow: on ? `inset 0 0 0 4px ${C.blue}` : "none",
+                        background: on ? C.white : "transparent",
                       }}
-                    >
-                      {on ? "✓" : ""}
-                    </span>
+                    />
                     {opt}
                   </button>
                 );
@@ -360,114 +259,36 @@ export default function Survey() {
                   textUnderlineOffset: 3,
                 }}
               >
-                ← 前の質問に戻る
+                前の質問に戻る
               </button>
             )}
           </div>
         </div>
       ) : (
-        <div
-          style={{
-            position: "relative",
-            zIndex: 2,
-            borderRadius: 8,
-            overflow: "hidden",
-            border: "2.5px solid transparent",
-            boxShadow: `0 0 0 4px #FFFFFF, 0 0 0 5px rgba(197,164,109,0.55), 0 16px 34px rgba(39,90,125,0.16)`,
-            background: `linear-gradient(${C.snow}, ${C.snow}) padding-box, ${GOLD_GRAD} border-box`,
-          }}
-        >
-          {/* ギフトのリボンがほどけて開く演出 */}
-          <div className="xs-gift" aria-hidden="true">
-            <div className="xs-gift-top" />
-            <div className="xs-gift-bot" />
-            <div className="xs-gift-vband" />
-            <div className="xs-gift-band xs-gift-band-l" />
-            <div className="xs-gift-band xs-gift-band-r" />
-            <div className="xs-gift-bow">
-              <Bow width={124} />
-            </div>
-          </div>
-
-          {/* 見出し（ボルドー） */}
-          <div
-            className="xs-rise"
-            style={{
-              animationDelay: "0.9s",
-              position: "relative",
-              padding: "34px 20px 28px",
-              textAlign: "center",
-              background: `radial-gradient(120% 100% at 50% 0%, #5C9FCB 0%, ${C.blue} 55%, ${C.blueDeep} 100%)`,
-              color: C.snow,
-            }}
-          >
-            <div
-              aria-hidden="true"
-              style={{
-                position: "absolute",
-                top: 14,
-                left: 16,
-                color: C.gold,
-                opacity: 0.85,
-              }}
-            >
-              <Crystal size={20} strokeWidth={1.2} />
-            </div>
-            <div
-              aria-hidden="true"
-              style={{
-                position: "absolute",
-                top: 20,
-                right: 20,
-                color: C.gold,
-                opacity: 0.6,
-              }}
-            >
-              <Crystal size={14} strokeWidth={1.2} />
-            </div>
-            <Sparkles
-              items={[
-                { x: 56, y: 26, size: 16, delay: 1.2 },
-                { x: 300, y: 38, size: 20, delay: 1.8 },
-                { x: 24, y: 104, size: 12, delay: 2.4 },
-                { x: 340, y: 118, size: 14, delay: 1.5 },
-              ]}
-            />
-            <p
-              className="xs-foil"
-              style={{
-                margin: 0,
-                fontFamily: FONT.script,
-                fontStyle: "italic",
-                fontWeight: 600,
-                fontSize: 52,
-                lineHeight: 1.1,
-              }}
-            >
-              {r.en}
-            </p>
+        <div className="xs-fade" style={{ ...card, overflow: "hidden" }}>
+          {/* 見出し */}
+          <div style={{ padding: "30px 20px 24px", textAlign: "center" }}>
+            <Kicker>THANK YOU</Kicker>
             <h2
               style={{
-                margin: "12px 0 0",
+                margin: "10px 0 0",
                 fontFamily: FONT.mincho,
-                fontWeight: 700,
-                fontSize: 21,
-                letterSpacing: "0.04em",
+                fontWeight: 600,
+                fontSize: 20,
+                letterSpacing: "0.06em",
+                color: C.ink,
               }}
             >
               {r.heading}
             </h2>
-            <div style={{ margin: "16px auto 0", maxWidth: 260 }}>
-              <Divider color={C.gold} />
-            </div>
             <p
               style={{
-                margin: "16px 0 0",
-                fontFamily: FONT.mincho,
-                fontWeight: 600,
-                fontSize: 16,
+                margin: "10px 0 0",
+                fontFamily: FONT.gothic,
+                fontWeight: 500,
+                fontSize: 14,
                 lineHeight: 1.85,
-                letterSpacing: "0.03em",
+                color: C.inkSoft,
               }}
             >
               {r.copy.map((line, i) => (
@@ -479,19 +300,15 @@ export default function Survey() {
           </div>
 
           {/* あなたが選んだこと */}
-          <div
-            className="xs-rise"
-            style={{ animationDelay: "1.05s", padding: "22px 20px 0" }}
-          >
+          <div style={{ padding: "0 20px" }}>
             <p
               style={{
-                margin: "0 0 10px",
+                margin: "0 0 8px",
                 fontFamily: FONT.gothic,
                 fontSize: 12.5,
                 fontWeight: 700,
-                letterSpacing: "0.12em",
-                color: C.goldDeep,
-                textAlign: "center",
+                letterSpacing: "0.08em",
+                color: C.inkSoft,
               }}
             >
               {r.answersHeading}
@@ -500,16 +317,17 @@ export default function Survey() {
               style={{
                 listStyle: "none",
                 margin: 0,
-                padding: 0,
-                borderTop: "1px solid #E4D6B4",
+                padding: "4px 14px",
+                borderRadius: 6,
+                background: C.blush,
               }}
             >
               {s.questions.map((qq, i) => (
                 <li
                   key={qq.label}
                   style={{
-                    padding: "10px 2px 11px",
-                    borderBottom: "1px solid #E4D6B4",
+                    padding: "10px 0 11px",
+                    borderTop: i === 0 ? "none" : `1px solid ${C.line}`,
                   }}
                 >
                   <span
@@ -532,7 +350,7 @@ export default function Survey() {
                       fontSize: 14.5,
                       fontWeight: 700,
                       lineHeight: 1.5,
-                      color: C.blue,
+                      color: C.ink,
                     }}
                   >
                     {qq.options[answers[i]] ?? "—"}
@@ -544,66 +362,44 @@ export default function Survey() {
 
           {/* キャンペーン情報 */}
           <div
-            className="xs-rise"
-            style={{ animationDelay: "1.2s", padding: "30px 20px 0" }}
+            style={{
+              margin: "28px 20px 0",
+              paddingTop: 26,
+              borderTop: `1px solid ${C.line}`,
+              textAlign: "center",
+            }}
           >
+            <Kicker>{r.offerKicker}</Kicker>
             <p
               style={{
-                margin: 0,
-                textAlign: "center",
-                fontFamily: FONT.script,
-                fontStyle: "italic",
-                fontWeight: 600,
-                fontSize: 17,
-                letterSpacing: "0.14em",
-                color: C.goldDeep,
-              }}
-            >
-              {r.offerKicker}
-            </p>
-            <p
-              style={{
-                margin: "6px 0 14px",
-                textAlign: "center",
+                margin: "8px 0 12px",
                 fontFamily: FONT.mincho,
-                fontWeight: 700,
-                fontSize: 19,
+                fontWeight: 600,
+                fontSize: 18,
+                letterSpacing: "0.06em",
                 color: C.ink,
               }}
             >
               {config.offer.label}
             </p>
-            <PriceRow size={92} />
+            <PriceRow size={84} />
           </div>
 
-          <div
-            className="xs-rise"
-            style={{ animationDelay: "1.35s", padding: "26px 20px 0" }}
-          >
-            <p
-              style={{
-                margin: "0 0 12px",
-                textAlign: "center",
-                fontFamily: FONT.script,
-                fontStyle: "italic",
-                fontWeight: 600,
-                fontSize: 17,
-                letterSpacing: "0.14em",
-                color: C.goldDeep,
-              }}
-            >
-              {r.giftKicker}
-            </p>
+          <div style={{ padding: "22px 20px 0" }}>
+            <ReserveBy />
+          </div>
+
+          <div style={{ padding: "22px 20px 0" }}>
             <GiftLead />
-            <div style={{ marginTop: 12 }}>
+            <div style={{ marginTop: 10 }}>
               <GiftPair />
             </div>
             <p
               style={{
-                margin: "12px 0 0",
+                margin: "10px 0 0",
                 textAlign: "center",
                 fontFamily: FONT.gothic,
-                fontSize: 12.5,
+                fontSize: 12,
                 fontWeight: 500,
                 lineHeight: 1.7,
                 color: C.inkSoft,
@@ -613,13 +409,7 @@ export default function Survey() {
             </p>
           </div>
 
-          <div
-            className="xs-rise"
-            style={{ animationDelay: "1.5s", padding: "22px 20px 30px" }}
-          >
-            <div style={{ marginBottom: 18 }}>
-              <ReserveBy />
-            </div>
+          <div style={{ padding: "22px 20px 28px" }}>
             <CtaButton />
           </div>
         </div>
