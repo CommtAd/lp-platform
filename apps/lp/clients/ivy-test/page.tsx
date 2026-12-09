@@ -3,7 +3,7 @@ import LPCanvas from "@/components/LPCanvas";
 import ImageSlot from "@/components/ImageSlot";
 import config from "./config";
 import CtaButton from "./CtaButton";
-import { Holly, Kicker, SectionTitle } from "./Heading";
+import { GiftStripe, Holly, Kicker, SectionTitle } from "./Heading";
 import { GiftLead, GiftPair, PriceRow, ReserveBy } from "./OfferBlocks";
 import Reveal from "./Reveal";
 import Survey from "./Survey";
@@ -18,7 +18,8 @@ import { C, FONT } from "./theme";
  * 顧客から「トーンと装飾でAI生成感が強い」との指摘を受け、
  * ガーランド・オーナメント・リボン・きらめき・雪・金箔アニメ・多重の金縁・
  * 筆記体の英字見出し・ギフト開封演出はすべて撤去した。**足し戻さないこと。**
- * クリスマスはキャンペーン名と特典の言葉で伝える。
+ * クリスマスはキャンペーン名と特典の言葉、深緑×柊の赤の面、
+ * リボン柄の細い帯（GiftStripe）、フラットな柊のイラストで伝える（すべて静止・フラット）。
  * 「STUDIO IVY」の表記は文字組みせず、顧客支給のロゴ画像（config.logo）を使う。
  *
  *   配色: theme.ts（ブルー #3B7BA6 / 淡いピンクベージュ #F7F1EE / 淡いブルー #EEF4F8 / グレー）
@@ -74,11 +75,11 @@ function Hero() {
           letterSpacing: "0.12em",
           color: C.white,
           background: C.pine,
-          borderBottom: `3px solid ${C.holly}`,
         }}
       >
         {c.topBand}
       </p>
+      <GiftStripe />
 
       {/* ロゴ */}
       <div style={{ padding: "14px 20px 12px" }}>
@@ -131,7 +132,14 @@ function Hero() {
           }}
         >
           {h.copy.map((line, i) => (
-            <span key={i} style={{ display: "block" }}>
+            <span
+              key={i}
+              style={{
+                display: "block",
+                // 「クリスマスキャンペーン中に。」の行だけ柊の赤に
+                color: i === h.copy.length - 1 ? C.holly : undefined,
+              }}
+            >
               {line}
             </span>
           ))}
@@ -381,10 +389,12 @@ function Points() {
 function Closing() {
   const k = c.closing;
   return (
-    <section style={{ background: C.mist, padding: "56px 20px 52px" }}>
+    <section style={{ background: C.pine }}>
+      <GiftStripe />
+      <div style={{ padding: "52px 20px 52px" }}>
       <Reveal>
-        <Holly size={44} style={{ margin: "0 auto 14px" }} />
-        <SectionTitle kicker={k.kicker} xmas>
+        <Holly size={52} onDark style={{ margin: "0 auto 14px" }} />
+        <SectionTitle kicker={k.kicker} xmas onDark>
           {k.heading.join("\n")}
         </SectionTitle>
         <p
@@ -395,7 +405,7 @@ function Closing() {
             fontSize: 14,
             fontWeight: 500,
             lineHeight: 1.9,
-            color: C.inkSoft,
+            color: "rgba(255,255,255,0.88)",
             whiteSpace: "pre-line",
           }}
         >
@@ -451,6 +461,8 @@ function Closing() {
           <CtaButton marginTop={20} />
         </div>
       </Reveal>
+      </div>
+      <GiftStripe />
     </section>
   );
 }
