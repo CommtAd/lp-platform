@@ -11,12 +11,15 @@ export function Kicker({
   children,
   align = "center",
   xmas = false,
+  onDark = false,
   style,
 }: {
   children: ReactNode;
   align?: "center" | "left";
   /** キャンペーン関連の見出しだけ、ロゴの2つの点を赤と緑にする。 */
   xmas?: boolean;
+  /** 深緑の面に置くとき。文字と2つ目の点を白にする。 */
+  onDark?: boolean;
   style?: CSSProperties;
 }) {
   return (
@@ -31,13 +34,13 @@ export function Kicker({
         fontWeight: 600,
         fontSize: 13,
         letterSpacing: "0.18em",
-        color: xmas ? C.pine : C.blueBrand,
+        color: onDark ? C.white : xmas ? C.pine : C.blueBrand,
         ...style,
       }}
     >
       <span aria-hidden="true" style={{ display: "inline-flex", gap: 3 }}>
-        <Dot color={xmas ? C.holly : C.blueBrand} />
-        <Dot color={xmas ? C.pine : C.blueBrand} />
+        <Dot color={onDark ? "#E07A82" : xmas ? C.holly : C.blueBrand} />
+        <Dot color={onDark ? C.white : xmas ? C.pine : C.blueBrand} />
       </span>
       {children}
     </p>
@@ -96,21 +99,40 @@ export function Holly({
   );
 }
 
+/**
+ * ギフトラッピングのリボン柄の帯（赤×白の斜めストライプ）。
+ * セクションの区切りに細く敷くだけ。光沢・影・アニメーションは付けない。
+ */
+export function GiftStripe({ height = 8 }: { height?: number }) {
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        height,
+        background: `repeating-linear-gradient(135deg, ${C.holly} 0 7px, ${C.white} 7px 14px)`,
+      }}
+    />
+  );
+}
+
 export function SectionTitle({
   kicker,
   children,
   align = "center",
   xmas = false,
+  onDark = false,
 }: {
   kicker?: string;
   children: ReactNode;
   align?: "center" | "left";
   xmas?: boolean;
+  /** 深緑の面に置くとき。文字を白に。 */
+  onDark?: boolean;
 }) {
   return (
     <div style={{ textAlign: align }}>
       {kicker && (
-        <Kicker align={align} xmas={xmas}>
+        <Kicker align={align} xmas={xmas} onDark={onDark}>
           {kicker}
         </Kicker>
       )}
@@ -122,7 +144,7 @@ export function SectionTitle({
           fontSize: 22,
           lineHeight: 1.6,
           letterSpacing: "0.06em",
-          color: C.ink,
+          color: onDark ? C.white : C.ink,
           whiteSpace: "pre-line",
         }}
       >
