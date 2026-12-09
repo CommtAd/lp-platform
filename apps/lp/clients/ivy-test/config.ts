@@ -121,7 +121,6 @@ const config = {
   },
 
   points: {
-    kicker: "STUDIO IVY",
     heading: "ひとりの時間を、\n上質に。",
     items: [
       {
@@ -201,7 +200,10 @@ const config = {
     "※効果の感じ方には個人差があります。",
   ],
 
-  footer: { brand: "STUDIO IVY", sub: "藤沢店" },
+  /** 顧客支給のロゴ（白地JPGを透過PNGに加工）。600×183。 */
+  logo: { src: `${ASSET}/logo.png`, alt: "STUDIO IVY PILATES", width: 600, height: 183 },
+
+  footer: { sub: "藤沢店" },
 };
 
 export default config;

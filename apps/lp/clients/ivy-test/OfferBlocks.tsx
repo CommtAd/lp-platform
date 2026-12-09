@@ -44,7 +44,7 @@ export function PriceRow({
             fontFamily: FONT.mincho,
             fontSize: 17,
             fontWeight: 600,
-            color: dark ? "rgba(250,245,235,0.78)" : C.inkSoft,
+            color: dark ? "rgba(255,255,255,0.78)" : C.inkSoft,
             textDecoration: "line-through",
             textDecorationThickness: "1px",
             whiteSpace: "nowrap",
@@ -69,7 +69,7 @@ export function PriceRow({
           display: "flex",
           alignItems: "baseline",
           lineHeight: 1,
-          color: dark ? C.ivory : C.bordeaux,
+          color: dark ? C.snow : C.blue,
           textShadow: dark
             ? "0 2px 18px rgba(197,164,109,0.35)"
             : "0 2px 0 rgba(197,164,109,0.35)",
@@ -119,10 +119,10 @@ export function GiftPair({ compact = false }: { compact?: boolean }) {
             position: "relative",
             padding: compact ? "9px 4px 10px" : "16px 4px 16px",
             textAlign: "center",
-            background: `linear-gradient(180deg, ${C.green} 0%, ${C.greenDeep} 100%)`,
+            background: `linear-gradient(180deg, ${C.navy} 0%, ${C.navyDeep} 100%)`,
             border: `1px solid ${C.gold}`,
             borderRadius: 6,
-            boxShadow: `inset 0 0 0 3px ${C.green}, inset 0 0 0 4px rgba(197,164,109,0.45)`,
+            boxShadow: `inset 0 0 0 3px ${C.navy}, inset 0 0 0 4px rgba(197,164,109,0.45)`,
           }}
         >
           {!compact && (
@@ -147,7 +147,7 @@ export function GiftPair({ compact = false }: { compact?: boolean }) {
               fontWeight: 700,
               fontSize: compact ? 13.5 : 14,
               lineHeight: 1.5,
-              color: C.ivory,
+              color: C.snow,
               whiteSpace: "pre-line",
             }}
           >
@@ -184,9 +184,10 @@ export function GiftLead({ dark = false }: { dark?: boolean }) {
           margin: 0,
           fontFamily: FONT.mincho,
           fontWeight: 700,
-          fontSize: 15,
+          /* 15pxだと結果画面の枠内で「ト」1文字だけ折り返すため14px。 */
+          fontSize: 14,
           lineHeight: 1.6,
-          color: dark ? C.ivory : C.green,
+          color: dark ? C.snow : C.navy,
         }}
       >
         {config.offer.giftLead}
@@ -213,9 +214,9 @@ export function ReserveBy({
       style={{
         textAlign: "center",
         padding: compact ? "7px 8px 8px" : "11px 12px 12px",
-        border: `1.5px solid ${dark ? C.gold : C.bordeaux}`,
+        border: `1.5px solid ${dark ? C.gold : C.blue}`,
         borderRadius: 6,
-        background: dark ? "rgba(197,164,109,0.12)" : "rgba(133,44,57,0.05)",
+        background: dark ? "rgba(197,164,109,0.12)" : "rgba(59,123,166,0.05)",
       }}
     >
       <p
@@ -225,7 +226,7 @@ export function ReserveBy({
           fontWeight: 800,
           fontSize: compact ? 15 : 18,
           letterSpacing: "0.04em",
-          color: dark ? C.goldLight : C.bordeaux,
+          color: dark ? C.goldLight : C.blue,
         }}
       >
         {r.lead}
@@ -237,7 +238,7 @@ export function ReserveBy({
           fontWeight: 700,
           fontSize: compact ? 12 : 13.5,
           letterSpacing: "0.02em",
-          color: dark ? C.ivory : C.ink,
+          color: dark ? C.snow : C.ink,
         }}
       >
         {r.body}

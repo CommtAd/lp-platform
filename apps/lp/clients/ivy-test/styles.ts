@@ -48,7 +48,7 @@ export const CSS = `
   -webkit-background-clip: text; background-clip: text;
   color: transparent; -webkit-text-fill-color: transparent;
   animation: xs-foil 8s linear infinite;
-  filter: drop-shadow(0 2px 8px rgba(30,6,12,0.35));
+  filter: drop-shadow(0 2px 8px rgba(16,40,60,0.35));
 }
 .xs-foil-deep {
   background: linear-gradient(100deg, #7A5A25 0%, #B8913F 24%, #8A6A32 46%, #C9A455 64%, #7A5A25 100%);
@@ -91,7 +91,7 @@ export const CSS = `
 @keyframes xs-gone { to { visibility: hidden; } }
 .xs-gift-top, .xs-gift-bot {
   position: absolute; left: 0; right: 0; height: 50.5%;
-  background: radial-gradient(120% 90% at 50% 50%, #9A3A47 0%, #852C39 55%, #5C1B26 100%);
+  background: radial-gradient(120% 90% at 50% 50%, #5C9FCB 0%, #3B7BA6 55%, #275A7D 100%);
 }
 .xs-gift-top { top: 0; animation: xs-up .62s cubic-bezier(.65,0,.35,1) .8s both; }
 .xs-gift-bot { bottom: 0; animation: xs-down .62s cubic-bezier(.65,0,.35,1) .8s both; }
