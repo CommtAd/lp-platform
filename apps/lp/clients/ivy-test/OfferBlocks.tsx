@@ -218,8 +218,8 @@ export function InfoGrid() {
           style={{
             padding: "10px 8px 11px",
             textAlign: "center",
-            background: C.white,
-            border: `1px solid ${C.line}`,
+            background: C.skyPale,
+            border: `1px solid ${C.skyLine}`,
             borderRadius: 4,
           }}
         >
@@ -229,7 +229,7 @@ export function InfoGrid() {
               fontWeight: 700,
               fontSize: 12,
               letterSpacing: "0.08em",
-              color: C.goldText,
+              color: C.skyText,
             }}
           >
             {it.k}

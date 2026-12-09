@@ -91,7 +91,7 @@ export default function Survey() {
           position: "absolute",
           inset: 0,
           background:
-            "linear-gradient(180deg, rgba(248,244,237,0.97) 0%, rgba(248,244,237,0.9) 26%, rgba(248,244,237,0.45) 46%, rgba(248,244,237,0.3) 70%, rgba(248,244,237,0.85) 100%)",
+            "linear-gradient(180deg, rgba(248,244,237,0.97) 0%, rgba(248,244,237,0.9) 26%, rgba(248,244,237,0.45) 46%, rgba(238,244,248,0.3) 70%, rgba(238,244,248,0.9) 100%)",
         }}
       />
 
@@ -114,7 +114,7 @@ export default function Survey() {
                 flex: 1,
                 height: 3,
                 borderRadius: 2,
-                background: done || i <= step ? C.goldMid : "rgba(176,138,63,0.22)",
+                background: done || i <= step ? C.sky : "rgba(78,148,191,0.22)",
               }}
             />
           ))}
@@ -403,8 +403,8 @@ export default function Survey() {
                     key={qq.label}
                     style={{
                       padding: "7px 12px 8px",
-                      background: C.white,
-                      border: `1px solid ${C.line}`,
+                      background: C.skyPale,
+                      border: `1px solid ${C.skyLine}`,
                       borderRadius: 4,
                       textAlign: "left",
                     }}
@@ -414,8 +414,8 @@ export default function Survey() {
                         display: "block",
                         fontFamily: FONT.gothic,
                         fontSize: 11,
-                        fontWeight: 500,
-                        color: C.inkSoft,
+                        fontWeight: 700,
+                        color: C.skyText,
                       }}
                     >
                       {qq.label}
