@@ -24,9 +24,11 @@ import { C, FONT, GOLD_GRAD } from "./theme";
  *
  * コンセプトは「大人の女性に贈る、上質なクリスマス」。子供向けのポップな
  * クリスマスではなく、高級コスメブランドのホリデーキャンペーンの質感で組む。
- * 既存の ivy-fujisawa（ブランド青系）のデザインは引き継がず、独立して作っている。
+ * 配色は公式サイトのブランド（ロゴのブルー × 白〜淡いピンクベージュ × グレー）に
+ * 寄せた「雪のクリスマス」。ゴールド・雪・リボン・ガーランドでクリスマス感を残す。
+ * 「STUDIO IVY」の表記は文字組みせず、顧客支給のロゴ画像（config.logo）を使う。
  *
- *   配色: ボルドー #852C39 / シャンパンゴールド #C5A46D / アイボリー #FAF5EB / 深緑 #304B40
+ *   配色: theme.ts（ブルー #3B7BA6 / シャンパンゴールド #C5A46D / スノー #FCFAF8 / ブラッシュ #F4EDE8）
  *   構成: FV（キャンペーン＋入会特典）→ アンケート3問 → 回答完了（ギフト開封）
  *         → STUDIO IVYのポイント → クロージング → 店舗情報
  *   CTA : FV・回答完了・クロージングの3箇所。いずれも公式と同じ予約ページへ。
@@ -48,8 +50,8 @@ function Hero() {
     <header
       style={{
         position: "relative",
-        background: `radial-gradient(120% 60% at 50% 0%, #9A3A47 0%, ${C.bordeaux} 42%, ${C.bordeauxDeep} 100%)`,
-        color: C.ivory,
+        background: `radial-gradient(120% 60% at 50% 0%, #5C9FCB 0%, ${C.blue} 42%, ${C.blueDeep} 100%)`,
+        color: C.snow,
         overflow: "hidden",
       }}
     >
@@ -65,9 +67,9 @@ function Hero() {
           fontWeight: 700,
           letterSpacing: "0.14em",
           color: C.goldLight,
-          background: C.bordeauxDeep,
+          background: C.blueDeep,
           borderBottom: `1px solid ${C.gold}`,
-          boxShadow: `inset 0 -3px 0 ${C.bordeauxDeep}, inset 0 -4px 0 rgba(197,164,109,0.4)`,
+          boxShadow: `inset 0 -3px 0 ${C.blueDeep}, inset 0 -4px 0 rgba(197,164,109,0.4)`,
         }}
       >
         {c.topBand}
@@ -148,7 +150,7 @@ function Hero() {
             fontSize: 25,
             lineHeight: 1.6,
             letterSpacing: "0.03em",
-            textShadow: "0 2px 14px rgba(40,10,16,0.45)",
+            textShadow: "0 2px 14px rgba(18,44,66,0.45)",
           }}
         >
           {h.copy.map((line, i) => (
@@ -171,7 +173,7 @@ function Hero() {
             fontSize: 14.5,
             fontWeight: 700,
             letterSpacing: "0.08em",
-            color: C.ivory,
+            color: C.snow,
           }}
         >
           {h.sub}
@@ -190,7 +192,7 @@ function Hero() {
             fontWeight: 700,
             letterSpacing: "0.08em",
             color: C.goldLight,
-            background: "rgba(60,15,24,0.35)",
+            background: "rgba(22,58,86,0.35)",
           }}
         >
           <span
@@ -221,7 +223,7 @@ function Hero() {
           style={{
             position: "absolute",
             inset: 0,
-            background: `linear-gradient(180deg, rgba(92,27,38,0.42) 0%, rgba(92,27,38,0) 14%, rgba(92,27,38,0) 62%, rgba(60,16,24,0.78) 100%)`,
+            background: `linear-gradient(180deg, rgba(39,90,125,0.42) 0%, rgba(39,90,125,0) 14%, rgba(39,90,125,0) 62%, rgba(22,58,86,0.78) 100%)`,
           }}
         />
         <div
@@ -255,11 +257,11 @@ function Hero() {
           zIndex: 4,
           margin: "-40px 16px 0",
           padding: "26px 14px 14px",
-          background: `linear-gradient(${C.ivory}, ${C.ivory}) padding-box, ${GOLD_GRAD} border-box`,
+          background: `linear-gradient(${C.snow}, ${C.snow}) padding-box, ${GOLD_GRAD} border-box`,
           border: "2.5px solid transparent",
           borderRadius: 8,
           color: C.ink,
-          boxShadow: `0 0 0 3px ${C.bordeaux}, 0 0 0 4px rgba(197,164,109,0.6), 0 14px 28px rgba(30,6,12,0.4), 0 0 34px rgba(230,211,166,0.18)`,
+          boxShadow: `0 0 0 3px ${C.blue}, 0 0 0 4px rgba(197,164,109,0.6), 0 14px 28px rgba(16,40,60,0.4), 0 0 34px rgba(230,211,166,0.18)`,
         }}
       >
         <div
@@ -269,7 +271,7 @@ function Hero() {
             top: -21,
             left: "50%",
             marginLeft: -30,
-            filter: "drop-shadow(0 3px 5px rgba(60,16,24,0.4))",
+            filter: "drop-shadow(0 3px 5px rgba(22,58,86,0.4))",
           }}
         >
           <Bow width={60} />
@@ -299,7 +301,7 @@ function Hero() {
             fontFamily: FONT.mincho,
             fontWeight: 700,
             fontSize: 13,
-            color: C.green,
+            color: C.navy,
           }}
         >
           {c.offer.giftLead}
@@ -355,13 +357,13 @@ function Hero() {
             padding: "0 18px",
             borderRadius: 999,
             background: GOLD_GRAD,
-            color: C.bordeauxDeep,
+            color: C.blueDeep,
             textDecoration: "none",
             fontFamily: FONT.gothic,
             fontSize: 16.5,
             fontWeight: 800,
             letterSpacing: "0.06em",
-            boxShadow: "0 0 0 3px rgba(197,164,109,0.3), 0 10px 22px rgba(30,6,12,0.45)",
+            boxShadow: "0 0 0 3px rgba(197,164,109,0.3), 0 10px 22px rgba(16,40,60,0.45)",
           }}
         >
           理想の身体を、30秒でチェック
@@ -374,6 +376,22 @@ function Hero() {
   );
 }
 
+/* ── ロゴ（顧客支給の画像） ───────────────────────────────── */
+
+function Logo({ width }: { width: number }) {
+  const l = c.logo;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={l.src}
+      alt={l.alt}
+      width={width}
+      height={Math.round((width * l.height) / l.width)}
+      style={{ display: "block", margin: "0 auto", width, height: "auto" }}
+    />
+  );
+}
+
 /* ── STUDIO IVY のポイント ────────────────────────────────── */
 
 function Points() {
@@ -382,34 +400,21 @@ function Points() {
     <section
       style={{
         position: "relative",
-        background: C.ivory,
+        background: C.snow,
         padding: "56px 22px 52px",
       }}
     >
       <Reveal>
-        <p
-          className="xs-foil-deep"
-          style={{
-            margin: 0,
-            textAlign: "center",
-            fontFamily: FONT.script,
-            fontStyle: "italic",
-            fontWeight: 600,
-            fontSize: 21,
-            letterSpacing: "0.16em",
-          }}
-        >
-          {p.kicker}
-        </p>
+        <Logo width={168} />
         <h2
           style={{
-            margin: "8px 0 0",
+            margin: "14px 0 0",
             textAlign: "center",
             fontFamily: FONT.mincho,
             fontWeight: 700,
             fontSize: 25,
             lineHeight: 1.6,
-            color: C.bordeaux,
+            color: C.blue,
             whiteSpace: "pre-line",
           }}
         >
@@ -492,7 +497,7 @@ function Points() {
                       fontFamily: FONT.mincho,
                       fontWeight: 700,
                       fontSize: 18.5,
-                      color: C.green,
+                      color: C.navy,
                     }}
                   >
                     {it.title}
@@ -528,8 +533,8 @@ function Closing() {
       style={{
         position: "relative",
         overflow: "hidden",
-        background: `radial-gradient(120% 80% at 50% 0%, #9A3A47 0%, ${C.bordeaux} 48%, ${C.bordeauxDeep} 100%)`,
-        color: C.ivory,
+        background: `radial-gradient(120% 80% at 50% 0%, #5C9FCB 0%, ${C.blue} 48%, ${C.blueDeep} 100%)`,
+        color: C.snow,
         padding: "58px 22px 50px",
         textAlign: "center",
       }}
@@ -595,7 +600,7 @@ function Closing() {
               fontSize: 14.5,
               fontWeight: 500,
               lineHeight: 1.9,
-              color: "rgba(250,245,235,0.92)",
+              color: "rgba(255,255,255,0.92)",
               whiteSpace: "pre-line",
             }}
           >
@@ -609,8 +614,8 @@ function Closing() {
               padding: "22px 14px 20px",
               border: `1px solid ${C.gold}`,
               borderRadius: 8,
-              background: "rgba(60,15,24,0.4)",
-              boxShadow: `inset 0 0 0 3px ${C.bordeauxDeep}, inset 0 0 0 4px rgba(197,164,109,0.4)`,
+              background: "rgba(22,58,86,0.4)",
+              boxShadow: `inset 0 0 0 3px ${C.blueDeep}, inset 0 0 0 4px rgba(197,164,109,0.4)`,
             }}
           >
             <p
@@ -644,7 +649,7 @@ function Closing() {
                 margin: "6px 0 0",
                 fontFamily: FONT.gothic,
                 fontSize: 12,
-                color: "rgba(250,245,235,0.8)",
+                color: "rgba(255,255,255,0.8)",
               }}
             >
               {c.offer.note}
@@ -657,7 +662,7 @@ function Closing() {
         </Reveal>
 
         <Reveal delay={0.15} style={{ marginTop: 22 }}>
-          <CtaButton noteColor="rgba(250,245,235,0.85)" />
+          <CtaButton noteColor="rgba(255,255,255,0.85)" />
         </Reveal>
       </div>
     </section>
@@ -669,7 +674,7 @@ function Closing() {
 function Store() {
   const s = c.store;
   return (
-    <section style={{ background: C.ivory, padding: "54px 22px 36px" }}>
+    <section style={{ background: C.snow, padding: "54px 22px 36px" }}>
       <Reveal>
         <p
           className="xs-foil-deep"
@@ -692,7 +697,7 @@ function Store() {
             fontFamily: FONT.mincho,
             fontWeight: 700,
             fontSize: 24,
-            color: C.bordeaux,
+            color: C.blue,
           }}
         >
           {s.heading}
@@ -792,7 +797,7 @@ function Store() {
             fontFamily: FONT.gothic,
             fontSize: 14,
             fontWeight: 700,
-            color: C.bordeaux,
+            color: C.blue,
             textUnderlineOffset: 4,
           }}
         >
@@ -809,34 +814,26 @@ function Footer() {
   return (
     <footer
       style={{
-        background: C.greenDeep,
-        color: "rgba(250,245,235,0.82)",
-        padding: "30px 22px 34px",
+        background: C.blush,
+        borderTop: `1px solid ${C.gold}`,
+        color: C.inkSoft,
+        padding: "32px 22px 34px",
         textAlign: "center",
       }}
     >
       <div style={{ color: C.gold, display: "flex", justifyContent: "center" }}>
         <Crystal size={18} strokeWidth={1.2} />
       </div>
-      <p
-        className="xs-foil"
-        style={{
-          margin: "10px 0 0",
-          fontFamily: FONT.script,
-          fontStyle: "italic",
-          fontWeight: 600,
-          fontSize: 26,
-          letterSpacing: "0.08em",
-        }}
-      >
-        {c.footer.brand}
-      </p>
+      <div style={{ marginTop: 12 }}>
+        <Logo width={150} />
+      </div>
       <p
         style={{
-          margin: "2px 0 16px",
+          margin: "8px 0 18px",
           fontFamily: FONT.gothic,
           fontSize: 12,
           letterSpacing: "0.2em",
+          color: C.ink,
         }}
       >
         {c.footer.sub}
@@ -861,7 +858,6 @@ function Footer() {
           margin: "16px 0 0",
           fontFamily: FONT.gothic,
           fontSize: 11,
-          opacity: 0.7,
         }}
       >
         © STUDIO IVY
@@ -881,8 +877,8 @@ export default function Page() {
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       {/* キャンバスの外側。地色を画面いっぱいに敷くためのビューポート高さは、
           キャンバス外なので拡大縮小の影響を受けない唯一の例外（CLAUDE.md §17）。 */}
-      <div className="xs-root" style={{ background: C.bordeauxDeep, minHeight: "100vh" }}>
-        <LPCanvas background={C.ivory} boxShadow="0 0 40px rgba(60,16,24,0.35)">
+      <div className="xs-root" style={{ background: "#E9F0F5", minHeight: "100vh" }}>
+        <LPCanvas background={C.snow} boxShadow="0 0 40px rgba(22,58,86,0.18)">
           <Hero />
           <Survey />
           <Points />

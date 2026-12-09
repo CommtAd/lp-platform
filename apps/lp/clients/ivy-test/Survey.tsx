@@ -75,14 +75,15 @@ export default function Survey() {
       aria-label="クリスマスキャンペーン アンケート"
       style={{
         position: "relative",
-        background: `radial-gradient(rgba(197,164,109,0.14) 1px, transparent 1.4px) 0 0 / 20px 20px, radial-gradient(130% 70% at 50% 0%, #3B5C4F 0%, ${C.green} 45%, ${C.greenDeep} 100%)`,
+        background: `radial-gradient(rgba(197,164,109,0.22) 1px, transparent 1.4px) 0 0 / 20px 20px, linear-gradient(180deg, #E6F0F7 0%, #F3F1F0 55%, ${C.blush} 100%)`,
         padding: "40px 18px 46px",
         overflow: "hidden",
         scrollMarginTop: 0,
       }}
     >
-      <SnowField count={13} fall={760} seed={21} tone="light" />
+      <SnowField count={13} fall={760} seed={21} tone="blue" />
       <Sparkles
+        color={C.gold}
         items={[
           { x: 40, y: 120, size: 14, delay: 0.3 },
           { x: 332, y: 96, size: 18, delay: 1.7 },
@@ -122,7 +123,7 @@ export default function Survey() {
           animationDelay: "-2.4s",
         }}
       >
-        <Bauble size={18} string={14} tone="bordeaux" />
+        <Bauble size={18} string={14} tone="blue" />
       </div>
 
       {!done && (
@@ -135,7 +136,7 @@ export default function Survey() {
           }}
         >
           <p
-            className="xs-foil"
+            className="xs-foil-deep"
             style={{
               margin: 0,
               fontFamily: FONT.script,
@@ -155,7 +156,7 @@ export default function Survey() {
               fontSize: 21,
               lineHeight: 1.45,
               letterSpacing: "0.04em",
-              color: C.ivory,
+              color: C.blue,
             }}
           >
             {s.heading.map((line, i) => (
@@ -171,7 +172,7 @@ export default function Survey() {
               fontSize: 13,
               fontWeight: 500,
               letterSpacing: "0.05em",
-              color: "rgba(250,245,235,0.9)",
+              color: C.ink,
             }}
           >
             {s.lead}
@@ -187,7 +188,8 @@ export default function Survey() {
               fontSize: 12,
               fontWeight: 700,
               letterSpacing: "0.1em",
-              color: C.goldLight,
+              color: C.goldDeep,
+              background: "rgba(255,255,255,0.7)",
             }}
           >
             {s.badge}
@@ -200,11 +202,11 @@ export default function Survey() {
           style={{
             position: "relative",
             zIndex: 2,
-            background: `linear-gradient(${C.ivory}, ${C.ivory}) padding-box, ${GOLD_GRAD} border-box`,
+            background: `linear-gradient(${C.snow}, ${C.snow}) padding-box, ${GOLD_GRAD} border-box`,
             borderRadius: 8,
             padding: "16px 14px 14px",
             border: "2.5px solid transparent",
-            boxShadow: `0 0 0 4px ${C.green}, 0 0 0 5px rgba(197,164,109,0.55), 0 18px 40px rgba(0,0,0,0.3), 0 0 36px rgba(230,211,166,0.16)`,
+            boxShadow: `0 0 0 4px #FFFFFF, 0 0 0 5px rgba(197,164,109,0.55), 0 16px 34px rgba(39,90,125,0.16)`,
           }}
         >
           {/* 進捗 */}
@@ -217,7 +219,7 @@ export default function Survey() {
                 fontWeight: 600,
                 fontSize: 30,
                 lineHeight: 1,
-                color: C.bordeaux,
+                color: C.blue,
                 whiteSpace: "nowrap",
               }}
             >
@@ -247,7 +249,7 @@ export default function Survey() {
                     flex: 1,
                     height: 4,
                     borderRadius: 2,
-                    background: C.ivoryDeep,
+                    background: C.blush,
                     overflow: "hidden",
                   }}
                 >
@@ -256,7 +258,7 @@ export default function Survey() {
                     style={{
                       display: "block",
                       height: "100%",
-                      background: `linear-gradient(90deg, ${C.gold}, ${C.bordeaux})`,
+                      background: `linear-gradient(90deg, ${C.gold}, ${C.blue})`,
                       transform: `scaleX(${i <= step ? 1 : 0})`,
                     }}
                   />
@@ -300,9 +302,9 @@ export default function Survey() {
                       textAlign: "left",
                       cursor: "pointer",
                       borderRadius: 8,
-                      border: `1.5px solid ${on ? C.bordeaux : "#D8C79F"}`,
-                      background: on ? C.bordeaux : "#FFFFFF",
-                      color: on ? C.ivory : C.ink,
+                      border: `1.5px solid ${on ? C.blue : "#D8C79F"}`,
+                      background: on ? C.blue : "#FFFFFF",
+                      color: on ? C.snow : C.ink,
                       fontFamily: FONT.gothic,
                       fontSize: 15,
                       fontWeight: 700,
@@ -310,7 +312,7 @@ export default function Survey() {
                       letterSpacing: "0.02em",
                       WebkitTapHighlightColor: "transparent",
                       boxShadow: on
-                        ? "0 6px 14px rgba(133,44,57,0.28), 0 0 0 3px rgba(197,164,109,0.45)"
+                        ? "0 6px 14px rgba(59,123,166,0.28), 0 0 0 3px rgba(197,164,109,0.45)"
                         : "0 1px 0 rgba(138,106,50,0.12)",
                     }}
                   >
@@ -326,7 +328,7 @@ export default function Survey() {
                         borderRadius: "50%",
                         border: `1.5px solid ${on ? C.gold : "#C9B27F"}`,
                         background: on ? C.gold : "transparent",
-                        color: C.bordeauxDeep,
+                        color: C.blueDeep,
                         fontSize: 13,
                         fontWeight: 800,
                       }}
@@ -353,7 +355,7 @@ export default function Survey() {
                   fontFamily: FONT.gothic,
                   fontSize: 13,
                   fontWeight: 500,
-                  color: "rgba(250,245,235,0.85)",
+                  color: C.inkSoft,
                   textDecoration: "underline",
                   textUnderlineOffset: 3,
                 }}
@@ -371,8 +373,8 @@ export default function Survey() {
             borderRadius: 8,
             overflow: "hidden",
             border: "2.5px solid transparent",
-            boxShadow: `0 0 0 4px ${C.green}, 0 0 0 5px rgba(197,164,109,0.55), 0 18px 40px rgba(0,0,0,0.3), 0 0 36px rgba(230,211,166,0.16)`,
-            background: `linear-gradient(${C.ivory}, ${C.ivory}) padding-box, ${GOLD_GRAD} border-box`,
+            boxShadow: `0 0 0 4px #FFFFFF, 0 0 0 5px rgba(197,164,109,0.55), 0 16px 34px rgba(39,90,125,0.16)`,
+            background: `linear-gradient(${C.snow}, ${C.snow}) padding-box, ${GOLD_GRAD} border-box`,
           }}
         >
           {/* ギフトのリボンがほどけて開く演出 */}
@@ -395,8 +397,8 @@ export default function Survey() {
               position: "relative",
               padding: "34px 20px 28px",
               textAlign: "center",
-              background: `radial-gradient(120% 100% at 50% 0%, #9A3A47 0%, ${C.bordeaux} 55%, ${C.bordeauxDeep} 100%)`,
-              color: C.ivory,
+              background: `radial-gradient(120% 100% at 50% 0%, #5C9FCB 0%, ${C.blue} 55%, ${C.blueDeep} 100%)`,
+              color: C.snow,
             }}
           >
             <div
@@ -530,7 +532,7 @@ export default function Survey() {
                       fontSize: 14.5,
                       fontWeight: 700,
                       lineHeight: 1.5,
-                      color: C.bordeaux,
+                      color: C.blue,
                     }}
                   >
                     {qq.options[answers[i]] ?? "—"}

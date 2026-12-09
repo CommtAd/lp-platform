@@ -25,14 +25,14 @@ export function Bow({
   style,
 }: {
   width?: number;
-  tone?: "gold" | "bordeaux";
+  tone?: "gold" | "blue";
   style?: CSSProperties;
 }) {
   const id = `bow-${tone}`;
   const stops =
     tone === "gold"
       ? ["#F1E3BC", "#C5A46D", "#98763A"]
-      : ["#A8434F", "#852C39", "#5C1B26"];
+      : ["#7DB4D8", "#3B7BA6", "#275A7D"];
   return (
     <svg
       width={width}
@@ -99,13 +99,13 @@ export function Bauble({
   size?: number;
   /** 吊り紐の長さ(px)。 */
   string?: number;
-  tone?: "gold" | "bordeaux" | "green";
+  tone?: "gold" | "blue" | "green";
   style?: CSSProperties;
 }) {
   const id = `bb-${tone}`;
   const stops = {
     gold: ["#F6EBC9", "#C5A46D", "#8E6C30"],
-    bordeaux: ["#C25C69", "#852C39", "#4A1520"],
+    blue: ["#A9D0EA", "#3B7BA6", "#1F4A68"],
     green: ["#5F8573", "#304B40", "#16261F"],
   }[tone];
   const r = size / 2;
@@ -195,7 +195,7 @@ export function Crystal({
 export function GiftBox({
   size = 44,
   box = "#C5A46D",
-  ribbon = "#FAF5EB",
+  ribbon = "#FFFFFF",
   style,
 }: {
   size?: number;
@@ -243,7 +243,7 @@ export function SnowField({
   count?: number;
   fall?: number;
   seed?: number;
-  tone?: "light" | "gold";
+  tone?: "light" | "gold" | "blue";
 }) {
   const r = rng(seed);
   const flakes = Array.from({ length: count }, (_, i) => {
@@ -260,7 +260,8 @@ export function SnowField({
       o: 0.35 + r() * 0.5,
     };
   });
-  const color = tone === "gold" ? "#E6D3A6" : "#FFFFFF";
+  /** blue は明るい地用（白い雪は見えないため、ブランドブルーを淡くして降らせる）。 */
+  const color = { light: "#FFFFFF", gold: "#E6D3A6", blue: "#9CC4E0" }[tone];
   return (
     <div className="xs-snow" aria-hidden="true">
       {flakes.map((f) => (
@@ -422,16 +423,16 @@ export function Garland({ width = 390 }: { width?: number }) {
     t: number;
     len: number;
     r: number;
-    tone: "gold" | "bordeaux" | "green" | "champagne";
+    tone: "gold" | "blue" | "green" | "champagne";
   }[] = [
     { t: 0.045, len: 28, r: 11, tone: "gold" },
     { t: 0.115, len: 10, r: 7, tone: "green" },
-    { t: 0.885, len: 12, r: 7.5, tone: "bordeaux" },
+    { t: 0.885, len: 12, r: 7.5, tone: "blue" },
     { t: 0.955, len: 30, r: 11.5, tone: "gold" },
   ];
   const grads = {
     gold: ["#F6EBC9", "#C5A46D", "#8E6C30"],
-    bordeaux: ["#D07682", "#A13445", "#4A1520"],
+    blue: ["#B5D7EE", "#4E94BF", "#1F4A68"],
     green: ["#6F9783", "#304B40", "#16261F"],
     champagne: ["#FFFFFF", "#EAD9AE", "#B89658"],
   } as const;

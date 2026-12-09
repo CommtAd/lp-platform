@@ -34,15 +34,15 @@ export default function CtaButton({
           minHeight: compact ? 50 : 62,
           padding: "0 22px",
           borderRadius: 999,
-          background: `linear-gradient(180deg, #98343F 0%, ${C.bordeaux} 55%, #6E2230 100%) padding-box, ${GOLD_GRAD} border-box`,
-          color: C.ivory,
+          background: `linear-gradient(180deg, #5296C2 0%, ${C.blue} 55%, #2C6488 100%) padding-box, ${GOLD_GRAD} border-box`,
+          color: C.snow,
           textDecoration: "none",
           fontFamily: FONT.gothic,
           fontSize: compact ? 15 : 17,
           fontWeight: 800,
           letterSpacing: "0.1em",
           border: "2px solid transparent",
-          boxShadow: `0 0 0 3px rgba(197,164,109,0.22), inset 0 0 0 3px ${C.bordeaux}, inset 0 0 0 4px rgba(230,211,166,0.55), 0 10px 22px rgba(92,27,38,0.38), 0 0 26px rgba(197,164,109,0.25)`,
+          boxShadow: `0 0 0 3px rgba(197,164,109,0.22), inset 0 0 0 3px ${C.blue}, inset 0 0 0 4px rgba(230,211,166,0.55), 0 10px 22px rgba(39,90,125,0.38), 0 0 26px rgba(197,164,109,0.25)`,
         }}
       >
         {config.cta.label}
@@ -56,7 +56,7 @@ export default function CtaButton({
             height: 24,
             borderRadius: "50%",
             background: C.gold,
-            color: C.bordeauxDeep,
+            color: C.blueDeep,
             fontSize: 13,
             lineHeight: 1,
           }}
