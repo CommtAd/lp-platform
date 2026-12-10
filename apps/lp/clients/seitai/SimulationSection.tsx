@@ -725,7 +725,7 @@ export default function SimulationSection({
                         onChange={(e) => set("taiken", e.target.value)}
                       >
                         <option value="">---</option>
-                        {["無料", "1,000円代", "2,000円代"].map((v) => (
+                        {["無料", "1,000円台", "2,000円台", "3,000円台", "4,000円以上"].map((v) => (
                           <option key={v} value={v}>
                             {v}
                           </option>
