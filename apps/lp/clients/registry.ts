@@ -39,6 +39,7 @@ export const clientRegistry: Record<
   "training-studio-arcs": () => import("./training-studio-arcs/page"),
   "bloom-pilates": () => import("./bloom-pilates/page"),
   "pilates": () => import("./pilates/page"),
+  "seitai": () => import("./seitai/page"),
   "sakura-tokyo": () => import("./sakura-tokyo/page"),
   "seren-pilates": () => import("./seren-pilates/page"),
   "ivy-fujisawa": () => import("./ivy-fujisawa/page"),
@@ -67,6 +68,7 @@ export const clientBookingRegistry: Partial<
   Record<string, () => Promise<{ default: ComponentType }>>
 > = {
   "pilates": () => import("./pilates/ManageBooking"),
+  "seitai": () => import("./seitai/ManageBooking"),
 };
 
 /**
@@ -134,6 +136,7 @@ export const clientMetaRegistry: Record<
   "training-studio-arcs": () => import("./training-studio-arcs/config"),
   "bloom-pilates": () => import("./bloom-pilates/config"),
   "pilates": () => import("./pilates/config"),
+  "seitai": () => import("./seitai/config"),
   "sakura-tokyo": () => import("./sakura-tokyo/config"),
   "seren-pilates": () => import("./seren-pilates/config"),
   "ivy-fujisawa": () => import("./ivy-fujisawa/config"),
