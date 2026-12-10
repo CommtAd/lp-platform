@@ -1220,7 +1220,18 @@ export default function Page() {
                           {step.title}
                         </h3>
                         {step.time && (
-                          <span style={{ fontSize: 11, color: inkMute }}>{step.time}</span>
+                          /* 所要時間。灰色の小さい字だと読まれないので、メインカラーの太字で添える。 */
+                          <span
+                            style={{
+                              fontFamily: fontGothic,
+                              fontWeight: 700,
+                              fontSize: 13,
+                              letterSpacing: "0.04em",
+                              color: accent,
+                            }}
+                          >
+                            {step.time}
+                          </span>
                         )}
                       </div>
                       <p style={{ fontSize: 14, lineHeight: 1.9, color: inkSoft, margin: "8px 0 0" }}>
