@@ -312,6 +312,7 @@ const config: SerenConfig = {
       {
         num: "5",
         title: "パーソナルレッスン",
+        time: "約50分",
         body: "分析結果と当日のコンディションに合わせて、マンツーマンで進めます。",
       },
       {
