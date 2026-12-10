@@ -36,7 +36,7 @@ set confirmation_meta = coalesce(confirmation_meta, '{}'::jsonb) || '{
     { "name": "style",      "label": "整体のタイプ" },
     { "name": "prefecture", "label": "店舗のエリア（都道府県）" },
     { "name": "city",       "label": "市区町村" },
-    { "name": "taiken",     "label": "無料体験の有無" },
+    { "name": "taiken",     "label": "体験料金" },
     { "name": "last_month", "label": "前月の体験予約数" }
   ],
   "calendar": {
@@ -68,7 +68,7 @@ set confirmation_meta = coalesce(confirmation_meta, '{}'::jsonb) || '{
       { "name": "style",      "label": "整体のタイプ" },
       { "name": "prefecture", "label": "店舗のエリア（都道府県）" },
       { "name": "city",       "label": "市区町村" },
-      { "name": "taiken",     "label": "無料体験の有無" },
+      { "name": "taiken",     "label": "体験料金" },
       { "name": "last_month", "label": "前月の体験予約数" }
     ],
     "bookingCard": {
@@ -85,7 +85,7 @@ set confirmation_meta = coalesce(confirmation_meta, '{}'::jsonb) || '{
         { "name": "style",      "label": "整体のタイプ" },
         { "name": "prefecture", "label": "店舗のエリア（都道府県）" },
         { "name": "city",       "label": "市区町村" },
-        { "name": "taiken",     "label": "無料体験の有無" },
+        { "name": "taiken",     "label": "体験料金" },
         { "name": "last_month", "label": "前月の体験予約数" }
       ],
       "noteTitle": "【予約の変更・キャンセルについて】",

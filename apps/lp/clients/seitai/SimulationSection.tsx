@@ -716,30 +716,22 @@ export default function SimulationSection({
                         onChange={(e) => set("city", e.target.value)}
                       />
                     </label>
-                    <div>
+                    <label className="block">
                       <MustIcon />
-                      無料体験の有無
-                      <div className="mt-2 grid grid-cols-2 gap-4">
-                        {["あり", "なし"].map((v) => {
-                          const checked = answers.taiken === v;
-                          return (
-                            <button
-                              key={v}
-                              type="button"
-                              onClick={() => set("taiken", v)}
-                              className="rounded-xl border border-black/20 p-4 text-center"
-                              style={
-                                checked
-                                  ? { background: BAND, borderColor: BAND, color: "#FFFFFF" }
-                                  : { background: "#FFFFFF" }
-                              }
-                            >
-                              {v}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
+                      体験料金
+                      <select
+                        className={`${FIELD} appearance-none`}
+                        value={answers.taiken}
+                        onChange={(e) => set("taiken", e.target.value)}
+                      >
+                        <option value="">---</option>
+                        {["無料", "1,000円代", "2,000円代"].map((v) => (
+                          <option key={v} value={v}>
+                            {v}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
                     {/* デザインでは必須バッジなし＝任意。件数を想定して数字キーボードを出す。 */}
                     <label className="block">
                       前月の体験予約数
