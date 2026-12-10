@@ -17,7 +17,7 @@ import type { ClientStatus } from "@shared/index";
  * ため、`scripts/check-rules.ts` の FORM_EXEMPT に登録している。
  */
 
-const ASSET = "/clients/ivy-fujisawa-xmas";
+const ASSET = "/clients/ivy-christmas";
 
 export interface SurveyQuestion {
   /** 結果画面で「あなたが選んだこと」の見出しに使う短い名前。 */
@@ -27,7 +27,7 @@ export interface SurveyQuestion {
 }
 
 const config = {
-  slug: "ivy-fujisawa-xmas",
+  slug: "ivy-christmas",
   status: "draft" as ClientStatus,
 
   meta: {
