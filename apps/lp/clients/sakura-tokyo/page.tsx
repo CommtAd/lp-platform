@@ -1607,6 +1607,7 @@ export default function Page() {
                     </div>
                   ))}
                 </div>
+                {c.studios.upcoming && (
                 <div
                   style={{
                     marginTop: 20,
@@ -1627,6 +1628,7 @@ export default function Page() {
                     ))}
                   </ul>
                 </div>
+                )}
               </div>
             </div>
           </section>
