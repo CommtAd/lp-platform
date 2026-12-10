@@ -1,13 +1,15 @@
 import type { ClientStatus } from "@shared/index";
 
 /**
- * Seren Pilates Studio（セレンピラティス）— 白金高輪店・錦糸町店・南行徳店。
+ * Seren Pilates Studio（セレンピラティス）— 錦糸町店。
+ * 白金高輪店・南行徳店は顧客指示（2026-12-10）で掲載を外した。
+ * 再掲載するときは `stores.items` に戻せば、予約ボタンも店舗数に合わせて並ぶ。
  *
  * 構成は指示書の18セクション固定。料金プランのセクションは「一旦非表示」の
  * 指示により丸ごと落としている（`page.tsx` にもコメントを残してある）。
  *
  * 予約導線は店舗ごとの予約ページへ直接外部遷移する（`stores.items[].reserveUrl`）。
- * 3店舗とも hacomono の店舗別予約ウィジェット
+ * hacomono の店舗別予約ウィジェット
  * （`/widgets/{ウィジェットID}?isShowProgramName=false&studioId={店舗ID}`、顧客指定のURL）。
  * ページ内フォームを持たないため、
  * `scripts/check-rules.ts` の FORM_EXEMPT に `seren-pilates` を登録している。
@@ -114,6 +116,23 @@ export interface SerenConfig {
   /** ⑰クロージング。 */
   closing: { heading: string; lead: string; chips: string[] };
 
+  /**
+   * 体験クーポン。予約画面（hacomono）でお客様自身がコードを入力する仕様のため、
+   * 各CTAの直前にクーポン券を置き、入力忘れを防ぐ（顧客指示 2026-12-10）。
+   */
+  coupon: {
+    code: string;
+    /** クーポン券の上の一言。 */
+    headline: string;
+    lead: string;
+    /** クーポン券の下の注記。 */
+    note: string;
+    /** 予約ボタン直下の注記。自動適用と誤解されないための一文。 */
+    buttonNote: string;
+    /** ⑰クロージングに置く予約方法の手順。 */
+    howTo: { heading: string; steps: string[] };
+  };
+
   /** 予約CTA。⑥⑨⑬⑰の4箇所で、店舗ごとのボタンとして並べる。 */
   reserve: { label: string; note: string };
   /** ⑱追従フッターCTA。 */
@@ -136,9 +155,9 @@ const config: SerenConfig = {
   slug: "seren-pilates",
   status: "draft",
   meta: {
-    title: `Seren Pilates Studio｜${TARGET_AGE}からのマシンピラティス｜白金高輪・錦糸町・南行徳`,
+    title: `Seren Pilates Studio｜${TARGET_AGE}からのマシンピラティス｜錦糸町`,
     description:
-      `${TARGET_AGE}からの姿勢や体型の変化に。AI姿勢分析付きの完全マンツーマン体験レッスンが980円（通常11,550円）。国家資格「理学療法士」が研修に携わるプログラム。白金高輪店・錦糸町店・南行徳店。`,
+      `${TARGET_AGE}からの姿勢や体型の変化に。AI姿勢分析付きの完全マンツーマン体験レッスンが980円（通常5,500円）。国家資格「理学療法士」が研修に携わるプログラム。錦糸町店。`,
     /*
        相対パスで書くと metadataBase が別ドメインに解決されてしまうため、
        OGPは必ず本番の絶対URLで持つ。
@@ -151,7 +170,7 @@ const config: SerenConfig = {
   header: {
     brand: "Seren Pilates",
     brandSub: "セレンピラティス",
-    stores: ["白金高輪・錦糸町・南行徳"],
+    stores: ["錦糸町"],
     note: "パーソナル マシンピラティス",
   },
 
@@ -177,7 +196,7 @@ const config: SerenConfig = {
     title: "約75分のお試し体験",
     lead:
       "AI姿勢分析付きの\nマンツーマン約75分を、\n980円でお受けいただけます。",
-    trialRegular: "11,550",
+    trialRegular: "5,500",
     trialNow: "980円",
   },
 
@@ -273,7 +292,7 @@ const config: SerenConfig = {
       {
         num: "1",
         title: "ご予約",
-        body: "ご希望の店舗の予約ボタンから、日時をお選びください。",
+        body: "予約ボタンから、ご希望の日時をお選びください。予約画面でクーポンコード「2026」のご入力をお忘れなく。",
       },
       {
         num: "2",
@@ -320,20 +339,6 @@ const config: SerenConfig = {
     heading: "店舗のご案内",
     items: [
       {
-        name: "白金高輪店",
-        appeal: "白金高輪駅から徒歩3分。\n完全予約制のプライベートスタジオ。",
-        address: "〒108-0074\n東京都港区高輪1-17-15\nオーク高輪ビル 3F",
-        hours: "営業開始 9:00",
-        closed: "不定休",
-        access: ["東京メトロ南北線・都営三田線「白金高輪駅」1番出口から徒歩3分"],
-        img: { placeholder: "白金高輪店 スタジオ", src: `${ASSET}/studio-shirokane.jpg` },
-        mapEmbedSrc:
-          "https://maps.google.com/maps?q=" +
-          encodeURIComponent("東京都港区高輪1-17-15 オーク高輪ビル") +
-          "&z=17&output=embed",
-        reserveUrl: "https://sanare-pilates.hacomono.jp/widgets/9?isShowProgramName=false&studioId=2",
-      },
-      {
         name: "錦糸町店",
         appeal: "錦糸町駅から徒歩3分。\n光が差し込む開放的なスタジオ。",
         address: "〒130-0022\n東京都墨田区江東橋4-25-10\nオカバ錦糸町ビル 1F Ⅱ",
@@ -349,23 +354,6 @@ const config: SerenConfig = {
           encodeURIComponent("東京都墨田区江東橋4-25-10 オカバ錦糸町ビル") +
           "&z=17&output=embed",
         reserveUrl: "https://sanare-pilates.hacomono.jp/widgets/11?isShowProgramName=false&studioId=3",
-      },
-      {
-        name: "南行徳店",
-        appeal: "2026年7月オープン。\n最新設備の落ち着いたスタジオ。",
-        address: "〒272-0143\n千葉県市川市相之川4-6\nエクセレントマンション 201",
-        hours: "営業開始 9:00",
-        closed: "不定休",
-        access: ["東京メトロ東西線「南行徳駅」より徒歩4分"],
-        img: {
-          placeholder: "南行徳店 スタジオ",
-          src: `${ASSET}/studio-minamigyotoku.jpg`,
-        },
-        mapEmbedSrc:
-          "https://maps.google.com/maps?q=" +
-          encodeURIComponent("千葉県市川市相之川4-6 エクセレントマンション") +
-          "&z=17&output=embed",
-        reserveUrl: "https://sanare-pilates.hacomono.jp/widgets/12?isShowProgramName=false&studioId=4",
       },
     ],
   },
@@ -398,15 +386,34 @@ const config: SerenConfig = {
     chips: ["初めての方限定", "AI姿勢分析付き", "マンツーマン約75分", "入会金0円"],
   },
 
+  coupon: {
+    code: "2026",
+    headline: "＼ 体験レッスンが980円に！ ／",
+    lead: "予約画面で下記クーポンコードを\n入力してください！",
+    note: "※予約画面でクーポンコードを入力すると、体験料金が980円になります。",
+    buttonNote: "※予約画面でクーポンコード『2026』の入力が必要です",
+    howTo: {
+      heading: "体験980円の予約方法",
+      steps: [
+        "体験予約ボタンをタップ",
+        "予約画面でクーポンコード「2026」を入力",
+        "980円が適用されていることを確認して予約を完了",
+      ],
+    },
+  },
+
   reserve: {
-    label: "体験レッスンを予約する",
+    label: "980円で体験予約する",
     note: "初回体験 980円｜当日ご入会で入会金0円｜しつこい勧誘はいたしません。",
   },
 
   sticky: {
-    buttonText: "体験レッスンを予約する",
+    buttonText: "980円で体験予約する",
     showAfter: 620,
-    offers: [{ label: "体験レッスン", value: "980円" }],
+    offers: [
+      { label: "体験レッスン", value: "980円" },
+      { label: "クーポンコード", value: "2026" },
+    ],
   },
 };
 

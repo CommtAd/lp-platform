@@ -4,6 +4,7 @@ import LPCanvas from "@/components/LPCanvas";
 import StickyFooterCTA from "@/components/StickyFooterCTA";
 import ImageSlot from "@/components/ImageSlot";
 import FaqList from "./FaqList";
+import CouponCopyButton from "./CouponCopyButton";
 import config from "./config";
 
 /**
@@ -14,11 +15,14 @@ import config from "./config";
  *      （CLAUDE.md §16-17）。キャンバス外の地色を敷く `100vh` だけが例外。
  *   2. 予約CTAは4箇所のみ（体験キャンペーン・選ばれる理由・体験の流れ・
  *      クロージングの各末尾）。ボタンの上に小見出しは置かない。
- *      各CTAは店舗別ボタン3つ（白金高輪・錦糸町・南行徳）で、予約ページへ直通。
+ *      各CTAは店舗別ボタン（現在は錦糸町のみ。`config.stores.items` の数だけ並ぶ）で、予約ページへ直通。
  *      店舗情報の各カードにも同じボタンを1つずつ置いている。
  *   3. 配色は3色＋中間トーン1色。ブランドに無い色（ゴールド等）を足さない。
  *   4. 料金プランのセクションは「一旦非表示」の指示により丸ごと出していない
  *      （config にもデータを持たせていない。復活させるときは両方に足すこと）。
+ *   5. 体験980円は予約画面でクーポンコードを入力して初めて適用される。
+ *      予約ボタンの直前には必ずクーポン券（`CouponTicket`）を置き、
+ *      ボタン直下に「コードの入力が必要」の注記を添える（顧客指示 2026-12-10）。
  *
  * 予約は外部の予約システムへ遷移するためページ内フォームを持たない。
  * `scripts/check-rules.ts` の FORM_EXEMPT に `seren-pilates` を登録済み。
@@ -67,6 +71,8 @@ const accentGlow = accent + "55";
    白地でも沈まない濃いセージのグラデーションで固定する（追従フッターと共用）。
 */
 const ctaGrad = `linear-gradient(135deg, ${shade(accent, 0.12)} 0%, ${shade(accent, -0.18)} 100%)`;
+/* クーポン券の地。メインカラーを白へ寄せた淡いセージ（ブランドに無い色を足さない）。 */
+const couponBg = shade(accentMid, 0.86);
 const ink = "#33372F";
 const inkSoft = "#5F6459";
 const inkMute = "#94998C";
@@ -197,11 +203,13 @@ function StoreReserveButton({
 function ReserveCta({ variant = "light" }: { variant?: "light" | "dark" }) {
   return (
     <div style={{ marginTop: 30 }}>
-      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      <CouponTicket />
+      <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 18 }}>
         {c.stores.items.map((store) => (
           <StoreReserveButton key={store.name} name={store.name} url={store.reserveUrl} />
         ))}
       </div>
+      <CouponButtonNote />
       <p
         style={{
           textAlign: "center",
@@ -209,11 +217,230 @@ function ReserveCta({ variant = "light" }: { variant?: "light" | "dark" }) {
           lineHeight: 1.8,
           color: variant === "dark" ? "rgba(255,255,255,0.78)" : inkMute,
           letterSpacing: "0.02em",
-          margin: "12px 0 0",
+          margin: "6px 0 0",
         }}
       >
         {c.reserve.note}
       </p>
+    </div>
+  );
+}
+
+/** 予約ボタン直下の注記。押せば980円になると誤解されないよう、入力が必要なことを明記する。 */
+function CouponButtonNote({ fontSize = 12 }: { fontSize?: number } = {}) {
+  return (
+    <p
+      style={{
+        textAlign: "center",
+        fontFamily: fontGothic,
+        fontWeight: 700,
+        fontSize,
+        lineHeight: 1.7,
+        color: accent,
+        margin: "10px 0 0",
+      }}
+    >
+      {c.coupon.buttonNote}
+    </p>
+  );
+}
+
+/**
+ * クーポン券。予約CTAの直前に置く。コード「2026」をページ内で最も
+ * 読み取りやすい要素にするため、白地の券面にメインカラーの太字で特大に置き、
+ * 左に切り取り線付きの半券をつけてクーポン券に見せる。
+ * 影・グラデーションは使わず、淡いセージの地＋線だけで組む。
+ */
+function CouponTicket() {
+  return (
+    <div style={{ background: couponBg, borderRadius: 12, padding: "20px 16px 16px" }}>
+      <p
+        style={{
+          textAlign: "center",
+          fontFamily: fontGothic,
+          fontWeight: 700,
+          fontSize: 18,
+          letterSpacing: "0.04em",
+          color: accent,
+          margin: 0,
+        }}
+      >
+        {c.coupon.headline}
+      </p>
+      <p
+        style={{
+          textAlign: "center",
+          fontFamily: fontGothic,
+          fontWeight: 700,
+          fontSize: 13.5,
+          lineHeight: 1.7,
+          color: ink,
+          margin: "6px 0 0",
+        }}
+      >
+        {nl(c.coupon.lead)}
+      </p>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "stretch",
+          marginTop: 14,
+          background: "#FFFFFF",
+          border: `2px solid ${accent}`,
+          borderRadius: 8,
+          overflow: "hidden",
+        }}
+      >
+        {/* 半券 */}
+        <div
+          style={{
+            flex: "none",
+            width: 52,
+            background: accent,
+            color: "#FFFFFF",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            textAlign: "center",
+            fontFamily: fontGothic,
+            fontWeight: 700,
+            fontSize: 12,
+            lineHeight: 1.4,
+            letterSpacing: "0.04em",
+          }}
+        >
+          クーポン
+          <br />
+          コード
+        </div>
+        <div
+          style={{
+            flex: 1,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 8,
+            padding: "14px 12px 14px 14px",
+            borderLeft: `2px dashed ${accentMid}`,
+            marginLeft: 4,
+          }}
+        >
+          <span
+            style={{
+              fontFamily: fontGothic,
+              fontWeight: 700,
+              fontSize: 46,
+              lineHeight: 1,
+              letterSpacing: "0.08em",
+              color: accent,
+            }}
+          >
+            {c.coupon.code}
+          </span>
+          <CouponCopyButton code={c.coupon.code} color={accent} />
+        </div>
+      </div>
+      <p style={{ fontSize: 11.5, lineHeight: 1.7, color: inkSoft, margin: "10px 0 0" }}>
+        {c.coupon.note}
+      </p>
+    </div>
+  );
+}
+
+/** 店舗カード内の小さいクーポン券（コードとコピーだけ）。 */
+function CouponTicketCompact() {
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 10,
+        background: couponBg,
+        border: `1.5px dashed ${accentMid}`,
+        borderRadius: 8,
+        padding: "10px 12px",
+      }}
+    >
+      <span
+        style={{
+          fontFamily: fontGothic,
+          fontWeight: 700,
+          fontSize: 11.5,
+          lineHeight: 1.4,
+          color: accent,
+        }}
+      >
+        クーポン
+        <br />
+        コード
+      </span>
+      <span
+        style={{
+          flex: 1,
+          fontFamily: fontGothic,
+          fontWeight: 700,
+          fontSize: 30,
+          lineHeight: 1,
+          letterSpacing: "0.08em",
+          color: accent,
+        }}
+      >
+        {c.coupon.code}
+      </span>
+      <CouponCopyButton code={c.coupon.code} color={accent} compact />
+    </div>
+  );
+}
+
+/** ⑰の予約方法。STEP番号は四角いメインカラーの札、本文は左揃え。 */
+function CouponHowTo() {
+  return (
+    <div
+      style={{
+        marginTop: 28,
+        background: "#FFFFFF",
+        border: `1.5px solid ${accent}`,
+        borderRadius: 12,
+        padding: "20px 18px",
+      }}
+    >
+      <p
+        style={{
+          textAlign: "center",
+          fontFamily: fontGothic,
+          fontWeight: 700,
+          fontSize: 16,
+          letterSpacing: "0.04em",
+          color: accent,
+          margin: 0,
+        }}
+      >
+        【{c.coupon.howTo.heading}】
+      </p>
+      <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 16 }}>
+        {c.coupon.howTo.steps.map((step, i) => (
+          <div key={step} style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
+            <span
+              style={{
+                flex: "none",
+                width: 56,
+                textAlign: "center",
+                background: accent,
+                color: "#FFFFFF",
+                fontFamily: fontGothic,
+                fontWeight: 700,
+                fontSize: 12,
+                letterSpacing: "0.04em",
+                borderRadius: 4,
+                padding: "4px 0",
+              }}
+            >
+              STEP {i + 1}
+            </span>
+            <span style={{ fontSize: 14, lineHeight: 1.7, color: ink, fontWeight: 500 }}>{step}</span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -327,6 +554,19 @@ function CampaignBlock({ compact = false }: { compact?: boolean } = {}) {
           </div>
         </div>
         <div style={{ fontSize: 20, lineHeight: 1, color: accentMid, margin: "12px 0 4px" }}>↓</div>
+        {/* 980円はクーポンコード入力で初めて適用される。適用前後を取り違えないよう明記する。 */}
+        <div
+          style={{
+            fontFamily: fontGothic,
+            fontWeight: 700,
+            fontSize: 13,
+            letterSpacing: "0.04em",
+            color: accent,
+            margin: "2px 0 2px",
+          }}
+        >
+          クーポンコード「{c.coupon.code}」入力で
+        </div>
         <div
           style={{
             fontFamily: fontMincho,
@@ -1107,8 +1347,13 @@ export default function Page() {
                     )}
                     {/* 店舗を見て決めた人がそのまま予約できるよう、各店に直通ボタン。 */}
                     <div style={{ marginTop: 18 }}>
+                      <CouponTicketCompact />
+                    </div>
+                    <div style={{ marginTop: 12 }}>
                       <StoreReserveButton name={store.name} url={store.reserveUrl} showName={false} />
                     </div>
+                    {/* カード内は幅が狭いので、1行に収まるよう一段小さくする。 */}
+                    <CouponButtonNote fontSize={11} />
                   </div>
                 </div>
               ))}
@@ -1169,6 +1414,7 @@ export default function Page() {
             <div style={{ marginTop: 28 }}>
               <CampaignBlock compact />
             </div>
+            <CouponHowTo />
             <ReserveCta />
           </section>
         </LPCanvas>
