@@ -138,8 +138,7 @@ const CheckIcon = ({ color = accentMid }: { color?: string }) => (
 
 /**
  * 店舗別の予約ボタン。左の白い札に店舗名、中央に共通のCTA文言。
- * どのボタンも hacomono の店舗別予約ウィジェットへ直接遷移させ、
- * 遷移先で店舗を選ばせない。
+ * どのボタンも各店舗の予約ページ（`stores.items[].reserveUrl`）へ直接遷移させる。
  */
 function StoreReserveButton({
   name,
