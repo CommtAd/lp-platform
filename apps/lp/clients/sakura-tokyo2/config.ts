@@ -17,6 +17,12 @@ import type { ClientStatus } from "@shared/index";
  *     通常版と同じ「月末締め」の運用で 11/30 を置いた。**月をまたぐたびに更新すること。**
  *   - 店舗数: 公式 /studios/ の東京都の店舗は24（うち3店舗がオープン予定）→ 営業中21店舗。
  *     LP上は 11/15 オープンの白金高輪店を含めた「22店舗」で表記する（顧客判断）。
+ *
+ * 2026-12-11: 季節版 `sakura-tokyo-christmas/` に内容を揃えた。
+ *   - 期限を 12月31日（木）に（クリスマス版と同じ）。
+ *   - 予約導線を reserve.commitad.com のSAKURA予約ページに（クリスマス版・通常版と同じ遷移先）。
+ *   - 店舗一覧をクリスマス版と同じ東京都の22店舗に。近日オープンの行は全店開業済みのため削除。
+ *   - 見た目にクリスマス装飾（雪・リボン・オーナメント・ツリー・プレゼント）を追加。
  */
 
 /** 画像・動画スロット。`src` が空ならプレースホルダが出る。 */
@@ -128,11 +134,12 @@ export interface SakuraSwipeConfig {
     ctaSub: string;
     studiosLabel: string;
     studios: string;
-    upcoming: string;
+    /** 近日オープンの店舗。無いときは省略すると行ごと出さない。 */
+    upcoming?: string;
   };
 
   /**
-   * 予約導線。CVは SAKURA の予約サイト（hacomono）で受ける。通常版 sakura-tokyo と同じURL
+   * 予約導線。CVは SAKURA の予約サイトで受ける。通常版 sakura-tokyo・クリスマス版と同じURL
    * （ABテストで差を出すのはLPの見せ方だけにするため、遷移先は揃える）。
    */
   reserve: { url: string; note: string };
@@ -146,11 +153,14 @@ export interface SakuraSwipeConfig {
  */
 const IMG = "/clients/sakura-tokyo2";
 
-/** 公式 /studios/ の東京都の店舗（2026-11-02 時点で営業中のもの）。 */
+/**
+ * 公式 /studios/ の東京都の店舗。クリスマス版 sakura-tokyo-christmas と同じ22店舗
+ * （2026年12月時点。旧オープン予定の店舗はすべて開業済み）。
+ */
 const TOKYO_STUDIOS = [
   "麻布十番", "五反田", "恵比寿", "学芸大学", "旗の台", "大井町", "勝どき",
   "代々木上原", "四谷三丁目", "新宿三丁目", "茗荷谷", "池袋", "高田馬場・西早稲田",
-  "町屋", "亀戸", "練馬", "大泉学園", "成増", "成増ANNEX", "経堂", "三鷹",
+  "町屋", "亀戸", "練馬", "大泉学園", "成増", "成増ANNEX", "経堂", "三鷹", "白金高輪",
 ];
 
 const config: SakuraSwipeConfig = {
@@ -159,7 +169,7 @@ const config: SakuraSwipeConfig = {
   meta: {
     title: "女性専用パーソナルマシンピラティス SAKURA｜東京都内22店舗・体験レッスン受付中",
     description:
-      "姿勢が変わると、鏡を見るのが楽しみになる。東京都内22店舗、女性専用・完全マンツーマンのマシンピラティスSAKURA。会員様の80%がピラティス未経験、継続率94%。11月30日までのご予約で体験レッスン＆入会金が0円。",
+      "姿勢が変わると、鏡を見るのが楽しみになる。東京都内22店舗、女性専用・完全マンツーマンのマシンピラティスSAKURA。会員様の80%がピラティス未経験、継続率94%。12月31日までのご予約限定で体験レッスン＆入会金が0円。",
     // 相対パスだと metadataBase が別ドメインに解決されるため絶対URLで固定する。
     ogpImage: "https://fitness-lp.commitad.com/clients/sakura-tokyo2/ogp.jpg",
   },
@@ -278,7 +288,7 @@ const config: SakuraSwipeConfig = {
   price: {
     kicker: "PRICE",
     heading: "料金・キャンペーン",
-    deadline: "11月30日（月）までのご予約限定",
+    deadline: "12月31日（木）までのご予約限定",
     trial: { label: "体験レッスン60分", was: "5,500円", now: "0円" },
     join: { label: "体験後のご入会で 入会金", was: "33,000円", now: "0円", extra: "＋ SAKURA専用ソックスをプレゼント" },
     plans: [
@@ -312,16 +322,15 @@ const config: SakuraSwipeConfig = {
     heading: "鏡を見るのが楽しみになる毎日を、\nここから。",
     photo: { placeholder: "ご来店", src: `${IMG}/welcome.jpg`, position: "center 30%" },
     lead: "まずは60分、あなたの身体を知るところから。\nお近くの店舗でお待ちしています。",
-    chips: ["体験レッスン0円", "入会金0円", "11/30までのご予約"],
+    chips: ["体験レッスン0円", "入会金0円", "12/31までのご予約"],
     ctaText: "体験レッスンを予約する",
     ctaSub: "SAKURA公式の予約サイトへ移動します",
-    studiosLabel: "東京都内の店舗",
+    studiosLabel: "東京都内の22店舗",
     studios: TOKYO_STUDIOS.join("／"),
-    upcoming: "近日オープン：白金高輪（11/15）／市ヶ谷・神楽坂（12/1）／西荻窪（1/15）",
   },
 
   reserve: {
-    url: "https://reserve.sakura-pilates.jp/reserve",
+    url: "https://reserve.commitad.com/group/sakura-pilates",
     note: "SAKURA公式の予約サイトへ移動します",
   },
 };

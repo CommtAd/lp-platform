@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode, type TouchEvent } from "react";
 
 /**
  * 横スワイプのスライド本体。スクロールスナップで1枚ずつ止め、
@@ -9,6 +9,10 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
  * スライドの幅は `100%`（= キャンバス幅）。390px と書かないのは、zoom 非対応の
  * ブラウザでキャンバスが 390px 未満に縮んだときにスナップ位置がずれないようにするため。
  * 高さは設計px固定（`height`）。ビューポート単位は使わない（CLAUDE.md §17）。
+ *
+ * 縦方向のスワイプでも送れる（上へ＝次のスライド、下へ＝前のスライド）。
+ * 縦に指を動かす人が多いため（2026-12-11 追加）。スライド上ではページの縦スクロールを止め
+ * （`touch-action: pan-x`）、指を離したときの移動量で判定する。横スワイプは従来どおりスクロールスナップ。
  */
 export default function SwipeDeck({
   slides,
@@ -33,6 +37,8 @@ export default function SwipeDeck({
   const [index, setIndex] = useState(0);
   const [moved, setMoved] = useState(false);
   const total = slides.length;
+  /** 縦スワイプ判定用の指の開始位置。 */
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   const onScroll = useCallback(() => {
     const el = trackRef.current;
@@ -51,6 +57,24 @@ export default function SwipeDeck({
     },
     [total],
   );
+
+  /** 縦に動かした量がこれを超え、横より大きければ1枚送る（設計px基準ではなく実際の指の移動量）。 */
+  const VERTICAL_THRESHOLD = 40;
+  const onTouchStart = (e: TouchEvent) => {
+    const t = e.touches[0];
+    touchStart.current = { x: t.clientX, y: t.clientY };
+  };
+  const onTouchEnd = (e: TouchEvent) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    const t = e.changedTouches[0];
+    if (!start || !t) return;
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dy) < VERTICAL_THRESHOLD || Math.abs(dy) <= Math.abs(dx)) return;
+    goTo(index + (dy < 0 ? 1 : -1));
+    setMoved(true);
+  };
 
   /* PCでの確認用。左右キーでも送れるようにする。 */
   useEffect(() => {
@@ -113,6 +137,8 @@ export default function SwipeDeck({
         <div
           ref={trackRef}
           onScroll={onScroll}
+          onTouchStart={onTouchStart}
+          onTouchEnd={onTouchEnd}
           className="sakura-swipe-track"
           style={{
             display: "flex",
@@ -121,6 +147,8 @@ export default function SwipeDeck({
             scrollSnapType: "x mandatory",
             overscrollBehaviorX: "contain",
             scrollbarWidth: "none",
+            /* 縦の指の動きはページのスクロールに使わず、スライド送りに回す。 */
+            touchAction: "pan-x",
             height,
           }}
         >

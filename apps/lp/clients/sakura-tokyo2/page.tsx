@@ -3,6 +3,19 @@ import LPShell from "@/components/LPShell";
 import LPCanvas from "@/components/LPCanvas";
 import ImageSlot from "@/components/ImageSlot";
 import SwipeDeck from "./SwipeDeck";
+import {
+  ChristmasTree,
+  Garland,
+  GiftBox,
+  HangingOrnaments,
+  Ornament,
+  SNOW_BAND,
+  Snowflake,
+  SnowScatter,
+  XMAS_GREEN,
+  XMAS_RED,
+  type Flake,
+} from "./XmasDeco";
 import config from "./config";
 import type { Slot } from "./config";
 
@@ -30,6 +43,10 @@ import type { Slot } from "./config";
  *   2. 見出しは明朝（Shippori Mincho）、本文はゴシック
  *   3. 小さい桜色の文字は SAKURA_DEEP（白地・生成り地で4.5:1以上）。淡い SAKURA は罫と地だけ
  *   4. 幅は390px固定のキャンバス（LPCanvas）。vw/vh は使わない（CLAUDE.md §16-17）
+ *
+ * 2026-12: クリスマス版 sakura-tokyo-christmas に合わせて季節の装飾を入れている（XmasDeco.tsx）。
+ * 装飾はすべて absolute 配置で、スライドの高さ（SLIDE_H）とレイアウトは変えていない。
+ * 季節が終わったら、XmasDeco の import とそれを使っている箇所を外せば元に戻る。
  */
 
 /* ── palette ───────────────────────────────────────────────── */
@@ -115,8 +132,9 @@ function Heading({
           color: light ? "rgba(255,255,255,0.9)" : SAKURA_DEEP,
         }}
       >
-        <SakuraMark size={11} color={light ? "#FFFFFF" : SAKURA} />
+        <Snowflake size={11} color={light ? "#FFFFFF" : SAKURA_DEEP} opacity={0.75} />
         {kicker}
+        <Snowflake size={11} color={light ? "#FFFFFF" : SAKURA_DEEP} opacity={0.75} />
       </div>
       <h2
         style={{
@@ -172,11 +190,31 @@ function Cta({ text, sub, height = 54 }: { text: string; sub?: string; height?: 
 }
 
 const pad = (bg: string, top = 26): CSSProperties => ({
+  ...SNOW_BAND,
   height: "100%",
   background: bg,
   padding: `${top}px ${PAD_X}px 0`,
   boxSizing: "border-box",
 });
+
+/* ── 雪の位置（設計px。左右の余白 PAD_X=24px の中に置き、本文に被らないようにする） ── */
+const FLAKES_SIDE: Flake[] = [
+  [6, 30, 13, 0.4],
+  [370, 70, 11, 0.35],
+  [8, 230, 10, 0.3],
+  [368, 290, 13, 0.35],
+  [5, 420, 12, 0.3],
+  [370, 500, 10, 0.3],
+];
+/** 写真が上に載るスライド用（写真の下だけに降らせる）。 */
+const flakesBelow = (top: number): Flake[] => FLAKES_SIDE.filter(([, y]) => y > top + 20);
+/** FVの墨色グラデーションの上（キャッチの右側の余白）。 */
+const FLAKES_FV: Flake[] = [
+  [336, 318, 15, 0.55],
+  [356, 392, 10, 0.45],
+  [318, 448, 12, 0.4],
+  [360, 470, 9, 0.4],
+];
 
 /* ── slides ────────────────────────────────────────────────── */
 
@@ -193,6 +231,20 @@ function SlideFv() {
           background:
             "linear-gradient(180deg, rgba(43,38,39,0) 38%, rgba(43,38,39,0.55) 62%, rgba(43,38,39,0.88) 100%)",
         }}
+      />
+      {/* 雪（グラデーションの上・文字の下） */}
+      <div style={{ position: "absolute", inset: 0, ...SNOW_BAND }}>
+        <SnowScatter flakes={FLAKES_FV} />
+      </div>
+      {/* 天井から吊るしたオーナメント（ガーランドは「スワイプして読む」に被るので置かない）。
+          右上は案内と講師の顔、
+          中央は伸ばした腕なので、左上の壁の部分にだけ短く吊るす（x 30〜170 / 下端 y 130 まで）。 */}
+      <HangingOrnaments
+        items={[
+          [34, 40, 20, "#FFFFFF"],
+          [82, 70, 26, XMAS_RED],
+          [138, 34, 18, XMAS_GREEN],
+        ]}
       />
       <div style={{ position: "absolute", left: PAD_X, right: PAD_X, bottom: 28, color: "#FFFFFF" }}>
         <div style={{ fontSize: 10.5, letterSpacing: "0.24em", opacity: 0.85 }}>{f.kicker}</div>
@@ -241,6 +293,7 @@ function SlideLesson() {
   const l = config.lesson;
   return (
     <div style={pad(KINARI)}>
+      <SnowScatter flakes={FLAKES_SIDE} color={SAKURA} />
       <Heading kicker={l.kicker} text={l.heading} size={21} />
       <Img
         slot={l.video}
@@ -257,6 +310,7 @@ function SlideWorry() {
   const w = config.worry;
   return (
     <div style={pad("#FFFFFF")}>
+      <SnowScatter flakes={FLAKES_SIDE} color={SAKURA} />
       <Heading kicker={w.kicker} text={w.heading} />
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 16 }}>
         {w.items.map((item) => (
@@ -298,7 +352,8 @@ function SlideWorry() {
 function SlideReasons() {
   const r = config.reasons;
   return (
-    <div style={{ height: "100%", background: KINARI }}>
+    <div style={{ ...SNOW_BAND, height: "100%", background: KINARI }}>
+      <SnowScatter flakes={flakesBelow(180)} color={SAKURA} />
       <Img slot={r.photo} style={{ width: "100%", height: 180 }} />
       <div style={{ padding: `18px ${PAD_X}px 0` }}>
         <Heading kicker={r.kicker} text={r.heading} size={22} />
@@ -353,7 +408,8 @@ function SlideReasons() {
 function SlidePersonal() {
   const p = config.personal;
   return (
-    <div style={{ height: "100%", background: "#FFFFFF" }}>
+    <div style={{ ...SNOW_BAND, height: "100%", background: "#FFFFFF" }}>
+      <SnowScatter flakes={flakesBelow(205)} color={SAKURA} />
       <Img slot={p.photo} style={{ width: "100%", height: 205 }} />
       <div style={{ padding: `22px ${PAD_X}px 0` }}>
         <Heading kicker={p.kicker} text={p.heading} />
@@ -378,6 +434,7 @@ function SlideSystem() {
   const s = config.system;
   return (
     <div style={pad(KINARI)}>
+      <SnowScatter flakes={FLAKES_SIDE} color={SAKURA} />
       <Heading kicker={s.kicker} text={s.heading} />
       <p style={{ margin: "10px 0 0", fontSize: 13, lineHeight: 1.75, color: BODY }}>{nl(s.lead)}</p>
       <Img slot={s.photo} radius={6} style={{ marginTop: 14, width: "100%", height: 150 }} />
@@ -422,7 +479,8 @@ function SlideSystem() {
 function SlidePrivacy() {
   const p = config.privacy;
   return (
-    <div style={{ height: "100%", background: "#FFFFFF" }}>
+    <div style={{ ...SNOW_BAND, height: "100%", background: "#FFFFFF" }}>
+      <SnowScatter flakes={flakesBelow(290)} color={SAKURA} />
       <Img slot={p.photo} style={{ width: "100%", height: 290 }} />
       <div style={{ padding: `22px ${PAD_X}px 0` }}>
         <Heading kicker={p.kicker} text={p.heading} size={24} />
@@ -464,6 +522,16 @@ function SlidePrice() {
   );
   return (
     <div style={pad(KINARI, 22)}>
+      <SnowScatter flakes={FLAKES_SIDE} color={SAKURA} />
+      {/* 見出しの右の余白にツリーとプレゼント */}
+      <div
+        aria-hidden
+        style={{ position: "absolute", top: 18, right: PAD_X, display: "flex", alignItems: "flex-end", gap: 4, lineHeight: 0 }}
+      >
+        <GiftBox size={26} box={XMAS_RED} />
+        <ChristmasTree size={40} />
+        <GiftBox size={20} box="#FFFFFF" ribbon={XMAS_GREEN} />
+      </div>
       <Heading kicker={p.kicker} text={p.heading} size={22} />
       <div
         style={{
@@ -483,9 +551,15 @@ function SlidePrice() {
             fontSize: 12,
             fontWeight: 700,
             letterSpacing: "0.08em",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 8,
           }}
         >
+          <Snowflake size={12} opacity={0.85} />
           {p.deadline}
+          <Snowflake size={12} opacity={0.85} />
         </div>
         <div style={{ padding: "10px 14px 12px", display: "grid", gap: 6 }}>
           {row(p.trial.label, p.trial.was, p.trial.now)}
@@ -545,6 +619,7 @@ function SlideFlow() {
   const f = config.flow;
   return (
     <div style={pad("#FFFFFF")}>
+      <SnowScatter flakes={FLAKES_SIDE} color={SAKURA} />
       <Heading kicker={f.kicker} text={f.heading} size={22} />
       <div style={{ marginTop: 12 }}>
         {f.steps.map((step, i) => (
@@ -607,8 +682,28 @@ function SlideFlow() {
 function SlideClosing() {
   const c = config.closing;
   return (
-    <div style={{ height: "100%", background: KINARI }}>
-      <Img slot={c.photo} style={{ width: "100%", height: 136 }} />
+    <div style={{ ...SNOW_BAND, height: "100%", background: KINARI }}>
+      <SnowScatter flakes={flakesBelow(136)} color={SAKURA} />
+      <div style={{ position: "relative" }}>
+        <Img slot={c.photo} style={{ width: "100%", height: 136 }} />
+        <Garland z={1} accent={SAKURA} />
+        {/* 写真の下端の左右にツリーとプレゼント（人物は中央なので端に寄せる） */}
+        <div
+          aria-hidden
+          style={{ position: "absolute", left: 10, bottom: -6, display: "flex", alignItems: "flex-end", gap: 2, lineHeight: 0 }}
+        >
+          <ChristmasTree size={36} />
+          <GiftBox size={22} box={XMAS_RED} />
+        </div>
+        <div
+          aria-hidden
+          style={{ position: "absolute", right: 10, bottom: -6, display: "flex", alignItems: "flex-end", gap: 2, lineHeight: 0 }}
+        >
+          <Ornament size={14} color={XMAS_GREEN} />
+          <GiftBox size={22} box="#FFFFFF" ribbon={XMAS_RED} />
+          <ChristmasTree size={40} />
+        </div>
+      </div>
       <div style={{ padding: `18px ${PAD_X}px 0` }}>
         <Heading kicker={c.kicker} text={c.heading} size={20} />
         <p style={{ margin: "8px 0 0", fontSize: 13, lineHeight: 1.7, color: BODY }}>{nl(c.lead)}</p>
@@ -634,7 +729,9 @@ function SlideClosing() {
         <div style={{ marginTop: 12, padding: "9px 12px", background: KINARI_DEEP, borderRadius: 6 }}>
           <div style={{ fontSize: 11, fontWeight: 700, color: SUMI }}>{c.studiosLabel}</div>
           <p style={{ margin: "3px 0 0", fontSize: 10.5, lineHeight: 1.6, color: BODY }}>{c.studios}</p>
-          <p style={{ margin: "3px 0 0", fontSize: 10, lineHeight: 1.5, color: MUTED }}>{c.upcoming}</p>
+          {c.upcoming && (
+            <p style={{ margin: "3px 0 0", fontSize: 10, lineHeight: 1.5, color: MUTED }}>{c.upcoming}</p>
+          )}
         </div>
       </div>
     </div>
