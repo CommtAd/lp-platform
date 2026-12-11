@@ -9,9 +9,9 @@ import type { ClientStatus } from "@shared/index";
  * 指示により丸ごと落としている（`page.tsx` にもコメントを残してある）。
  *
  * 予約導線は店舗ごとの予約ページへ直接外部遷移する（`stores.items[].reserveUrl`）。
- * 錦糸町店は hacomono の予約画面トップ（`https://sanare-pilates.hacomono.jp/`、
- * 顧客指定のURL・2026-12-11）。以前は店舗別ウィジェット
- * （`/widgets/11?isShowProgramName=false&studioId=3`）だった。
+ * 錦糸町店は hacomono の錦糸町店予約スケジュール（`/reserve/schedule/3/10`、2026-12-11）。
+ * hacomono のトップ（`https://sanare-pilates.hacomono.jp/`）は他ブランド・他店舗も並ぶ
+ * 店舗選択画面なので使わない。以前は店舗別ウィジェット（`/widgets/11?…&studioId=3`）だった。
  * ページ内フォームを持たないため、
  * `scripts/check-rules.ts` の FORM_EXEMPT に `seren-pilates` を登録している。
  * LPShell は必須なので維持。
@@ -355,7 +355,7 @@ const config: SerenConfig = {
           "https://maps.google.com/maps?q=" +
           encodeURIComponent("東京都墨田区江東橋4-25-10 オカバ錦糸町ビル") +
           "&z=17&output=embed",
-        reserveUrl: "https://sanare-pilates.hacomono.jp/",
+        reserveUrl: "https://sanare-pilates.hacomono.jp/reserve/schedule/3/10",
       },
     ],
   },
