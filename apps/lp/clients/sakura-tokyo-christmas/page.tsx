@@ -187,17 +187,76 @@ const FLAKES_FAQ: Flake[] = [
   [190, 14, 9, 0.28],
 ];
 
-/** 見出しの上に置く小さな雪の列。 */
-function SnowRule({ color = PINK }: { color?: string }) {
+/** 丸いオーナメント（金具＋ハイライト付き）。 */
+function Ornament({ size = 24, color = PINK_DEEP }: { size?: number; color?: string }) {
   return (
-    <div
-      aria-hidden
-      style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 10, marginBottom: 14 }}
-    >
-      <Snowflake size={10} color={color} opacity={0.6} />
-      <Snowflake size={16} color={color} />
-      <Snowflake size={10} color={color} opacity={0.6} />
+    <svg width={size} height={size * 1.2} viewBox="0 0 20 24" aria-hidden>
+      <rect x="7.2" y="0.6" width="5.6" height="4" rx="1" fill="#E9DCD2" stroke="#C9B8AC" strokeWidth="0.6" />
+      <circle cx="10" cy="14" r="9.4" fill={color} />
+      <path d="M2.2 12.6c2.6 1.6 13 1.6 15.6 0" stroke="#FFFFFF" strokeOpacity="0.55" strokeWidth="1" fill="none" />
+      <path d="M2.4 16.6c2.6 1.6 12.6 1.6 15.2 0" stroke="#FFFFFF" strokeOpacity="0.35" strokeWidth="0.8" fill="none" />
+      <ellipse cx="6.6" cy="10" rx="2.2" ry="3" fill="#FFFFFF" opacity="0.45" transform="rotate(-28 6.6 10)" />
+    </svg>
+  );
+}
+
+/**
+ * 上端から糸で吊るしたオーナメント。親の上端を基準に absolute で置く。
+ * [left, 糸の長さ, 玉の大きさ, 色]
+ */
+type Hang = [left: number, length: number, size: number, color: string];
+function HangingOrnaments({ items, z = 2 }: { items: Hang[]; z?: number }) {
+  return (
+    <div aria-hidden style={{ position: "absolute", top: 0, left: 0, right: 0, zIndex: z, pointerEvents: "none" }}>
+      {items.map(([left, length, size, color]) => (
+        <div
+          key={left}
+          style={{
+            position: "absolute",
+            top: 0,
+            left,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            filter: "drop-shadow(0 3px 4px rgba(90,30,50,0.22))",
+          }}
+        >
+          <span style={{ width: 1, height: length, background: "rgba(255,255,255,0.85)" }} />
+          <Ornament size={size} color={color} />
+        </div>
+      ))}
     </div>
+  );
+}
+
+/** 小さなツリー（星・オーナメント付き）。 */
+function ChristmasTree({
+  size = 40,
+  color = PINK_DEEP,
+  ball = "#FFFFFF",
+  opacity = 1,
+}: {
+  size?: number;
+  color?: string;
+  ball?: string;
+  opacity?: number;
+}) {
+  return (
+    <svg width={size} height={size * 1.25} viewBox="0 0 32 40" opacity={opacity} aria-hidden>
+      <path d="M16 6L7 17h4.5L5 26h5.5L3 35h26l-7.5-9H27l-6.5-9H25z" fill={color} />
+      <rect x="13.8" y="35" width="4.4" height="4" rx="0.6" fill={color} opacity="0.75" />
+      <path
+        d="M16 0.6l1.5 3.1 3.4.5-2.5 2.4.6 3.4-3-1.6-3 1.6.6-3.4-2.5-2.4 3.4-.5z"
+        fill={ball}
+        stroke={color}
+        strokeWidth="0.5"
+      />
+      <circle cx="13" cy="15" r="1.3" fill={ball} />
+      <circle cx="19.2" cy="21.5" r="1.4" fill={ball} />
+      <circle cx="11.5" cy="27.5" r="1.4" fill={ball} />
+      <circle cx="21.5" cy="31.5" r="1.4" fill={ball} />
+      <circle cx="15.8" cy="31" r="1.1" fill={ball} />
+    </svg>
   );
 }
 
@@ -928,6 +987,15 @@ export default function Page() {
                 pointerEvents: "none",
               }}
             />
+            {/* 天井から吊るしたオーナメント。左は縦書きキャッチ、右上は講師の顔なので、
+                その間の壁の部分にだけ短く吊るす（x 180〜290 / 下端 y 90 まで）。 */}
+            <HangingOrnaments
+              items={[
+                [186, 34, 20, "#FFFFFF"],
+                [226, 58, 26, PINK_DEEP],
+                [270, 22, 18, PINK],
+              ]}
+            />
             {/* 縦書きメインコピー。配列の先頭が右に来る。 */}
             <h1
               style={{
@@ -1015,6 +1083,13 @@ export default function Page() {
           {/* ── FV下の桜色の帯（サブコピー＋悩みワードの丸チップ） ── */}
           <div style={{ background: BAND, padding: "28px 20px 30px", textAlign: "center", ...SNOW_BAND }}>
             <SnowScatter flakes={FLAKES_FV_BAND} />
+            <div aria-hidden style={{ position: "absolute", left: 6, bottom: 0, zIndex: -1, lineHeight: 0 }}>
+              <ChristmasTree size={40} color="#FFFFFF" ball={PINK_DEEP} opacity={0.32} />
+            </div>
+            <div aria-hidden style={{ position: "absolute", right: 4, bottom: 0, zIndex: -1, lineHeight: 0, display: "flex", alignItems: "flex-end", gap: 2 }}>
+              <ChristmasTree size={28} color="#FFFFFF" ball={PINK_DEEP} opacity={0.26} />
+              <ChristmasTree size={44} color="#FFFFFF" ball={PINK_DEEP} opacity={0.32} />
+            </div>
             {c.fv.subLines.map((line) => (
               <p
                 key={line}
@@ -1756,6 +1831,15 @@ export default function Page() {
           {/* ── FAQ ── 出典: 公式 /faq/ */}
           <section style={{ ...section(BAND), ...SNOW_BAND }}>
             <SnowScatter flakes={FLAKES_FAQ} />
+            <HangingOrnaments
+              z={0}
+              items={[
+                [22, 26, 20, "#FFFFFF"],
+                [52, 44, 16, PALE2],
+                [330, 40, 18, PALE2],
+                [358, 22, 22, "#FFFFFF"],
+              ]}
+            />
             <Kicker color="#FFFFFF">{c.faq.kicker}</Kicker>
             <Heading text={c.faq.heading} color="#FFFFFF" />
             <div style={{ marginTop: 28 }}>
@@ -1765,7 +1849,16 @@ export default function Page() {
 
           {/* ── クロージング ＋ CTA 4/4 ── */}
           <section id="reserve" style={section(CREAM, "60px")}>
-            <SnowRule />
+            <div
+              aria-hidden
+              style={{ display: "flex", justifyContent: "center", alignItems: "flex-end", gap: 12, marginBottom: 16 }}
+            >
+              <Snowflake size={12} color={PINK} opacity={0.7} />
+              <Ornament size={16} color={PINK} />
+              <ChristmasTree size={44} color={PINK_DEEP} />
+              <Ornament size={16} color={PINK} />
+              <Snowflake size={12} color={PINK} opacity={0.7} />
+            </div>
             <Heading text={c.closing.heading} size={20} />
             <p
               style={{
