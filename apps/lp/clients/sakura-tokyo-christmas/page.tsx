@@ -150,12 +150,12 @@ function RibbonBow({ size = 34, color = PINK_DEEP }: { size?: number; color?: st
  * を付けて置くと、帯の地色の上・文字の下に描かれる。
  */
 type Flake = [left: number, top: number, size: number, opacity: number];
-function SnowScatter({ flakes }: { flakes: Flake[] }) {
+function SnowScatter({ flakes, color = "#FFFFFF" }: { flakes: Flake[]; color?: string }) {
   return (
     <div aria-hidden style={{ position: "absolute", inset: 0, zIndex: -1, pointerEvents: "none" }}>
       {flakes.map(([left, top, size, opacity]) => (
         <span key={`${left}-${top}`} style={{ position: "absolute", left, top, lineHeight: 0 }}>
-          <Snowflake size={size} opacity={opacity} />
+          <Snowflake size={size} color={color} opacity={opacity} />
         </span>
       ))}
     </div>
@@ -260,6 +260,142 @@ function ChristmasTree({
   );
 }
 
+/** リボン付きのプレゼント箱。 */
+function GiftBox({
+  size = 36,
+  box = PINK_DEEP,
+  ribbon = "#FFFFFF",
+}: {
+  size?: number;
+  box?: string;
+  ribbon?: string;
+}) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
+      <rect x="3" y="13" width="26" height="17" rx="1.6" fill={box} />
+      <rect x="1.6" y="9" width="28.8" height="6" rx="1.4" fill={box} />
+      <rect x="1.6" y="13.4" width="28.8" height="1.6" fill="#000000" opacity="0.08" />
+      <rect x="14" y="9" width="4" height="21" fill={ribbon} />
+      <path d="M16 9c-3-6-9.5-6.4-9.6-3.2C6.3 8.6 11.5 9.4 16 9z" fill="none" stroke={ribbon} strokeWidth="2.2" />
+      <path d="M16 9c3-6 9.5-6.4 9.6-3.2.1 2.8-5.1 3.6-9.6 3.2z" fill="none" stroke={ribbon} strokeWidth="2.2" />
+    </svg>
+  );
+}
+
+/**
+ * 上端に掛けるガーランド（2つの弧＋ビーズ＋オーナメント）。幅は設計幅390pxいっぱい。
+ * 親の上端に absolute で置く。
+ */
+function Garland({ z = 1 }: { z?: number }) {
+  /* 弧の上のビーズ位置。弧は (0,2)→(195,2) と (195,2)→(390,2)、最下点 y=30。 */
+  const arc = (t: number, x0: number) => {
+    const x = x0 + 195 * t;
+    const y = 2 + 4 * 28 * t * (1 - t);
+    return [x, y] as const;
+  };
+  const beads = [0.1, 0.2, 0.3, 0.4, 0.6, 0.7, 0.8, 0.9].flatMap((t) => [arc(t, 0), arc(t, 195)]);
+  const balls: [number, string][] = [
+    [0.5, PINK_DEEP],
+    [0.25, "#FFFFFF"],
+    [0.75, PINK],
+  ];
+  return (
+    <svg
+      width={390}
+      height={46}
+      viewBox="0 0 390 46"
+      aria-hidden
+      style={{
+        position: "absolute",
+        top: 0,
+        left: 0,
+        zIndex: z,
+        pointerEvents: "none",
+        filter: "drop-shadow(0 2px 3px rgba(90,30,50,0.25))",
+      }}
+    >
+      <path d="M0 2Q97.5 58 195 2Q292.5 58 390 2" fill="none" stroke="#FFFFFF" strokeWidth="1.6" strokeOpacity="0.9" />
+      <path d="M0 2Q97.5 58 195 2Q292.5 58 390 2" fill="none" stroke={PINK} strokeWidth="1" strokeDasharray="1 5" />
+      {beads.map(([x, y]) => (
+        <circle key={`${x}`} cx={x} cy={y} r="2.2" fill="#FFFFFF" />
+      ))}
+      {[0, 195].flatMap((x0) =>
+        balls.map(([t, color]) => {
+          const [x, y] = arc(t, x0);
+          return (
+            <g key={`${x0}-${t}`}>
+              <rect x={x - 2.4} y={y + 1} width="4.8" height="3" rx="0.8" fill="#E9DCD2" />
+              <circle cx={x} cy={y + 9.5} r={t === 0.5 ? 7.5 : 6} fill={color} />
+              <ellipse cx={x - 2.2} cy={y + 7.5} rx="1.6" ry="2.2" fill="#FFFFFF" opacity="0.5" />
+            </g>
+          );
+        }),
+      )}
+      <path d="M195 2l-6 -1.5 1.5 6zM195 2l6 -1.5 -1.5 6z" fill={PINK_DEEP} />
+      <circle cx="195" cy="2.5" r="2.6" fill={PINK_DEEP} />
+    </svg>
+  );
+}
+
+/** クロージング下端に敷く冬の情景（雪の丘＋ツリー＋プレゼント）。幅390px。 */
+function WinterScene() {
+  return (
+    <div aria-hidden style={{ position: "relative", height: 96, marginTop: 36, pointerEvents: "none" }}>
+      <div style={{ position: "absolute", left: 14, bottom: 22, lineHeight: 0 }}>
+        <ChristmasTree size={44} color={PINK} ball="#FFFFFF" />
+      </div>
+      <div style={{ position: "absolute", left: 50, bottom: 18, lineHeight: 0 }}>
+        <ChristmasTree size={58} color={PINK_DEEP} ball="#FFFFFF" />
+      </div>
+      <div style={{ position: "absolute", left: 104, bottom: 16, lineHeight: 0 }}>
+        <GiftBox size={28} box={PINK} />
+      </div>
+      <div style={{ position: "absolute", left: 128, bottom: 14, lineHeight: 0 }}>
+        <GiftBox size={22} box="#FFFFFF" ribbon={PINK_DEEP} />
+      </div>
+      <div style={{ position: "absolute", right: 116, bottom: 16, lineHeight: 0 }}>
+        <GiftBox size={24} box={PINK_DEEP} />
+      </div>
+      <div style={{ position: "absolute", right: 56, bottom: 18, lineHeight: 0 }}>
+        <ChristmasTree size={62} color={PINK_DEEP} ball="#FFFFFF" />
+      </div>
+      <div style={{ position: "absolute", right: 16, bottom: 22, lineHeight: 0 }}>
+        <ChristmasTree size={40} color={PINK} ball="#FFFFFF" />
+      </div>
+      {[
+        [170, 30, 12],
+        [210, 52, 9],
+        [250, 22, 14],
+        [96, 64, 9],
+        [300, 70, 10],
+      ].map(([left, top, size]) => (
+        <span key={left} style={{ position: "absolute", left, top, lineHeight: 0 }}>
+          <Snowflake size={size} color={PINK} opacity={0.55} />
+        </span>
+      ))}
+      <svg
+        width={390}
+        height={34}
+        viewBox="0 0 390 34"
+        style={{ position: "absolute", left: 0, bottom: 0 }}
+      >
+        <path d="M0 18Q60 2 130 14T260 12T390 16V34H0z" fill="#FFFFFF" />
+        <path d="M0 18Q60 2 130 14T260 12T390 16" fill="none" stroke={LINE} strokeWidth="1.2" />
+      </svg>
+    </div>
+  );
+}
+
+/** 淡いピンク地のセクションの左右の余白に置く、桜色の雪。 */
+const FLAKES_PALE: Flake[] = [
+  [6, 22, 14, 0.4],
+  [366, 56, 12, 0.35],
+  [10, 210, 10, 0.3],
+  [370, 300, 14, 0.35],
+  [4, 470, 12, 0.3],
+  [368, 610, 10, 0.3],
+];
+
 /* 特典ブロックの円形アイコン。並び順は config.offer.items と一致させること。 */
 const offerIcons: ReactNode[] = [
   /* 丁寧なカウンセリング — 吹き出し */
@@ -354,7 +490,11 @@ function Kicker({ children, color = PINK_DEEP }: { children: ReactNode; color?: 
         marginBottom: 10,
       }}
     >
-      {children}
+      <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+        <Snowflake size={11} color={color} opacity={0.75} />
+        {children}
+        <Snowflake size={11} color={color} opacity={0.75} />
+      </span>
     </div>
   );
 }
@@ -638,6 +778,7 @@ function CampaignBlock({ mode = "full" }: { mode?: "full" | "repeat" | "compact"
         <div style={{ fontSize: 22, lineHeight: 1, color: PINK, margin: "10px 0 0" }}>↓</div>
         <div
           style={{
+            position: "relative",
             display: "flex",
             alignItems: "flex-end",
             justifyContent: "center",
@@ -651,6 +792,13 @@ function CampaignBlock({ mode = "full" }: { mode?: "full" | "repeat" | "compact"
             {o.trialNow}
           </span>
           <span style={{ fontSize: 36, paddingBottom: 8 }}>{o.trialUnit}</span>
+          {/* 「0円」の左右にプレゼントとツリー（数字には被らない位置） */}
+          <span aria-hidden style={{ position: "absolute", left: 28, bottom: 6, lineHeight: 0 }}>
+            <GiftBox size={44} />
+          </span>
+          <span aria-hidden style={{ position: "absolute", right: 26, bottom: 4, lineHeight: 0 }}>
+            <ChristmasTree size={46} color={PINK} ball="#FFFFFF" />
+          </span>
         </div>
       </div>
 
@@ -987,6 +1135,7 @@ export default function Page() {
                 pointerEvents: "none",
               }}
             />
+            <Garland z={1} />
             {/* 天井から吊るしたオーナメント。左は縦書きキャッチ、右上は講師の顔なので、
                 その間の壁の部分にだけ短く吊るす（x 180〜290 / 下端 y 90 まで）。 */}
             <HangingOrnaments
@@ -1084,11 +1233,11 @@ export default function Page() {
           <div style={{ background: BAND, padding: "28px 20px 30px", textAlign: "center", ...SNOW_BAND }}>
             <SnowScatter flakes={FLAKES_FV_BAND} />
             <div aria-hidden style={{ position: "absolute", left: 6, bottom: 0, zIndex: -1, lineHeight: 0 }}>
-              <ChristmasTree size={40} color="#FFFFFF" ball={PINK_DEEP} opacity={0.32} />
+              <ChristmasTree size={40} color="#FFFFFF" ball={PINK_DEEP} opacity={0.5} />
             </div>
             <div aria-hidden style={{ position: "absolute", right: 4, bottom: 0, zIndex: -1, lineHeight: 0, display: "flex", alignItems: "flex-end", gap: 2 }}>
-              <ChristmasTree size={28} color="#FFFFFF" ball={PINK_DEEP} opacity={0.26} />
-              <ChristmasTree size={44} color="#FFFFFF" ball={PINK_DEEP} opacity={0.32} />
+              <ChristmasTree size={28} color="#FFFFFF" ball={PINK_DEEP} opacity={0.42} />
+              <ChristmasTree size={44} color="#FFFFFF" ball={PINK_DEEP} opacity={0.5} />
             </div>
             {c.fv.subLines.map((line) => (
               <p
@@ -1167,7 +1316,8 @@ export default function Page() {
           </section>
 
           {/* ── お悩み ── 写真＋コピーの横並びで積む（出典: 公式トップ） */}
-          <section style={section(PALE_GRAD)}>
+          <section style={{ ...section(PALE_GRAD), ...SNOW_BAND }}>
+            <SnowScatter flakes={FLAKES_PALE} color={PINK} />
             <Kicker>{c.worry.kicker}</Kicker>
             <Heading text={c.worry.heading} />
             <p
@@ -1323,7 +1473,8 @@ export default function Page() {
 
           {/* ── 選ばれる6つの理由 ＋ CTA 2/4 ──
               出典: 公式店舗LP「『SAKURA』のマシンピラティス 5つの特徴」＋公式トップ System */}
-          <section style={section(PALE_GRAD)}>
+          <section style={{ ...section(PALE_GRAD), ...SNOW_BAND }}>
+            <SnowScatter flakes={FLAKES_PALE} color={PINK} />
             <Kicker>{c.features.kicker}</Kicker>
             <Heading text={c.features.heading} />
             <p
@@ -1611,7 +1762,8 @@ export default function Page() {
           </section>
 
           {/* ── 体験レッスンの流れ ＋ CTA 3/4 ── 出典: 公式店舗LP「体験予約の流れ」 */}
-          <section style={section(PALE_GRAD)}>
+          <section style={{ ...section(PALE_GRAD), ...SNOW_BAND }}>
+            <SnowScatter flakes={FLAKES_PALE} color={PINK} />
             <Kicker>{c.flow.kicker}</Kicker>
             <Heading text={c.flow.heading} />
             <p
@@ -1714,7 +1866,8 @@ export default function Page() {
           </section>
 
           {/* ── 店舗 ── 出典: 公式 /studios/（2026年9月時点・東京都内のみ） */}
-          <section id="stores" style={section(PALE_GRAD)}>
+          <section id="stores" style={{ ...section(PALE_GRAD), ...SNOW_BAND }}>
+            <SnowScatter flakes={FLAKES_PALE} color={PINK} />
             <Kicker>{c.studios.kicker}</Kicker>
             <Heading text={c.studios.heading} />
             <p
@@ -1831,6 +1984,7 @@ export default function Page() {
           {/* ── FAQ ── 出典: 公式 /faq/ */}
           <section style={{ ...section(BAND), ...SNOW_BAND }}>
             <SnowScatter flakes={FLAKES_FAQ} />
+            <Garland z={0} />
             <HangingOrnaments
               z={0}
               items={[
@@ -1904,6 +2058,9 @@ export default function Page() {
               <CampaignBlock mode="compact" />
             </div>
             <Cta text={c.closing.ctaText} sub={c.closing.ctaSub} />
+            <div style={{ margin: `0 -${PAD_X}px -60px` }}>
+              <WinterScene />
+            </div>
           </section>
 
           {/* ── 最終CTA・予約フォーム（一旦非表示） ──
