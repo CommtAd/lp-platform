@@ -96,7 +96,10 @@ function SakuraMark({ size = 14, color = PINK }: { size?: number; color?: string
 
 /* ── クリスマス装飾（2026-12 の季節版） ─────────────────────────
  * 文言・配色は sakura-tokyo のまま、SVGの小物だけで季節感を足している。
- * 赤×緑は使わず、桜色×白の中で雪の結晶とリボンを置く。動きは付けない。 */
+ * 基本は桜色×白。ツリー・オーナメント・プレゼントにだけ緑と赤を差し色で使う
+ * （文字・地色には使わない）。動きは付けない。 */
+const XMAS_GREEN = "#3F7A55";
+const XMAS_RED = "#C8323C";
 
 /** 6本枝の雪の結晶。 */
 function Snowflake({
@@ -295,9 +298,9 @@ function Garland({ z = 1 }: { z?: number }) {
   };
   const beads = [0.1, 0.2, 0.3, 0.4, 0.6, 0.7, 0.8, 0.9].flatMap((t) => [arc(t, 0), arc(t, 195)]);
   const balls: [number, string][] = [
-    [0.5, PINK_DEEP],
+    [0.5, XMAS_RED],
     [0.25, "#FFFFFF"],
-    [0.75, PINK],
+    [0.75, XMAS_GREEN],
   ];
   return (
     <svg
@@ -331,8 +334,8 @@ function Garland({ z = 1 }: { z?: number }) {
           );
         }),
       )}
-      <path d="M195 2l-6 -1.5 1.5 6zM195 2l6 -1.5 -1.5 6z" fill={PINK_DEEP} />
-      <circle cx="195" cy="2.5" r="2.6" fill={PINK_DEEP} />
+      <path d="M195 2l-6 -1.5 1.5 6zM195 2l6 -1.5 -1.5 6z" fill={XMAS_RED} />
+      <circle cx="195" cy="2.5" r="2.6" fill={XMAS_RED} />
     </svg>
   );
 }
@@ -345,19 +348,19 @@ function WinterScene() {
         <ChristmasTree size={44} color={PINK} ball="#FFFFFF" />
       </div>
       <div style={{ position: "absolute", left: 50, bottom: 18, lineHeight: 0 }}>
-        <ChristmasTree size={58} color={PINK_DEEP} ball="#FFFFFF" />
+        <ChristmasTree size={58} color={XMAS_GREEN} ball={XMAS_RED} />
       </div>
       <div style={{ position: "absolute", left: 104, bottom: 16, lineHeight: 0 }}>
-        <GiftBox size={28} box={PINK} />
+        <GiftBox size={28} box={XMAS_RED} />
       </div>
       <div style={{ position: "absolute", left: 128, bottom: 14, lineHeight: 0 }}>
-        <GiftBox size={22} box="#FFFFFF" ribbon={PINK_DEEP} />
+        <GiftBox size={22} box="#FFFFFF" ribbon={XMAS_GREEN} />
       </div>
       <div style={{ position: "absolute", right: 116, bottom: 16, lineHeight: 0 }}>
         <GiftBox size={24} box={PINK_DEEP} />
       </div>
       <div style={{ position: "absolute", right: 56, bottom: 18, lineHeight: 0 }}>
-        <ChristmasTree size={62} color={PINK_DEEP} ball="#FFFFFF" />
+        <ChristmasTree size={62} color={XMAS_GREEN} ball={XMAS_RED} />
       </div>
       <div style={{ position: "absolute", right: 16, bottom: 22, lineHeight: 0 }}>
         <ChristmasTree size={40} color={PINK} ball="#FFFFFF" />
@@ -794,10 +797,10 @@ function CampaignBlock({ mode = "full" }: { mode?: "full" | "repeat" | "compact"
           <span style={{ fontSize: 36, paddingBottom: 8 }}>{o.trialUnit}</span>
           {/* 「0円」の左右にプレゼントとツリー（数字には被らない位置） */}
           <span aria-hidden style={{ position: "absolute", left: 28, bottom: 6, lineHeight: 0 }}>
-            <GiftBox size={44} />
+            <GiftBox size={44} box={XMAS_RED} />
           </span>
           <span aria-hidden style={{ position: "absolute", right: 26, bottom: 4, lineHeight: 0 }}>
-            <ChristmasTree size={46} color={PINK} ball="#FFFFFF" />
+            <ChristmasTree size={46} color={XMAS_GREEN} ball={XMAS_RED} />
           </span>
         </div>
       </div>
@@ -892,7 +895,7 @@ function CampaignBlock({ mode = "full" }: { mode?: "full" | "repeat" | "compact"
         {/* パディング上は「さらに」バッジ(高さ70px・top -24px)の下端を避ける値。 */}
         <div style={{ position: "relative", background: PALE, borderRadius: 16, padding: "60px 14px 18px" }}>
           <span aria-hidden style={{ position: "absolute", top: -12, right: 10, lineHeight: 0 }}>
-            <RibbonBow size={44} />
+            <RibbonBow size={44} color={XMAS_RED} />
           </span>
           <p
             style={{
@@ -1141,8 +1144,8 @@ export default function Page() {
             <HangingOrnaments
               items={[
                 [186, 34, 20, "#FFFFFF"],
-                [226, 58, 26, PINK_DEEP],
-                [270, 22, 18, PINK],
+                [226, 58, 26, XMAS_RED],
+                [270, 22, 18, XMAS_GREEN],
               ]}
             />
             {/* 縦書きメインコピー。配列の先頭が右に来る。 */}
@@ -2008,9 +2011,9 @@ export default function Page() {
               style={{ display: "flex", justifyContent: "center", alignItems: "flex-end", gap: 12, marginBottom: 16 }}
             >
               <Snowflake size={12} color={PINK} opacity={0.7} />
-              <Ornament size={16} color={PINK} />
-              <ChristmasTree size={44} color={PINK_DEEP} />
-              <Ornament size={16} color={PINK} />
+              <Ornament size={16} color={XMAS_RED} />
+              <ChristmasTree size={44} color={XMAS_GREEN} ball={XMAS_RED} />
+              <Ornament size={16} color={XMAS_GREEN} />
               <Snowflake size={12} color={PINK} opacity={0.7} />
             </div>
             <Heading text={c.closing.heading} size={20} />
