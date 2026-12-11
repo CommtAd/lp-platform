@@ -94,6 +94,113 @@ function SakuraMark({ size = 14, color = PINK }: { size?: number; color?: string
   );
 }
 
+/* ── クリスマス装飾（2026-12 の季節版） ─────────────────────────
+ * 文言・配色は sakura-tokyo のまま、SVGの小物だけで季節感を足している。
+ * 赤×緑は使わず、桜色×白の中で雪の結晶とリボンを置く。動きは付けない。 */
+
+/** 6本枝の雪の結晶。 */
+function Snowflake({
+  size = 14,
+  color = "#FFFFFF",
+  opacity = 1,
+}: {
+  size?: number;
+  color?: string;
+  opacity?: number;
+}) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={color}
+      strokeWidth={1.6}
+      strokeLinecap="round"
+      opacity={opacity}
+      aria-hidden
+    >
+      {[0, 60, 120].map((deg) => (
+        <g key={deg} transform={`rotate(${deg} 12 12)`}>
+          <path d="M12 2v20" />
+          <path d="M9.4 4.4L12 6.6l2.6-2.2M9.4 19.6L12 17.4l2.6 2.2" />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+/** プレゼントのリボン（蝶結び）。 */
+function RibbonBow({ size = 34, color = PINK_DEEP }: { size?: number; color?: string }) {
+  return (
+    <svg width={size} height={size * 0.72} viewBox="0 0 36 26" aria-hidden>
+      <path d="M18 11C13 3 4 2 3.5 7.5S11 14 18 11z" fill={color} />
+      <path d="M18 11c5-8 14-9 14.5-3.5S25 14 18 11z" fill={color} />
+      <path d="M16.6 12.2L11 24l4.2-1.6L17.4 25l.6-12.8z" fill={color} opacity="0.85" />
+      <path d="M19.4 12.2L25 24l-4.2-1.6L18.6 25 18 12.2z" fill={color} opacity="0.85" />
+      <ellipse cx="18" cy="11.4" rx="3" ry="2.7" fill={color} />
+      <path d="M9 7.6c2.6-.6 5.4.8 7.4 2.6M27 7.6c-2.6-.6-5.4.8-7.4 2.6" stroke="#FFFFFF" strokeOpacity="0.45" strokeWidth="1" fill="none" />
+    </svg>
+  );
+}
+
+/**
+ * 桜色の帯に散らす雪。位置は設計幅390pxの固定座標（キャンバスごと拡縮されるので
+ * どの表示幅でも同じ位置に出る）。親に `isolation: isolate` と `position: relative`
+ * を付けて置くと、帯の地色の上・文字の下に描かれる。
+ */
+type Flake = [left: number, top: number, size: number, opacity: number];
+function SnowScatter({ flakes }: { flakes: Flake[] }) {
+  return (
+    <div aria-hidden style={{ position: "absolute", inset: 0, zIndex: -1, pointerEvents: "none" }}>
+      {flakes.map(([left, top, size, opacity]) => (
+        <span key={`${left}-${top}`} style={{ position: "absolute", left, top, lineHeight: 0 }}>
+          <Snowflake size={size} opacity={opacity} />
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** 雪を置く帯の共通スタイル（地色の上・文字の下に雪を描くため）。 */
+const SNOW_BAND: CSSProperties = { position: "relative", isolation: "isolate", overflowX: "clip" };
+
+const FLAKES_OFFER_BAR: Flake[] = [
+  [112, 4, 10, 0.4],
+  [246, 34, 9, 0.35],
+  [360, 6, 12, 0.45],
+];
+const FLAKES_FV_BAND: Flake[] = [
+  [14, 14, 16, 0.4],
+  [352, 20, 13, 0.35],
+  [40, 118, 10, 0.3],
+  [330, 104, 18, 0.32],
+  [182, 6, 9, 0.3],
+  [8, 200, 12, 0.28],
+  [366, 190, 10, 0.3],
+];
+const FLAKES_FAQ: Flake[] = [
+  [18, 26, 18, 0.32],
+  [350, 40, 14, 0.35],
+  [60, 92, 10, 0.3],
+  [318, 112, 11, 0.28],
+  [190, 14, 9, 0.28],
+];
+
+/** 見出しの上に置く小さな雪の列。 */
+function SnowRule({ color = PINK }: { color?: string }) {
+  return (
+    <div
+      aria-hidden
+      style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 10, marginBottom: 14 }}
+    >
+      <Snowflake size={10} color={color} opacity={0.6} />
+      <Snowflake size={16} color={color} />
+      <Snowflake size={10} color={color} opacity={0.6} />
+    </div>
+  );
+}
+
 /* 特典ブロックの円形アイコン。並び順は config.offer.items と一致させること。 */
 const offerIcons: ReactNode[] = [
   /* 丁寧なカウンセリング — 吹き出し */
@@ -360,9 +467,9 @@ function CampaignBlock({ mode = "full" }: { mode?: "full" | "repeat" | "compact"
             color: PINK_INK,
           }}
         >
-          <SakuraMark size={16} />
+          <Snowflake size={16} color={PINK} />
           {o.area}
-          <SakuraMark size={16} />
+          <Snowflake size={16} color={PINK} />
         </div>
         <span
           style={{
@@ -576,7 +683,10 @@ function CampaignBlock({ mode = "full" }: { mode?: "full" | "repeat" | "compact"
           {o.bridge}
         </span>
         {/* パディング上は「さらに」バッジ(高さ70px・top -24px)の下端を避ける値。 */}
-        <div style={{ background: PALE, borderRadius: 16, padding: "60px 14px 18px" }}>
+        <div style={{ position: "relative", background: PALE, borderRadius: 16, padding: "60px 14px 18px" }}>
+          <span aria-hidden style={{ position: "absolute", top: -12, right: 10, lineHeight: 0 }}>
+            <RibbonBow size={44} />
+          </span>
           <p
             style={{
               margin: 0,
@@ -765,8 +875,10 @@ export default function Page() {
               padding: "14px 16px",
               background: BAND,
               boxShadow: "0 3px 10px rgba(120,60,80,0.18)",
+              ...SNOW_BAND,
             }}
           >
+            <SnowScatter flakes={FLAKES_OFFER_BAR} />
             <span
               style={{
                 flex: "none",
@@ -861,7 +973,7 @@ export default function Page() {
                 zIndex: 2,
                 display: "flex",
                 flexDirection: "column",
-                gap: 8,
+                gap: 16, /* 各バッジ上のリボン（上に13pxはみ出す）が上のバッジに被らない間隔 */
               }}
             >
               {c.fv.chips.map((chip) => (
@@ -880,8 +992,15 @@ export default function Page() {
                     lineHeight: 1.2,
                     color: "#FFFFFF",
                     boxShadow: "0 6px 16px rgba(90,30,50,0.3)",
+                    position: "relative",
                   }}
                 >
+                  <span
+                    aria-hidden
+                    style={{ position: "absolute", top: -13, left: "50%", transform: "translateX(-50%)", lineHeight: 0 }}
+                  >
+                    <RibbonBow size={36} color="#FFFFFF" />
+                  </span>
                   <span style={{ fontSize: 12.5, fontWeight: 700, letterSpacing: "0.02em" }}>
                     {chip.small}
                   </span>
@@ -894,7 +1013,8 @@ export default function Page() {
           </section>
 
           {/* ── FV下の桜色の帯（サブコピー＋悩みワードの丸チップ） ── */}
-          <div style={{ background: BAND, padding: "28px 20px 30px", textAlign: "center" }}>
+          <div style={{ background: BAND, padding: "28px 20px 30px", textAlign: "center", ...SNOW_BAND }}>
+            <SnowScatter flakes={FLAKES_FV_BAND} />
             {c.fv.subLines.map((line) => (
               <p
                 key={line}
@@ -1634,7 +1754,8 @@ export default function Page() {
           </section>
 
           {/* ── FAQ ── 出典: 公式 /faq/ */}
-          <section style={section(BAND)}>
+          <section style={{ ...section(BAND), ...SNOW_BAND }}>
+            <SnowScatter flakes={FLAKES_FAQ} />
             <Kicker color="#FFFFFF">{c.faq.kicker}</Kicker>
             <Heading text={c.faq.heading} color="#FFFFFF" />
             <div style={{ marginTop: 28 }}>
@@ -1644,6 +1765,7 @@ export default function Page() {
 
           {/* ── クロージング ＋ CTA 4/4 ── */}
           <section id="reserve" style={section(CREAM, "60px")}>
+            <SnowRule />
             <Heading text={c.closing.heading} size={20} />
             <p
               style={{
