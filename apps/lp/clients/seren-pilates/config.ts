@@ -1,14 +1,22 @@
 import type { ClientStatus } from "@shared/index";
 
 /**
- * Seren Pilates Studio（セレンピラティス）— 錦糸町店・南行徳店。
+ * Seren Pilates Studio（セレンピラティス）— 錦糸町店。
+ * 白金高輪店・南行徳店は顧客指示（2026-12-10）で掲載を外した。
+ * 再掲載するときは `stores.items` に戻せば、予約ボタンも店舗数に合わせて並ぶ。
  *
  * 構成は指示書の18セクション固定。料金プランのセクションは「一旦非表示」の
  * 指示により丸ごと落としている（`page.tsx` にもコメントを残してある）。
  *
- * 予約導線は公式サイトと同じ hacomono（https://sanare-pilates.hacomono.jp/）へ
- * 外部遷移する。ページ内フォームを持たないため、`scripts/check-rules.ts` の
- * FORM_EXEMPT に `seren-pilates` を登録している。LPShell は必須なので維持。
+ * 予約導線は店舗ごとの予約ページへ直接外部遷移する（`stores.items[].reserveUrl`）。
+ * hacomono の店舗別予約ウィジェット
+ * （`/widgets/{ウィジェットID}?isShowProgramName=false&studioId={店舗ID}`、顧客指定のURL）。
+ * ページ内フォームを持たないため、
+ * `scripts/check-rules.ts` の FORM_EXEMPT に `seren-pilates` を登録している。
+ * LPShell は必須なので維持。
+ *
+ * 年代訴求は `TARGET_AGE` 1か所で持つ。広告テストで「35歳から」などに
+ * 切り替えるときはここだけ書き換えれば、FV・お悩み・理由・予約の見出しが揃って変わる。
  *
  * 配色は公式サイト（seren-pilates.jp）とロゴの実測から起こした3色構成。
  *   - メインカラー #4E5F56 … ロゴのセージ #697970 を暗くした深いセージ。
@@ -42,10 +50,12 @@ export interface SerenConfig {
 
   fv: {
     hero: Slot;
-    /** 縦書きの白い札。**配列の先頭が右**（row-reverse で組むため）。 */
-    catchLines: string[];
-    /** 右上の円形バッジ。 */
-    chips: { small: string; big: string }[];
+    /** 写真上部のメインコピー。`catchAge` だけ特大・メインカラーで立てる。 */
+    catchAge: string;
+    catchAgeSuffix: string;
+    catchMain: string;
+    /** 写真下部に並べる円形バッジ（3つ）。"\n" で改行。 */
+    features: string[];
     /** ⑤FV下のメインカラー帯のサブコピー2行。 */
     subLines: string[];
     /** 同・悩みワードの丸チップ。 */
@@ -97,6 +107,8 @@ export interface SerenConfig {
       access: string[];
       img: Slot;
       mapEmbedSrc?: string;
+      /** 店舗の予約ページ。予約CTAはすべて店舗別のボタンとして並ぶ。 */
+      reserveUrl: string;
     }[];
   };
   /** ⑯FAQ。 */
@@ -104,8 +116,25 @@ export interface SerenConfig {
   /** ⑰クロージング。 */
   closing: { heading: string; lead: string; chips: string[] };
 
-  /** 予約CTA。⑥⑨⑬⑰の4箇所だけで使う。 */
-  reserve: { label: string; url: string; note: string };
+  /**
+   * 体験クーポン。予約画面（hacomono）でお客様自身がコードを入力する仕様のため、
+   * 各CTAの直前にクーポン券を置き、入力忘れを防ぐ（顧客指示 2026-12-10）。
+   */
+  coupon: {
+    code: string;
+    /** クーポン券の上の一言。 */
+    headline: string;
+    lead: string;
+    /** クーポン券の下の注記。 */
+    note: string;
+    /** 予約ボタン直下の注記。自動適用と誤解されないための一文。 */
+    buttonNote: string;
+    /** ⑰クロージングに置く予約方法の手順。 */
+    howTo: { heading: string; steps: string[] };
+  };
+
+  /** 予約CTA。⑥⑨⑬⑰の4箇所で、店舗ごとのボタンとして並べる。 */
+  reserve: { label: string; note: string };
   /** ⑱追従フッターCTA。 */
   sticky: {
     buttonText: string;
@@ -115,16 +144,20 @@ export interface SerenConfig {
 }
 
 const ASSET = "/clients/seren-pilates";
-/** 予約システム（rusk-reservation）のグループページ。店舗と日時は遷移先で選ぶ。 */
-const RESERVE_URL = "https://rusk-reservation.vercel.app/group/seren-pilates";
+
+/**
+ * 年代訴求。LP内の「30代から」はすべてここから組み立てている。
+ * 「35歳」のように書き換えると「35歳からのマシンピラティス」になる。
+ */
+export const TARGET_AGE = "30代";
 
 const config: SerenConfig = {
   slug: "seren-pilates",
   status: "draft",
   meta: {
-    title: "Seren Pilates Studio｜錦糸町・南行徳のパーソナルマシンピラティス",
+    title: `Seren Pilates Studio｜${TARGET_AGE}からのマシンピラティス｜錦糸町`,
     description:
-      "AI姿勢分析付きのマンツーマン体験レッスンが、10月15日までのご予約で完全無料（通常11,550円）。国家資格「理学療法士」が所属・監修するプログラム。錦糸町店・南行徳店。",
+      `${TARGET_AGE}からの姿勢や体型の変化に。AI姿勢分析付きの完全マンツーマン体験レッスンが980円（通常5,500円）。国家資格「理学療法士」が研修に携わるプログラム。錦糸町店。`,
     /*
        相対パスで書くと metadataBase が別ドメインに解決されてしまうため、
        OGPは必ず本番の絶対URLで持つ。
@@ -137,43 +170,46 @@ const config: SerenConfig = {
   header: {
     brand: "Seren Pilates",
     brandSub: "セレンピラティス",
-    stores: ["錦糸町店 / 南行徳店"],
+    stores: ["錦糸町"],
     note: "パーソナル マシンピラティス",
   },
 
   offerBar: {
-    badgeText: "10/15まで",
-    text: "無料体験レッスン受付中",
+    badgeText: "初回限定",
+    text: "体験レッスン 980円",
   },
 
   fv: {
-    hero: { placeholder: "FVメイン写真", src: `${ASSET}/hero.jpg`, position: "left" },
-    /* 公式サイトのメインコピー。先頭が右の札。 */
-    catchLines: ["キレイになるだけじゃない、", "身体がラクになるピラティス"],
-    chips: [{ small: "AI姿勢分析", big: "付き" }],
-    subLines: ["AI姿勢分析で、今の身体を知る。", "60分マンツーマンで、整えていく。"],
-    notes: ["猫背", "肩こり", "ぽっこりお腹", "反り腰"],
+    /* 30代訴求に合わせ、明るいレッスン風景（トレーナーが補助するストレッチ）に変更。
+       横長写真なので左寄せで2人の表情を中央に入れ、手前の後ろ頭を外している。 */
+    hero: { placeholder: "FVメイン写真", src: `${ASSET}/hero.jpg`, position: "10% center" },
+    catchAge: TARGET_AGE,
+    catchAgeSuffix: "からの",
+    catchMain: "マシンピラティス",
+    features: ["完全\nマンツーマン", "AI\n姿勢分析", "一人ひとりに\n合わせた\nレッスン"],
+    subLines: ["年齢とともに変わる姿勢や体型に。", "今のあなたに合った身体づくりを。"],
+    notes: ["猫背・巻き肩", "反り腰", "下腹", "肩こり"],
   },
 
   campaign: {
-    badge: "10月15日まで",
-    title: "60分のお試し体験",
+    badge: "初めての方限定",
+    title: "約75分のお試し体験",
     lead:
-      "10月15日までに体験レッスンを\nご予約いただいた方限定。\nAI姿勢分析付きのマンツーマン60分を、\n無料でお受けいただけます。",
-    trialRegular: "11,550",
-    trialNow: "完全無料",
+      "AI姿勢分析付きの\nマンツーマン約75分を、\n980円でお受けいただけます。",
+    trialRegular: "5,500",
+    trialNow: "980円",
   },
 
   worry: {
-    heading: "こんなお悩み、\nありませんか？",
+    heading: `${TARGET_AGE}から、\nこんなお悩みありませんか？`,
     items: [
-      "デスクワークで、猫背と肩こりが\n慢性化している",
-      "運動は苦手。何から始めれば\nいいのか分からない",
-      "体重よりも、姿勢とくびれを\nどうにかしたい",
-      "産後や年齢の変化で、体型が\n戻らなくなってきた",
-      "ジムもエステも、結局続かなかった",
+      "最近、下腹や背中のお肉が\n気になってきた",
+      "昔より姿勢が悪くなった気がする",
+      "肩こりや身体の重さを\n感じやすくなった",
+      "運動したいけど、何から\n始めればいいか分からない",
+      "無理なく続けられる運動を探している",
     ],
-    closing: "その原因は、\n姿勢のクセに\nあるかもしれません。",
+    closing: "これからの自分のために、\n今こそ身体と向き合う時間を。",
   },
 
   future: {
@@ -208,25 +244,25 @@ const config: SerenConfig = {
   },
 
   reasons: {
-    heading: "Serenが選ばれる理由",
+    heading: `${TARGET_AGE}からの女性に\nSerenが選ばれる理由`,
     items: [
       {
         num: "01",
-        title: "その日の身体に合わせた\n完全マンツーマン",
-        body: "姿勢・柔軟性・運動経験、そしてその日の体調まで伺ったうえで、負荷とメニューを一つひとつ組み立てます。決まったプログラムをこなすだけのレッスンではありません。",
-        img: { placeholder: "マンツーマン指導", src: `${ASSET}/reason-01.jpg` },
+        title: "人目を気にせず、自分のペースで\n完全マンツーマン",
+        body: "レッスンの最初から最後まで、インストラクターがあなた一人を担当します。スタジオを同時にご利用いただくのは最大2名まで。周りの目を気にせず、体型のことも身体の不安も気兼ねなくご相談いただけます。その日の体調まで伺ったうえで、負荷とメニューを組み立てます。",
+        img: { placeholder: "マンツーマン指導", src: `${ASSET}/reason-01-manto.jpg` },
       },
       {
         num: "02",
-        title: "「なんとなく」で終わらせない\nAI姿勢分析",
-        body: "専用タブレットで数枚撮影し、姿勢の傾向を数値と画面で見える化します。結果を一緒に見ながらその日の優先ポイントを決め、来店ごとの記録を見比べることもできます。",
-        img: { placeholder: "AI姿勢分析", src: `${ASSET}/reason-02.jpg` },
+        title: "自分では気づけない癖を\nAI姿勢分析で見える化",
+        body: "専用タブレットで数枚撮影し、自分では気づきにくい姿勢の癖や左右差を、数値と画面で確認します。結果をインストラクターと一緒に見ながら、一人ひとりに合わせたレッスン内容を決めていきます。来店ごとの記録を見比べることもできます。",
+        img: { placeholder: "AI姿勢分析", src: `${ASSET}/reason-02-ai.jpg` },
       },
       {
         num: "03",
-        title: "人目を気にせず向き合える\nプライベート空間",
-        body: "同時にご利用いただくのは最大2名まで。周囲の視線を気にせず、体型のことも産後のお悩みも、気兼ねなくご相談いただける環境です。",
-        img: { placeholder: "スタジオ内観", src: `${ASSET}/reason-03.jpg` },
+        title: "運動が久しぶりでも\n無理なく始められるマシンピラティス",
+        body: "マシンのスプリングが動きを支えてくれるので、筋力や柔軟性に自信がなくても正しいフォームで動けます。運動経験や身体の状態に合わせて負荷を細かく調整し、無理のない範囲から少しずつ進めます。",
+        img: { placeholder: "マシンピラティス", src: `${ASSET}/hero.jpg`, position: "10% center" },
       },
       {
         num: "04",
@@ -240,7 +276,7 @@ const config: SerenConfig = {
   posture: {
     heading: "AI姿勢分析で、\n今の姿勢を知ることから。",
     body: "専用タブレットで正面・側面などを数枚撮影し、姿勢のバランスや身体の傾きの傾向を「見える化」します。身体を動かす検査ではないので、運動が久しぶりの方にも負担はありません。結果はインストラクターと画面を一緒に見ながら確認し、その日のレッスンにそのまま活かします。",
-    photo: { placeholder: "AI姿勢分析の様子", src: `${ASSET}/posture.jpg` },
+    photo: { placeholder: "AI姿勢分析の様子", src: `${ASSET}/posture-tablet.jpg` },
     items: [
       "頭の位置（前に出ていないか）",
       "肩の高さの左右差",
@@ -256,7 +292,7 @@ const config: SerenConfig = {
       {
         num: "1",
         title: "ご予約",
-        body: "予約ページから、ご希望の店舗と日時をお選びください。",
+        body: "予約ボタンから、ご希望の日時をお選びください。予約画面でクーポンコード「2026」のご入力をお忘れなく。",
       },
       {
         num: "2",
@@ -276,6 +312,7 @@ const config: SerenConfig = {
       {
         num: "5",
         title: "パーソナルレッスン",
+        time: "約50分",
         body: "分析結果と当日のコンディションに合わせて、マンツーマンで進めます。",
       },
       {
@@ -317,22 +354,7 @@ const config: SerenConfig = {
           "https://maps.google.com/maps?q=" +
           encodeURIComponent("東京都墨田区江東橋4-25-10 オカバ錦糸町ビル") +
           "&z=17&output=embed",
-      },
-      {
-        name: "南行徳店",
-        appeal: "2026年7月オープン。\n最新設備の落ち着いたスタジオ。",
-        address: "〒272-0143\n千葉県市川市相之川4-6\nエクセレントマンション 201",
-        hours: "営業開始 9:00",
-        closed: "不定休",
-        access: ["東京メトロ東西線「南行徳駅」より徒歩4分"],
-        img: {
-          placeholder: "南行徳店 スタジオ",
-          src: `${ASSET}/studio-minamigyotoku.jpg`,
-        },
-        mapEmbedSrc:
-          "https://maps.google.com/maps?q=" +
-          encodeURIComponent("千葉県市川市相之川4-6 エクセレントマンション") +
-          "&z=17&output=embed",
+        reserveUrl: "https://sanare-pilates.hacomono.jp/widgets/11?isShowProgramName=false&studioId=3",
       },
     ],
   },
@@ -360,21 +382,39 @@ const config: SerenConfig = {
   },
 
   closing: {
-    heading: "今の身体を知ることから、\n始めてみませんか。",
-    lead: "10月15日までのご予約で、\n通常11,550円の体験レッスンが無料に。",
-    chips: ["初めての方限定", "AI姿勢分析付き", "マンツーマン60分", "入会金0円"],
+    heading: `${TARGET_AGE}から始める、\n私のためのマシンピラティス`,
+    lead: "まずは体験レッスンで、\n今の自分の身体を知ることから。",
+    chips: ["初めての方限定", "AI姿勢分析付き", "マンツーマン約75分", "入会金0円"],
+  },
+
+  coupon: {
+    code: "2026",
+    headline: "＼ 体験レッスンが980円に！ ／",
+    lead: "予約画面で下記クーポンコードを\n入力してください！",
+    note: "※予約画面でクーポンコードを入力すると、体験料金が980円になります。",
+    buttonNote: "※予約画面でクーポンコード『2026』の入力が必要です",
+    howTo: {
+      heading: "体験980円の予約方法",
+      steps: [
+        "体験予約ボタンをタップ",
+        "予約画面でクーポンコード「2026」を入力",
+        "980円が適用されていることを確認して予約を完了",
+      ],
+    },
   },
 
   reserve: {
-    label: "無料体験レッスンを予約する",
-    url: RESERVE_URL,
-    note: "初回体験 完全無料｜入会金0円｜しつこい勧誘はいたしません。",
+    label: "980円で体験予約する",
+    note: "初回体験 980円｜当日ご入会で入会金0円｜しつこい勧誘はいたしません。",
   },
 
   sticky: {
-    buttonText: "無料体験レッスンを予約する",
+    buttonText: "980円で体験予約する",
     showAfter: 620,
-    offers: [{ label: "体験レッスン", value: "無料" }],
+    offers: [
+      { label: "体験レッスン", value: "980円" },
+      { label: "クーポンコード", value: "2026" },
+    ],
   },
 };
 

@@ -68,13 +68,27 @@ const FORM_EXEMPT = new Set<string>([
   // （2026-09-29、顧客判断）。config の `form` はデータごと残してあるので、
   // フォームに戻すときはこの行を消すこと。
   "ivy-fujisawa",
+  // IVY藤沢店のクリスマスキャンペーン（アンケートLP）。CTAは ivy-fujisawa と同じ
+  // 予約ページ（mypage.pilates-ivy.jp）へ直接遷移し、ページ内フォームは持たない（2026-12-01）。
+  "ivy-test",
+  // ダッシュボード「IVY藤沢クリスマス」。ivy-test と同一内容の複製で、同じ予約ページへ直接遷移（2026-12-10）。
+  "ivy-christmas",
   // 予約導線を hacomono（pilates-ism.hacomono.jp）の麻布十番店スケジュールへ接続
   // （2026-10-15、顧客判断）。config の `form` はデータごと残してあるので、
   // フォームに戻すときはこの行を消すこと。
   "ism-azabujuban",
   // sakura-tokyo のスワイプ版（ABテスト用、2026-11-02）。CTAは通常版と同じ
-  // SAKURA公式の予約サイト（reserve.sakura-pilates.jp）へ遷移し、ページ内フォームを持たない。
+  // 予約サイト（reserve.commitad.com）へ遷移し、ページ内フォームを持たない。
   "sakura-tokyo2",
+  // Swan蒲郡店（新規オープン）のMeta広告用LP。CTAはすべて hacomono の予約ページへ遷移。
+  // 予約URLは config の `reserve.url` 1か所で管理（自由枠ウィジェットのURL確定待ち、2026-11-24）。
+  "swan-pilates-gamagori",
+  // COCOLANCE市川店のMeta広告用LP。CTAはすべて hacomono の予約ページへ遷移（顧客指示でフォーム削除、2026-12-01）。
+  // 予約URLは config の `reserve.url` 1か所で管理（URL確定待ち）。
+  "cocolance-ichikawa",
+  // Michelle PILATES 四條畷のMeta広告用LP。CTAはすべて hacomono の体験予約へ遷移（2026-12-01）。
+  // 予約URLは config の `reserve.url` 1か所で管理（hacomono widgets/2、顧客から受領）。
+  "michelle-pilates-shijonawate",
 ]);
 
 function clientSlugs(): string[] {

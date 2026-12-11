@@ -423,3 +423,13 @@ enabled = true
 # declarative_schema_path = "./database"
 # JSON string passed through to pg-delta SQL formatting.
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":80,\"commaStyle\":\"trailing\"}"
+
+# LP の予約カレンダー（pilates）が担当者の空き時間を取りに来る公開エンドポイント。
+# form-submit と同じく JWT 検証を切らないと、LP からの GET が 401 になる。
+[functions.calendar-busy]
+verify_jwt = false
+
+# 予約の確認・変更・キャンセル（お客様がメールのリンクから開くページが呼ぶ）。
+# 認証はトークン（予約ごとの推測不能な値）で行うので、JWT 検証は切る。
+[functions.booking-manage]
+verify_jwt = false

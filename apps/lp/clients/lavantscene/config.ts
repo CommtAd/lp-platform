@@ -14,9 +14,9 @@ const config: PatternCConfig = {
   slug: "lavantscene",
   status: "draft",
   meta: {
-    title: "ベルヴィ ラヴァンセーヌ｜10月限定プレミアムフェア",
+    title: "ベルヴィ ラヴァンセーヌ｜SNS応募限定プレミアムフェア",
     description:
-      "静岡「ベルヴィ ラヴァンセーヌ」の10月限定プレミアムフェア。ご来館で国産牛コース試食会に無料ご招待＋1万円分Amazonギフト券、ご成約で3万円分の選べるギフトと最大15大特典をご用意。最短30秒でご予約いただけます。",
+      "静岡「ベルヴィ ラヴァンセーヌ」のSNS応募限定プレミアムフェア。ご来館で5万円相当の国産牛コース豪華無料試食、ご成約で3万円分の選べるギフトと最大100万円相当の15大特典をプレゼント。最短30秒でご予約いただけます。",
     // OGP専用の1枚（1200x630）。会場紹介のチャペル写真から切り出したもので、
     // ファイルは別に持つ。差し替えるときは必ずファイル名も変えること（SNSのキャッシュ対策）。
     ogpImage: `${ASSET}/ogp-2026-09-29.jpg`,
@@ -49,7 +49,8 @@ const config: PatternCConfig = {
     kicker: "＼最大3万円相当の選べるギフト付き／",
     // 英字前提のキッカー枠なので、数字を明朝の立体に逃がす。
     kickerEmphasis: "3",
-    catch: ["10月限定", "プレミアムフェア開催"],
+    // 10月の期間限定から、SNS応募限定に切り替え（2026-11-02 顧客指定）。
+    catch: ["SNS応募限定", "プレミアムフェア開催"],
     framed: true,
     ornament: {
       top: `${ASSET}/fv-ornament-top.png`,
@@ -85,32 +86,19 @@ const config: PatternCConfig = {
 
   // FVを離脱する前に来館特典だけ持ち帰ってもらうための要約。詳細は privilege 側。
   // 試食会は「5万円相当」で出す（2026-09-30 顧客指定）。
-  // 写真は privilege と同一。同じ特典なので別カットにすると別物に見える。
   fvSummary: {
+    // 来館特典は試食1点のみ（2026-10-21 顧客指定で Amazonギフト券と「最大6万円」の訴求を削除）。
+    // 1点だと横並びでは間延びするので写真版で組み、写真の上に「来館特典」の罫を出す。
+    photo: { placeholder: "国産牛のコース料理", src: `${ASSET}/tasting.jpg` },
+    photoLabel: true,
     label: "来館特典",
-    // 「来館特典」の罫と写真の間に置く（顧客指定）。
-    headline: "最大6万円の来館ギフトがついてくる",
-    headlineEmphasis: "最大6万円",
-    headlinePosition: "afterLabel",
-    items: [
-      {
-        amount: "5万円相当",
-        name: "国産牛コース\n豪華無料試食",
-        image: { placeholder: "国産牛のコース料理", src: `${ASSET}/gift-tasting.jpg` },
-      },
-      {
-        amount: "1万円分",
-        name: "Amazon\nギフト券",
-        // lold と同じギフトの写真（顧客指定）。
-        image: { placeholder: "ギフトボックス", src: `${ASSET}/gift-card.jpg` },
-      },
-    ],
+    items: [{ amount: "5万円相当", name: "国産牛コース豪華無料試食" }],
   },
 
   // 成約特典。指示書の並び（選べるギフト ➕ 最大15大特典）をそのまま上から積む。
   grandOffer: {
     eyebrow: "ご成約特典",
-    heading: "10月のキャンペーン限定！",
+    heading: "SNS限定キャンペーン！",
     // 特典名はカード内で1行に収まらず「選べ／るギフト」で割れたので、中身はリードへ出す。
     lead: "旅行券orカタログギフトなどから選べる",
     // 金額は title で言い切り、写真の下の金額プレートは出さない（顧客指定）。
@@ -181,17 +169,13 @@ const config: PatternCConfig = {
   privilege: {
     heading: "ご来館特典・ご成約特典",
     lead: "フェアにご参加いただいた方にご用意しています。",
+    // 来館特典は試食1点のみ（2026-10-21 顧客指定で Amazonギフト券を削除）。1点用の組み方で出す。
+    single: true,
     items: [
       {
-        title: "国産牛コース\n豪華無料試食",
+        title: "国産牛コース豪華無料試食",
         amount: "5万円相当",
-        // 支給の横位置カットを正方形に切り出したもの（3皿とも収まる中央）。
-        image: { placeholder: "国産牛のコース料理", src: `${ASSET}/gift-tasting.jpg` },
-      },
-      {
-        title: "Amazon\nギフト券",
-        amount: "1万円分",
-        image: { placeholder: "ギフトボックス", src: `${ASSET}/gift-card.jpg` },
+        image: { placeholder: "国産牛のコース料理", src: `${ASSET}/tasting.jpg` },
       },
     ],
     frame: `${ASSET}/privilege-frame.png`,
@@ -250,7 +234,8 @@ const config: PatternCConfig = {
 
   flow: {
     heading: "当日の流れ",
-    // 所要時間は指示書に無いので囲みごと出さない（lead 未設定）。
+    // lold と同じ囲みで所要時間を出す（2026-11-05 顧客指定）。
+    lead: "所要時間：2〜3時間",
     steps: [
       {
         num: "1",
@@ -304,7 +289,8 @@ const config: PatternCConfig = {
       },
       { type: "date", name: "visit_date_1", label: "ご来館希望日（第一希望）", required: true },
       { type: "date", name: "visit_date_2", label: "ご来館希望日（第二希望）", required: true },
-      { type: "date", name: "visit_date_3", label: "ご来館希望日（第三希望）", required: true },
+      // 第三希望のみ任意（2026-10-21 顧客指定）。
+      { type: "date", name: "visit_date_3", label: "ご来館希望日（第三希望）", optionalTag: "任意" },
       {
         // 挙式の招待人数ではなく、フェア当日に来館する人数。
         type: "select",
@@ -345,7 +331,7 @@ const config: PatternCConfig = {
     disclaimer:
       "ご入力いただいた内容はご予約対応のみに利用します。\nしつこいご案内はいたしません。",
     errorMessage:
-      "お名前・電話番号・メールアドレス・ご来館希望日（第一/第二/第三）・ご人数・ご試食の有無は必須項目です。",
+      "お名前・電話番号・メールアドレス・ご来館希望日（第一/第二）・ご人数・ご試食の有無は必須項目です。",
   },
 
   sticky: {

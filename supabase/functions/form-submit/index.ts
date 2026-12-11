@@ -5,16 +5,28 @@
 //   4. (form_submit のみ) Brevo経由でメール通知: 管理者宛の新規送信通知 +
 //      入力者宛の確認メール（form_data.emailがある場合のみ）。
 //      いずれも失敗しても本処理は継続する（best-effort、リトライなし）。
+//   0. (confirmation_meta.calendar が有効なクライアントの予約のみ) 担当者の Google
+//      カレンダーで空きを確かめ、Meet 付きの予定を作る。埋まっていたら 409 で弾く
+//      （submission は記録しない）。Google 側の失敗では予約を落とさない。
 // See docs/lp-platform-spec.md §7. CommitAd's receiving side is a separate session.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  CALENDAR_CONFIGURED,
+  createMeetEvent,
+  eventIdFor,
+  freeBusy,
+  getEvent,
+  overlaps,
+  renderEventSummary,
+} from "../_shared/google-calendar.ts";
+import { escapeHtml, formatJaDateTime, sendBrevoEmail } from "../_shared/mail.ts";
+import { type BookingCardMeta, buildCardAdminMail, buildCardCustomerMail } from "../_shared/booking-card.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const COMMITAD_WEBHOOK_URL = Deno.env.get("COMMITAD_WEBHOOK_URL") ?? "";
 const COMMITAD_WEBHOOK_SECRET = Deno.env.get("COMMITAD_WEBHOOK_SECRET") ?? "";
-const BREVO_API_KEY = Deno.env.get("BREVO_API_KEY") ?? "";
-const EMAIL_FROM_ADDRESS = Deno.env.get("EMAIL_FROM_ADDRESS") ?? "no-reply@mail.commitad.com";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -81,14 +93,6 @@ function validate(p: unknown): { ok: true; value: Payload } | { ok: false; error
   };
 }
 
-function escapeHtml(input: string): string {
-  return input
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
 
 /**
  * 行の配列をHTMLの改行に変換する（エスケープ込み）。
@@ -109,37 +113,6 @@ function linesToHtml(lines: string[]): string {
     .join("<br>");
 }
 
-/** Brevo (旧Sendinblue) Transactional Email API 経由でメール送信。失敗時は throw。 */
-async function sendBrevoEmail(params: {
-  toEmail: string;
-  toName?: string;
-  fromName: string;
-  subject: string;
-  htmlContent: string;
-}): Promise<void> {
-  if (!BREVO_API_KEY) {
-    console.log("[form-submit] BREVO_API_KEY not configured — skipping email send");
-    return;
-  }
-  const res = await fetch("https://api.brevo.com/v3/smtp/email", {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      accept: "application/json",
-      "api-key": BREVO_API_KEY,
-    },
-    body: JSON.stringify({
-      sender: { name: params.fromName, email: EMAIL_FROM_ADDRESS },
-      to: [{ email: params.toEmail, name: params.toName || undefined }],
-      subject: params.subject,
-      htmlContent: params.htmlContent,
-    }),
-  });
-  if (!res.ok) {
-    const detail = await res.text().catch(() => "");
-    throw new Error(`Brevo API responded ${res.status}: ${detail}`);
-  }
-}
 
 /** "2026-06-01" + "13:00" -> "2026年06月01日 13:00" (zero-padded, no weekday — admin email style). */
 function formatJaDateTimeAdmin(dateStr: string, timeStr?: string): string {
@@ -377,6 +350,47 @@ interface ConfirmationMeta {
   echoFields?: FormFieldMeta[];
   /** Heading of the submitter's echo block. Defaults to 「お問い合わせ内容」. */
   echoHeading?: string;
+  /**
+   * Overrides applied only to submissions that carry a booked slot
+   * (`form_data.date1`). For LPs that send twice — a lead form first, then a
+   * booking from the same visitor — so the booking mails can say 「予約確定」
+   * while the lead mails keep their own wording. Keys set here replace the
+   * top-level ones; anything omitted falls back to them. No effect when unset.
+   */
+  scheduled?: Omit<ConfirmationMeta, "scheduled">;
+  /**
+   * Book submissions that carry a slot (`form_data.date1` + `time1`, JST) into
+   * the staff member's Google Calendar with a Meet link — see
+   * `_shared/google-calendar.ts`. The Meet URL is added to the submission as
+   * `form_data.meet_url`, so declare it in `formFields` to show it in the mails.
+   */
+  /**
+   * Card-style booking mails (the rusk-reservation layout: grey page, white
+   * card, label/value rows, one black button) for submissions with a booked
+   * slot. Replaces both the admin notification and the submitter confirmation
+   * for those submissions; everything else keeps the regular format. Usually
+   * set inside `scheduled`.
+   */
+  bookingCard?: BookingCardMeta;
+  calendar?: {
+    enabled: boolean;
+    /** Length of the meeting; must match the LP's slot length. */
+    durationMinutes: number;
+    /** Event title. Any form_data key can be inserted as {{key}} (e.g. {{company}}, {{stance_tag}}). */
+    summary: string;
+    /**
+     * How long before the start the customer can still reschedule / cancel by
+     * themselves (booking-manage). Defaults to 60.
+     */
+    changeDeadlineMinutes?: number;
+  };
+}
+
+/** `confirmation_meta` with `scheduled` merged in when this submission booked a slot. */
+function resolveMeta(meta: ConfirmationMeta | null, formData: Record<string, string>): ConfirmationMeta {
+  const base = meta ?? {};
+  if (!base.scheduled || !formData.date1) return base;
+  return { ...base, ...base.scheduled };
 }
 
 interface FormFieldMeta {
@@ -469,17 +483,6 @@ function renderLetterLine(line: string, vars: Record<string, string>): string {
   return line.replace(/\{\{(\w+)\}\}/g, (_, key) => vars[key] ?? "");
 }
 
-/** "2026-06-01" + "12:00" -> "2026年6月1日(月) 12:00" (JST calendar date, no TZ conversion). */
-function formatJaDateTime(dateStr: string, timeStr?: string): string | undefined {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
-  if (!m) return undefined;
-  const [, y, mo, d] = m;
-  const weekday = ["日", "月", "火", "水", "木", "金", "土"][
-    new Date(Number(y), Number(mo) - 1, Number(d)).getDay()
-  ];
-  const base = `${y}年${Number(mo)}月${Number(d)}日(${weekday})`;
-  return timeStr ? `${base} ${timeStr}` : base;
-}
 
 function buildConfirmationHtml(params: {
   clientName: string;
@@ -584,7 +587,9 @@ function buildConfirmationHtml(params: {
           "===========",
           params.meta.echoHeading ?? "お問い合わせ内容",
           ...renderFormFieldRows(echoFields, params.formData),
-          ...undeclaredFormEntries(echoFields, params.formData).map(
+          ...undeclaredFormEntries(echoFields, params.formData)
+            .filter(([k]) => !STAFF_ONLY_KEYS.has(k))
+            .map(
             ([k, v]) => `${k}: ${v}`,
           ),
           "===========",
@@ -640,6 +645,91 @@ function buildConfirmationSubject(params: {
   return `【${params.clientName}】お申し込みを受け付けました`;
 }
 
+class SlotTaken extends Error {}
+
+/** form_data keys written for staff only — never echoed back to the submitter. */
+const STAFF_ONLY_KEYS = new Set(["calendar_error", "booking_token", "calendar_event_id", "booking_status", "stance_tag"]);
+
+/**
+ * 予約ごとの操作用トークン（予約の確認・変更・キャンセルのページで使う）。
+ * 推測されないことだけが要件なので、24バイトの乱数を URL セーフな base64 にする。
+ */
+function newBookingToken(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(24));
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+/** 予約の確認・変更・キャンセルのページ。送信元のLPと同じドメインに置く（apps/lp の /[slug]/booking）。 */
+function bookingManageUrl(payload: Payload): string | undefined {
+  const token = payload.form_data.booking_token;
+  if (!token || !payload.page_url) return undefined;
+  try {
+    const origin = new URL(payload.page_url).origin;
+    return `${origin}/${payload.client_slug}/booking?t=${encodeURIComponent(token)}`;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * 予約を担当者の Google カレンダーに入れる（`confirmation_meta.calendar` が有効な
+ * クライアントの、日時付きの送信のみ）。結果は form_data に書き足す:
+ *   - meet_url       … 成功時の Google Meet のURL
+ *   - calendar_error … Google 側で失敗したとき。予約そのものは落とさず、
+ *                       管理者宛メールで手動対応を促す
+ * 埋まっていた場合だけ "unavailable" を返し、呼び出し側が 409 で弾く。
+ */
+async function bookCalendar(
+  meta: ConfirmationMeta | null,
+  payload: Payload,
+): Promise<"skipped" | "booked" | "unavailable"> {
+  const cal = meta?.calendar;
+  const { date1, time1 } = payload.form_data;
+  if (!cal?.enabled || !date1 || !time1) return "skipped";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date1) || !/^\d{2}:\d{2}$/.test(time1)) return "skipped";
+
+  if (!CALENDAR_CONFIGURED) {
+    payload.form_data.calendar_error = "Googleカレンダー連携が未設定です。予定とMeetを手動で作成してください。";
+    return "booked";
+  }
+
+  const start = new Date(`${date1}T${time1}:00+09:00`).toISOString();
+  const end = new Date(Date.parse(start) + cal.durationMinutes * 60_000).toISOString();
+  const eventId = eventIdFor(payload.event_id);
+  const fields = resolveMeta(meta, payload.form_data).formFields ?? [];
+
+  try {
+    // 同じ送信の再試行なら、作成済みの予定をそのまま使う（自分の予定で「埋まっている」と判定しない）。
+    let event = eventId ? await getEvent(eventId) : null;
+    if (!event) {
+      const busy = await freeBusy(start, end);
+      if (busy.some((b) => overlaps(start, end, b))) throw new SlotTaken();
+      event = await createMeetEvent({
+        eventId,
+        summary: renderEventSummary(cal.summary, payload.form_data),
+        description: [
+          ...renderFormFieldRows(fields.filter((f) => f.name !== "meet_url"), payload.form_data),
+          "",
+          `送信元: ${payload.page_url ?? ""}`,
+        ].join("\n"),
+        start,
+        end,
+        attendeeEmail: payload.form_data.email?.trim() || undefined,
+        attendeeName: payload.form_data.name,
+      });
+    }
+    payload.form_data.meet_url = event.meetUrl;
+    payload.form_data.calendar_event_id = event.id;
+    payload.form_data.booking_token ??= newBookingToken();
+    return "booked";
+  } catch (e) {
+    if (e instanceof SlotTaken) return "unavailable";
+    console.error(`[form-submit] calendar booking failed: ${e}`);
+    payload.form_data.calendar_error = "Googleカレンダーへの登録に失敗しました。予定とMeetを手動で作成してください。";
+    return "booked";
+  }
+}
+
 /** 管理者宛通知 + 入力者宛確認メールを送信する（form_submit イベントのみ呼ばれる想定）。 */
 async function sendNotificationEmails(
   client: { name: string; notify_emails: string[]; confirmation_meta: ConfirmationMeta },
@@ -647,6 +737,40 @@ async function sendNotificationEmails(
 ): Promise<void> {
   const tasks: Promise<void>[] = [];
   const clientName = client.name || payload.client_slug;
+  const meta = resolveMeta(client.confirmation_meta, payload.form_data);
+
+  // 予約（日時付き）でカード形式が設定されていれば、両方のメールをそちらで送る。
+  const card = meta.bookingCard && payload.form_data.date1 ? meta.bookingCard : undefined;
+  if (card) {
+    const admin = buildCardAdminMail(card, clientName, payload.form_data, payload.page_url);
+    for (const notifyEmail of client.notify_emails ?? []) {
+      tasks.push(
+        sendBrevoEmail({
+          toEmail: notifyEmail,
+          fromName: `【予約通知】${clientName}`,
+          subject: admin.subject,
+          htmlContent: admin.html,
+          textContent: admin.text,
+        }).catch((e) => console.error(`[form-submit] admin booking email failed (${notifyEmail}): ${e}`)),
+      );
+    }
+    const to = payload.form_data.email?.trim();
+    if (to) {
+      const customer = buildCardCustomerMail(card, clientName, payload.form_data, bookingManageUrl(payload));
+      tasks.push(
+        sendBrevoEmail({
+          toEmail: to,
+          toName: payload.form_data.name,
+          fromName: clientName,
+          subject: customer.subject,
+          htmlContent: customer.html,
+          textContent: customer.text,
+        }).catch((e) => console.error(`[form-submit] customer booking email failed: ${e}`)),
+      );
+    }
+    if (tasks.length > 0) await Promise.all(tasks);
+    return;
+  }
 
   // 通知先が複数ある場合、宛先同士がお互いのアドレスを見えないよう
   // 1通のメールにまとめず、宛先ごとに個別送信する。
@@ -657,12 +781,12 @@ async function sendNotificationEmails(
         fromName: `${clientName} LP通知`,
         subject: buildAdminNotificationSubject(
           payload.form_data,
-          client.confirmation_meta ?? {},
+          meta,
         ),
         htmlContent: buildAdminNotificationHtml({
           formData: payload.form_data,
           utm: payload.utm,
-          meta: client.confirmation_meta ?? {},
+          meta,
           pageUrl: payload.page_url,
         }),
       }).catch((e) => console.error(`[form-submit] admin notify email failed (${notifyEmail}): ${e}`)),
@@ -682,13 +806,13 @@ async function sendNotificationEmails(
         subject: buildConfirmationSubject({
           clientName,
           formData: payload.form_data,
-          meta: client.confirmation_meta ?? {},
+          meta,
         }),
         htmlContent: buildConfirmationHtml({
           clientName,
           submitterName,
           formData: payload.form_data,
-          meta: client.confirmation_meta ?? {},
+          meta,
           pageUrl: payload.page_url,
         }),
       }).catch((e) => console.error(`[form-submit] confirmation email failed: ${e}`)),
@@ -726,6 +850,12 @@ Deno.serve(async (req) => {
 
   if (clientErr) return json({ error: "client lookup failed" }, 500);
   if (!client) return json({ error: "unknown client_slug" }, 404);
+
+  // 予約付きの送信は、記録より先にカレンダーを押さえる。埋まっていたら記録もしない。
+  if (payload.event_type === "form_submit") {
+    const booking = await bookCalendar(client.confirmation_meta, payload);
+    if (booking === "unavailable") return json({ error: "slot unavailable" }, 409);
+  }
 
   // Insert the submission. event_id is the idempotency key (PK), so a retried
   // POST with the same id is ignored rather than double-counted.

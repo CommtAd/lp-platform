@@ -207,7 +207,8 @@ export interface SakuraConfig {
     photo: Slot;
     /** 東京都内の店舗名（駅名）。単一エリアLPなので都県のグルーピングは持たない。 */
     names: string[];
-    upcoming: { label: string; names: string[] };
+    /** 新規オープン予定の店舗。無いときは省略すると枠ごと出さない。 */
+    upcoming?: { label: string; names: string[] };
     hours: string;
     holiday: string;
   };
@@ -264,29 +265,19 @@ const IMG = "/clients/sakura-tokyo";
 
 /**
  * 希望店舗セレクト。公式 /studios/ の表記に合わせている（2026年9月時点）。
- * 東京都限定LPなので、東京都の18店舗＋東京都内のオープン予定4店舗のみを出す。
+ * 東京都限定LPなので、東京都の22店舗のみを出す（2026年12月時点。旧オープン予定4店舗はすべて開業済み）。
  */
 const TOKYO_STUDIOS = [
   "麻布十番", "五反田", "恵比寿", "学芸大学", "旗の台", "大井町", "勝どき",
   "代々木上原", "四谷三丁目", "茗荷谷", "池袋", "高田馬場・西早稲田",
   "町屋", "練馬", "大泉学園", "成増", "経堂", "三鷹",
-];
-
-const TOKYO_UPCOMING = [
-  "成増ANNEX店（9/15オープン）",
-  "新宿三丁目店（10/15オープン）",
-  "亀戸店（10/15オープン）",
-  "白金高輪店（11/1オープン）",
+  "成増ANNEX", "新宿三丁目", "亀戸", "白金高輪",
 ];
 
 const studioOptions = [
   {
     label: "東京都",
     options: TOKYO_STUDIOS.map((n) => ({ value: `${n}店`, label: `${n}店` })),
-  },
-  {
-    label: "オープン予定",
-    options: TOKYO_UPCOMING.map((n) => ({ value: n, label: n })),
   },
   {
     label: "その他",
@@ -299,9 +290,9 @@ const config: SakuraConfig = {
   status: "draft",
   meta: {
     title:
-      "女性専用パーソナルマシンピラティス SAKURA｜東京都内18店舗・体験レッスン＆入会金0円",
+      "女性専用パーソナルマシンピラティス SAKURA｜東京都内22店舗・体験レッスン＆入会金0円",
     description:
-      "姿勢が変わると、鏡を見るのが楽しみになる。東京都内18店舗、女性専用・完全マンツーマンのマシンピラティスSAKURA。会員様の80%がピラティス未経験、継続率94%。10月31日までのご予約限定で体験レッスン＆入会金が0円。",
+      "姿勢が変わると、鏡を見るのが楽しみになる。東京都内22店舗、女性専用・完全マンツーマンのマシンピラティスSAKURA。会員様の80%がピラティス未経験、継続率94%。10月31日までのご予約限定で体験レッスン＆入会金が0円。",
     // 相対パスだと metadataBase が別ドメインに解決されるため絶対URLで固定する。
     ogpImage: "https://fitness-lp.commitad.com/clients/sakura-tokyo/ogp.jpg",
   },
@@ -319,7 +310,7 @@ const config: SakuraConfig = {
 
   header: {
     brand: "SAKURA",
-    brandSub: "東京18店舗｜女性専用マシンピラティス",
+    brandSub: "東京22店舗｜女性専用マシンピラティス",
     ctaText: "無料体験を予約",
   },
 
@@ -333,7 +324,7 @@ const config: SakuraConfig = {
     },
     chips: [{ small: "体験レッスン", big: "0円" }],
     subLines: [
-      "東京都内18店舗。",
+      "東京都内22店舗。",
       "女性専用・完全マンツーマン。",
       "運動が初めての方も、",
       "あなたの身体に合わせて。",
@@ -341,7 +332,7 @@ const config: SakuraConfig = {
     notes: ["猫背・巻き肩", "ボディライン", "むくみ・冷え", "産後ケア"],
     /* 出典: 公式店舗LP（未経験80% / 継続率94% / スタッフ全員女性）、公式 /studios/（店舗数） */
     stats: [
-      { num: "18", unit: "店舗", label: "どの店舗も利用OK" },
+      { num: "22", unit: "店舗", label: "どの店舗も利用OK" },
       { num: "80", unit: "%", label: "ピラティス未経験" },
       { num: "94", unit: "%", label: "継続率" },
       { num: "全員", unit: "女性", label: "スタッフ" },
@@ -584,7 +575,7 @@ const config: SakuraConfig = {
     kicker: "TRUST",
     heading: "数字で見るSAKURA",
     stats: [
-      { num: "18", unit: "店舗", label: "相互利用OK" },
+      { num: "22", unit: "店舗", label: "相互利用OK" },
       { num: "80", unit: "%", label: "ピラティス未経験からスタート" },
       { num: "94", unit: "%", label: "継続率" },
       { num: "7,150", unit: "円〜", label: "レッスン1回あたり" },
@@ -596,7 +587,7 @@ const config: SakuraConfig = {
       "理学療法士とパーソナルトレーナーが監修した独自メソッド",
       "女性専用スタジオ／完全マンツーマン",
     ],
-    note: "※数値は公式サイト掲載の実績値です。店舗数は2026年9月時点の東京都内の営業中店舗数（オープン予定を含めると22店舗）。",
+    note: "※数値は公式サイト掲載の実績値です。店舗数は2026年12月時点の東京都内の営業中店舗数です。",
   },
 
   /* 出典: 公式 /program/ ＋ 公式店舗LP「幅広いレッスン内容」 */
@@ -864,23 +855,19 @@ const config: SakuraConfig = {
     ctaSub: "所要60分／空き状況はその場で確認できます",
   },
 
-  /* 出典: 公式 /studios/（2026年9月時点）。東京都限定LPなので東京都の店舗のみ掲載する。 */
+  /* 出典: 公式 /studios/（2026年9月時点、12月に開業済み4店舗を反映）。東京都限定LPなので東京都の店舗のみ掲載する。 */
   studios: {
     kicker: "STUDIOS",
-    heading: "東京都内18店舗",
-    lead: "駅チカ・完全個室のスタジオを、\n東京都内18店舗で展開しています。\nご希望の店舗は予約サイトからお選びください。",
+    heading: "東京都内22店舗",
+    lead: "駅チカ・完全個室のスタジオを、\n東京都内22店舗で展開しています。\nご希望の店舗は予約サイトからお選びください。",
     photo: { placeholder: "スタジオ内観", src: `${IMG}/reason-3.jpg` },
     names: TOKYO_STUDIOS,
-    upcoming: {
-      label: "東京都内で新規オープン予定",
-      names: ["成増ANNEX（9/15）", "新宿三丁目（10/15）", "亀戸（10/15）", "白金高輪（11/1）"],
-    },
     hours: "8:00〜21:30",
     holiday: "年末年始（12/29〜1/3）",
   },
 
   reserve: {
-    url: "https://reserve.sakura-pilates.jp/reserve",
+    url: "https://reserve.commitad.com/group/sakura-pilates",
     note: "SAKURA公式の予約サイトへ移動します",
   },
 

@@ -600,7 +600,7 @@ export default function Page() {
                 )}
               </div>
               <div style={{ fontFamily: fontMincho, fontWeight: 700, fontSize: 68, lineHeight: 0.9, letterSpacing: "0.01em", background: goldGrad, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>
-                980<span style={{ fontSize: 34 }}>円</span>
+                <span style={{ fontSize: 26 }}>2回で</span>980<span style={{ fontSize: 34 }}>円</span>
               </div>
             </div>
 

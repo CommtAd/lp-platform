@@ -316,7 +316,8 @@ function AmountRow({
               placeholder={item.image.placeholder}
               objectPosition={item.image.position ?? "center"}
               radius={2}
-              style={{ width: "100%", aspectRatio: "1 / 1", marginBottom: 12 }}
+              // 1列（1点だけ）のときに正方形だと縦に長すぎるので、横長で受ける。
+              style={{ width: "100%", aspectRatio: cols === 1 ? "4 / 3" : "1 / 1", marginBottom: 12 }}
             />
           )}
           <p
@@ -326,9 +327,52 @@ function AmountRow({
             {item.amount}
           </p>
           {/* 特典名は `\n` で改行できる（長い名称を意図した位置で折るため）。 */}
-          <p className="mt-2.5 text-[10.5px] leading-snug opacity-65">{nl(item.label)}</p>
+          {/* 説明が空の項目は行ごと出さない（空の行だけ余白が空いて見えるため）。 */}
+          {item.label && (
+            <p className="mt-2.5 text-[10.5px] leading-snug opacity-65">{nl(item.label)}</p>
+          )}
         </div>
       ))}
+    </div>
+  );
+}
+
+/**
+ * FV直下の特典サマリー（写真版）で、写真の下端に重ねる白プレート。二重罫で招待状のように見せる。
+ * 写真つきの項目ごとに「写真＋プレート」の組を作るので、組み立てを1か所にまとめている。
+ */
+function PhotoPlate({
+  items,
+  accent,
+  ink,
+}: {
+  items: { amount: string; name: string }[];
+  accent: string;
+  ink: string;
+}) {
+  if (items.length === 0) return null;
+  return (
+    <div
+      className="relative mx-3 -mt-8 bg-white p-1"
+      style={{ border: `1px solid ${accent}`, boxShadow: "0 12px 28px rgba(59,55,48,0.14)" }}
+    >
+      <div className="px-3 py-4 text-center" style={{ border: `1px solid ${accent}55` }}>
+        {items.map((item, i) => (
+          <div key={`${item.amount}-${i}`} className={i > 0 ? "mt-4" : undefined}>
+            {item.name && (
+              <p className="mb-1 text-[12px] leading-[1.6]" style={{ color: `${ink}B3` }}>
+                {nl(item.name)}
+              </p>
+            )}
+            <p
+              className="text-[23px] font-bold leading-[1.3] tracking-[0.04em]"
+              style={{ fontFamily: mincho, color: goldOnWhite }}
+            >
+              {item.amount}
+            </p>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -882,6 +926,28 @@ export default function Page() {
           {/* ── FV直下の特典サマリー（写真版。fvSummary.photo があるときだけ） ── */}
           {c.fvSummary?.photo && (
             <div className="bg-[var(--paper)] px-5 pt-10">
+              {/*
+                写真版の見出し。細い罫＋12pxの文字では写真に負けて読み飛ばされるので、
+                17pxの太字にして金の罫で挟む。濃色の地だと生成りのページから浮くので、
+                写真下の金額プレートと同じ「白地＋金の細枠」に揃え、文字は深い金で置く。
+              */}
+              {c.fvSummary.photoLabel && (
+                <div className="mb-5 flex items-center gap-3">
+                  <span className="h-px flex-1" style={{ background: c.accent }} />
+                  <span
+                    className="bg-white px-6 py-2 text-[17px] font-bold leading-none tracking-[0.3em]"
+                    style={{
+                      fontFamily: mincho,
+                      color: goldOnWhite,
+                      border: `1px solid ${c.accent}`,
+                      boxShadow: `inset 0 0 0 3px #fff, inset 0 0 0 4px ${c.accent}55`,
+                    }}
+                  >
+                    {c.fvSummary.label}
+                  </span>
+                  <span className="h-px flex-1" style={{ background: c.accent }} />
+                </div>
+              )}
               {c.fvSummary.headline && (
                 <p
                   className="mb-5 text-center text-[16px] leading-[1.6]"
@@ -897,39 +963,33 @@ export default function Page() {
                 radius={4}
                 style={{ width: "100%", aspectRatio: "4 / 3" }}
               />
-              {/* 写真の下端に重ねる白プレート。二重罫で招待状のように見せる。 */}
-              <div
-                className="relative mx-3 -mt-8 bg-white p-1"
-                style={{
-                  border: `1px solid ${c.accent}`,
-                  boxShadow: "0 12px 28px rgba(59,55,48,0.14)",
-                }}
-              >
-                <div
-                  className="px-3 py-4 text-center"
-                  style={{ border: `1px solid ${c.accent}55` }}
-                >
-                  {c.fvSummary.items.map((item, i) => (
-                    <div key={`${item.name}-${i}`} className={i > 0 ? "mt-4" : undefined}>
-                      <p className="text-[12px] leading-[1.6]" style={{ color: `${c.ink}B3` }}>
-                        {nl(item.name)}
-                      </p>
-                      <p
-                        className="mt-1 text-[23px] font-bold leading-[1.3] tracking-[0.04em]"
-                        style={{ fontFamily: mincho, color: goldOnWhite }}
-                      >
-                        {item.amount}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              {/* 写真の下端に重ねる白プレート。写真を持つ項目は下で別の組にするので除く。 */}
+              <PhotoPlate
+                items={c.fvSummary.items.filter((i) => !i.image)}
+                accent={c.accent}
+                ink={c.ink}
+              />
+              {/* 写真つきの項目は「写真＋プレート」の組をもう1つ作って下に積む。 */}
+              {c.fvSummary.items
+                .filter((i) => i.image)
+                .map((item, i) => (
+                  <div key={`${item.amount}-${i}`} className="mt-9">
+                    <ImageSlot
+                      src={item.image!.src}
+                      placeholder={item.image!.placeholder}
+                      objectPosition={item.image!.position ?? "center"}
+                      radius={4}
+                      style={{ width: "100%", aspectRatio: "4 / 3" }}
+                    />
+                    <PhotoPlate items={[item]} accent={c.accent} ink={c.ink} />
+                  </div>
+                ))}
               {c.fvSummary.disclaimer && (
                 <p
                   className="mt-3 text-right text-[10px] leading-[1.6]"
                   style={{ color: `${c.ink}80` }}
                 >
-                  {c.fvSummary.disclaimer}
+                  {nl(c.fvSummary.disclaimer)}
                 </p>
               )}
               {c.fvSummary.note && (
@@ -1108,7 +1168,7 @@ export default function Page() {
                     高さが中身で変わる箱には CornerFrame を使うこと。
                   */}
                   {c.grandOffer.frame &&
-                    (c.grandOffer.images?.length ? (
+                    (c.grandOffer.images?.length || c.grandOffer.items?.length ? (
                       // 写真を並べると箱の高さが伸びるので、角を自然比で貼る版に切り替える。
                       <CornerFrame src={c.grandOffer.frame} />
                     ) : (
@@ -1117,14 +1177,17 @@ export default function Page() {
                         <img src={c.grandOffer.frame} alt="" className="h-full w-full" />
                       </span>
                     ))}
-                  <p
-                    className="leading-snug tracking-[0.18em]"
-                    style={{ fontFamily: mincho, fontSize: c.grandOffer.titleSize ?? 17 }}
-                  >
-                    {c.grandOffer.titleEmphasis
-                      ? emphasize(c.grandOffer.title, c.grandOffer.titleEmphasis, goldOnWhite, 26)
-                      : nl(c.grandOffer.title)}
-                  </p>
+                  {/* title が空なら見出しと菱形の罫ごと出さず、金額から始める。 */}
+                  {c.grandOffer.title && (
+                    <p
+                      className="leading-snug tracking-[0.18em]"
+                      style={{ fontFamily: mincho, fontSize: c.grandOffer.titleSize ?? 17 }}
+                    >
+                      {c.grandOffer.titleEmphasis
+                        ? emphasize(c.grandOffer.title, c.grandOffer.titleEmphasis, goldOnWhite, 26)
+                        : nl(c.grandOffer.title)}
+                    </p>
+                  )}
                   {/* 特典の中身の写真。四隅の飾りより前面に出すため relative を付ける。 */}
                   {c.grandOffer.images?.length ? (
                     <div
@@ -1153,12 +1216,14 @@ export default function Page() {
                   ) : null}
                   {c.grandOffer.amount && (
                     <>
-                      {/* 菱形を挟んだ罫。直線1本より装飾として効く。 */}
-                      <span className="mt-5 flex items-center justify-center gap-2.5">
-                        <span className="h-px w-9" style={{ background: `${c.accent}80` }} />
-                        <span className="h-[5px] w-[5px] rotate-45" style={{ background: c.accent }} />
-                        <span className="h-px w-9" style={{ background: `${c.accent}80` }} />
-                      </span>
+                      {/* 菱形を挟んだ罫。直線1本より装飾として効く。見出しが無いときは引かない。 */}
+                      {c.grandOffer.title && (
+                        <span className="mt-5 flex items-center justify-center gap-2.5">
+                          <span className="h-px w-9" style={{ background: `${c.accent}80` }} />
+                          <span className="h-[5px] w-[5px] rotate-45" style={{ background: c.accent }} />
+                          <span className="h-px w-9" style={{ background: `${c.accent}80` }} />
+                        </span>
+                      )}
                       {/* 金額として組むか、説明文として組むか。説明文のときは数字を
                           特大にしない（"衣装2着…" の 2 だけが巨大になるのを避ける）。 */}
                       {c.grandOffer.amountProse ? (
@@ -1176,7 +1241,7 @@ export default function Page() {
                         /* text-[30px] は数字を含まない文字列（テンプレのダミー等）の
                            フォールバック。数字があれば amountEmphasis 側の span が上書きする。 */
                         <p
-                          className={`mt-5 text-[30px] font-bold tracking-[0.02em] ${
+                          className={`${c.grandOffer.title ? "mt-5 " : ""}text-[30px] font-bold tracking-[0.02em] ${
                             c.grandOffer.amountInkAfter ? "leading-[1.35]" : "leading-none"
                           }`}
                           style={{ fontFamily: mincho, color: goldOnWhite }}
@@ -1187,6 +1252,21 @@ export default function Page() {
                         </p>
                       )}
                     </>
+                  )}
+                  {/* 成約特典の中身（写真つき）。来館特典と同じ AmountRow で揃える。
+                      四隅の飾りより前面に出すため relative を付ける。 */}
+                  {c.grandOffer.items && c.grandOffer.items.length > 0 && (
+                    <div className="relative mt-7">
+                      <AmountRow
+                        items={c.grandOffer.items.map((p) => ({
+                          amount: p.amount,
+                          label: p.title,
+                          image: p.image,
+                        }))}
+                        ink={c.ink}
+                        columns={c.grandOffer.columns}
+                      />
+                    </div>
                   )}
                 </div>
                 {/* カード下端の帯。特典の中身の補足を、カードの外の小さな注記ではなく読ませる位置に置く。 */}
@@ -1505,15 +1585,39 @@ export default function Page() {
                     )}
                   </p>
                 )}
-                <AmountRow
-                  items={c.privilege.items.map((p) => ({
-                    amount: p.amount,
-                    label: p.title,
-                    image: p.image,
-                  }))}
-                  ink={c.ink}
-                  columns={c.privilege.columns}
-                />
+                {c.privilege.single ? (
+                  // 1点だけのときは、FV下の写真版と同じく写真を4:3で受けて金額を大きく組む。
+                  <div className="text-center">
+                    {c.privilege.items[0].image && (
+                      <ImageSlot
+                        src={c.privilege.items[0].image.src}
+                        placeholder={c.privilege.items[0].image.placeholder}
+                        objectPosition={c.privilege.items[0].image.position ?? "center"}
+                        radius={2}
+                        style={{ width: "100%", aspectRatio: "4 / 3" }}
+                      />
+                    )}
+                    <p className="mt-4 text-[12.5px] leading-[1.6]" style={{ color: `${c.ink}B3` }}>
+                      {nl(c.privilege.items[0].title)}
+                    </p>
+                    <p
+                      className="mt-1 text-[26px] font-bold leading-[1.3] tracking-[0.04em]"
+                      style={{ fontFamily: mincho, color: goldOnWhite }}
+                    >
+                      {c.privilege.items[0].amount}
+                    </p>
+                  </div>
+                ) : (
+                  <AmountRow
+                    items={c.privilege.items.map((p) => ({
+                      amount: p.amount,
+                      label: p.title,
+                      image: p.image,
+                    }))}
+                    ink={c.ink}
+                    columns={c.privilege.columns}
+                  />
+                )}
                 {c.privilege.total && (
                   <>
                     {/* 菱形を挟んだ罫が「＝」の役割を兼ねる。 */}
@@ -1544,7 +1648,7 @@ export default function Page() {
             {/* 注記はパネルの外。中に入れると特典の一部に読めてしまう。 */}
             {c.privilege.disclaimer && (
               <p className="mt-2.5 text-right text-[10px] leading-[1.6] opacity-65">
-                {c.privilege.disclaimer}
+                {nl(c.privilege.disclaimer)}
               </p>
             )}
             {c.privilege.contract && (
@@ -1602,6 +1706,20 @@ export default function Page() {
                       >
                         {c.privilege.contract.footer}
                       </p>
+                    )}
+                    {/* 成約特典の中身。来館特典と同じ AmountRow で揃える。 */}
+                    {c.privilege.contract.items && c.privilege.contract.items.length > 0 && (
+                      <div className="mt-7">
+                        <AmountRow
+                          items={c.privilege.contract.items.map((p) => ({
+                            amount: p.amount,
+                            label: p.title,
+                            image: p.image,
+                          }))}
+                          ink={c.ink}
+                          columns={c.privilege.contract.columns}
+                        />
+                      </div>
                     )}
                   </div>
                 </div>

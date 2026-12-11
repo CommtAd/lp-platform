@@ -53,14 +53,16 @@ const config: PatternCConfig = {
 
   fv: {
     brand: "ザ・フォレストオブロルド",
-    kicker: "＼豪華10大特典／",
+    kicker: "＼12月限定／",
     // 英字前提のキッカー枠なので、数字を明朝の立体に逃がさないと "1o" に見える。
-    kickerEmphasis: "10",
+    kickerEmphasis: "12",
     catch: ["プレミア試食つきBIGフェア"],
     // キッカー・キャッチ・訴求を1枚のプレートにまとめる。
     framed: true,
     ornament: {
-      top: `${ASSET}/fv-ornament-top.png`,
+      // 12月限定のクリスマス装飾（AUN指示 2026-12-09・控えめに、の指定）。
+      // 金の唐草の中央にヒイラギを1枝添えた版。年明けに `fv-ornament-top.png` へ戻す。
+      top: `${ASSET}/fv-ornament-top-xmas.svg`,
       bottom: `${ASSET}/fv-ornament-bottom.png`,
     },
     highlight: "最大100万円相当プレゼント",
@@ -77,12 +79,19 @@ const config: PatternCConfig = {
     // プレートがFVの上53%を覆うため、素材は顔が60%前後にある必要がある。
     // 3枚とも顔が約62%で、プレートの下に収まっている。
     heroAspect: "3 / 4",
+    // 1枚目は AUN指示（2026-12-09）で差し替え。旧チャペル写真は新婦の顔がプレートに
+    // かかっていたため、新郎新婦の顔が見える支給写真 812_DSC_6171.jpg（6192x4128 横位置）
+    // から 3:4 で切り出した。
+    // その後「背景も写るように引いてほしい」の指示（2026-12-09）で引きの構図に作り直した。
+    // 素材は頭の上に余白がなく、そのまま引くと顔がプレートに隠れるため、写真の上に
+    // 1149px ぶん背景を描き足し（上端を反転してぼかしたもの。ほぼプレートの裏に入る）、
+    // 3600x4800 で切ってから縮小。頭頂が約57%（プレート下端は約54%）に来る。
     hero: {
-      placeholder: "チャペル（木組みの天井と新婦）",
-      src: `${ASSET}/hero.jpg`,
+      placeholder: "ルーフトップガーデン（夜・新郎新婦）",
+      src: `${ASSET}/hero-couple-wide.jpg`,
       position: "center",
     },
-    // 挙式 → 昼のガーデン → 夜のガーデン。1日の時間の流れをなぞる順に並べる。
+    // 夜のルーフトップ → 昼のガーデン → 夜のガーデン。
     heroSlides: [
       { placeholder: "ガーデンパーティー（昼）", src: `${ASSET}/hero-2.jpg` },
       { placeholder: "ガーデン（夜・キャンドル）", src: `${ASSET}/hero-3.jpg` },

@@ -39,9 +39,13 @@ export const clientRegistry: Record<
   "training-studio-arcs": () => import("./training-studio-arcs/page"),
   "bloom-pilates": () => import("./bloom-pilates/page"),
   "pilates": () => import("./pilates/page"),
+  "seitai": () => import("./seitai/page"),
   "sakura-tokyo": () => import("./sakura-tokyo/page"),
+  "sakura-tokyo-christmas": () => import("./sakura-tokyo-christmas/page"),
   "seren-pilates": () => import("./seren-pilates/page"),
   "ivy-fujisawa": () => import("./ivy-fujisawa/page"),
+  "ivy-test": () => import("./ivy-test/page"),
+  "ivy-christmas": () => import("./ivy-christmas/page"),
   "rusk-demo2": () => import("./rusk-demo2/page"),
   "ism-azabujuban": () => import("./ism-azabujuban/page"),
   "b-body-pilates": () => import("./b-body-pilates/page"),
@@ -50,9 +54,25 @@ export const clientRegistry: Record<
   "sakura-aobadai": () => import("./sakura-aobadai/page"),
   "sakura-shinjuku-sanchome2": () => import("./sakura-shinjuku-sanchome2/page"),
   "sakura-tokyo2": () => import("./sakura-tokyo2/page"),
+  "swan-pilates-gamagori": () => import("./swan-pilates-gamagori/page"),
+  "sakura-shinjuku-sanchome3": () => import("./sakura-shinjuku-sanchome3/page"),
+  "cocolance-ichikawa": () => import("./cocolance-ichikawa/page"),
+  "michelle-pilates-shijonawate": () => import("./michelle-pilates-shijonawate/page"),
 };
 
 export const clientSlugs = Object.keys(clientRegistry);
+
+/**
+ * Slug → 予約の確認・変更・キャンセルのページ（`/{slug}/booking?t=…`）。
+ * 予約カレンダーを Google カレンダーと連動させているクライアントだけが持つ
+ * （Edge Function booking-manage・docs/google-calendar-booking.md）。
+ */
+export const clientBookingRegistry: Partial<
+  Record<string, () => Promise<{ default: ComponentType }>>
+> = {
+  "pilates": () => import("./pilates/ManageBooking"),
+  "seitai": () => import("./seitai/ManageBooking"),
+};
 
 /**
  * Slug → thank-you page module registry. Optional per client — only clients
@@ -70,6 +90,7 @@ export const clientThanksRegistry: Partial<
   "sakura-shinjuku-sanchome": () => import("./sakura-shinjuku-sanchome/thanks"),
   "ism-azabujuban": () => import("./ism-azabujuban/thanks"),
   "sakura-shinjuku-sanchome2": () => import("./sakura-shinjuku-sanchome2/thanks"),
+  "sakura-shinjuku-sanchome3": () => import("./sakura-shinjuku-sanchome3/thanks"),
 };
 
 interface ClientMeta {
@@ -118,9 +139,13 @@ export const clientMetaRegistry: Record<
   "training-studio-arcs": () => import("./training-studio-arcs/config"),
   "bloom-pilates": () => import("./bloom-pilates/config"),
   "pilates": () => import("./pilates/config"),
+  "seitai": () => import("./seitai/config"),
   "sakura-tokyo": () => import("./sakura-tokyo/config"),
+  "sakura-tokyo-christmas": () => import("./sakura-tokyo-christmas/config"),
   "seren-pilates": () => import("./seren-pilates/config"),
   "ivy-fujisawa": () => import("./ivy-fujisawa/config"),
+  "ivy-test": () => import("./ivy-test/config"),
+  "ivy-christmas": () => import("./ivy-christmas/config"),
   "rusk-demo2": () => import("./rusk-demo2/config"),
   "ism-azabujuban": () => import("./ism-azabujuban/config"),
   "b-body-pilates": () => import("./b-body-pilates/config"),
@@ -129,4 +154,8 @@ export const clientMetaRegistry: Record<
   "sakura-aobadai": () => import("./sakura-aobadai/config"),
   "sakura-shinjuku-sanchome2": () => import("./sakura-shinjuku-sanchome2/config"),
   "sakura-tokyo2": () => import("./sakura-tokyo2/config"),
+  "swan-pilates-gamagori": () => import("./swan-pilates-gamagori/config"),
+  "sakura-shinjuku-sanchome3": () => import("./sakura-shinjuku-sanchome3/config"),
+  "cocolance-ichikawa": () => import("./cocolance-ichikawa/config"),
+  "michelle-pilates-shijonawate": () => import("./michelle-pilates-shijonawate/config"),
 };

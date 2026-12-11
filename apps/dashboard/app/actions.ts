@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { canAccessIndustry, currentMemberRole } from "@/lib/members";
 import { VERCEL_DEPLOY_HOOK_URL } from "@/lib/env";
 import { addDomainToProject, removeDomainFromProject } from "@/lib/vercel-domains";
 import {
@@ -49,11 +50,19 @@ export async function createClientRecord(formData: FormData) {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
+  // 担当外の業種で作ろうとした場合。RLS の with check でも弾かれるが、
+  // そちらは「作成に失敗しました」としか言えないので、ここで理由を出す。
+  const industry = readIndustry(formData);
+  const { industries: allowed } = await currentMemberRole();
+  if (!canAccessIndustry(allowed, industry)) {
+    redirect(`/new?error=${encodeURIComponent("担当外の業種では作成できません")}`);
+  }
+
   const { error } = await supabase.from("clients").insert({
     slug,
     name,
     status: "draft",
-    industry: readIndustry(formData),
+    industry,
     owner_user_id: user.id,
   });
 
@@ -99,6 +108,7 @@ export async function updateClientRecord(clientId: string, formData: FormData) {
       meta_domain_verification: emptyToNull(formData.get("meta_domain_verification")),
       commitad_client_id: emptyToNull(formData.get("commitad_client_id")),
       meta_cv_event: readMetaCvEvent(formData),
+      heatmap_enabled: formData.get("heatmap_enabled") === "on",
       notify_emails: notifyEmails,
       cv_events: {
         form_submit: formData.get("cv_form_submit") === "on",
@@ -135,6 +145,41 @@ export async function setPublishState(clientId: string, next: ClientStatus) {
   revalidatePath(`/clients/${clientId}`);
   revalidatePath("/");
   redirect(`/clients/${clientId}?saved=1`);
+}
+
+/**
+ * 顧客枠を削除する。submissions / heatmap_* は on delete cascade で一緒に消える。
+ * 公開中は事故防止のため拒否する（先に非公開へ戻す）。
+ * 独自ドメインを持つ場合は Vercel 側のドメイン登録も外す。
+ */
+export async function deleteClientRecord(clientId: string) {
+  const supabase = await createClient();
+
+  const { data: current } = await supabase
+    .from("clients")
+    .select("status, custom_domain")
+    .eq("id", clientId)
+    .maybeSingle();
+  if (!current) redirect("/");
+  if (current.status === "published") {
+    redirect(
+      `/clients/${clientId}?error=${encodeURIComponent("公開中のLPは削除できません。先に「非公開」にしてください")}`,
+    );
+  }
+
+  const { data: deleted, error } = await supabase
+    .from("clients")
+    .delete()
+    .eq("id", clientId)
+    .select("id");
+  if (error || !deleted?.length) {
+    redirect(`/clients/${clientId}?error=${encodeURIComponent("削除に失敗しました")}`);
+  }
+
+  if (current.custom_domain) await removeDomainFromProject(current.custom_domain);
+
+  revalidatePath("/");
+  redirect("/");
 }
 
 /** Update a client's custom domain + canonical flag, syncing the Vercel LP project. */

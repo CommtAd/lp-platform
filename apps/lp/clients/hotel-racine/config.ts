@@ -16,7 +16,7 @@ const config: PatternCConfig = {
   meta: {
     title: "ホテル ラシーネ新前橋｜プレミアム ブライダルフェア",
     description:
-      "「ホテル ラシーネ新前橋」の大聖堂チャペル×ホテルウェディング プレミアム ブライダルフェア。最大40万円相当の特典をプレゼント。大聖堂チャペル見学・国産牛フィレ肉を含むハーフコース無料試食・お見積り相談を最短30秒でご予約いただけます。",
+      "「ホテル ラシーネ新前橋」の大聖堂チャペル×ホテルウェディング プレミアム ブライダルフェア。最大40万円相当の特典をプレゼント。大聖堂チャペル見学・上州牛フィレ肉を含むハーフコース無料試食・お見積り相談を最短30秒でご予約いただけます。",
     // OGP専用の1枚（1200x630）。チャペル正面のカットから切り出した。
     // 差し替えるときは必ずファイル名も変えること（SNS側のキャッシュ対策）。
     ogpImage: `${ASSET}/ogp-2026-10-02.jpg`,
@@ -55,7 +55,7 @@ const config: PatternCConfig = {
       text: "#FFFFFF",
     },
     // 会場名はヘッダーのロゴで出すので、カードには置かない（ashibinosato と同じ構成）。
-    kicker: "＼豪華来館特典付き／",
+    kicker: "＼先輩花嫁おすすめ／",
     // 1行で出す（顧客指定）。既定26pxだとカードの内寸（344px）ぎりぎりなので一段下げる（24pxで約318px）。
     catch: ["プレミアム ブライダルフェア"],
     catchSize: 24,
@@ -70,10 +70,11 @@ const config: PatternCConfig = {
       gap: -20,
       gapBottom: -20,
     },
-    // 金額を大きく見せるため「プレゼント」は次の行（highlightSub）へ送る。
-    highlight: "最大40万円相当",
+    // 2026-11-04 AUN指示で金額から試食の訴求に変更。1行（17字）だとプレートに入らないので、
+    // 「試食付き！」を次の行（highlightSub）へ送って、従来と同じ2段で組む。
+    highlight: "上州牛フィレ肉＆デザート",
     highlightSize: 22,
-    highlightSub: "プレゼント！",
+    highlightSub: "試食付き！",
     highlightSubSize: 16,
     ctaText: "最短30秒で予約する",
     // lold と同じくプレートを上に置く（顧客指定）。
@@ -100,25 +101,56 @@ const config: PatternCConfig = {
   // 写真版（顧客指定でベースから組み方を変えた）。写真は体験03と同じ料理のカット
   //（同じ試食なので、別カットにすると別物に見える）。
   fvSummary: {
-    photo: { placeholder: "国産牛フィレ肉の婚礼料理", src: `${ASSET}/exp-tasting.jpg` },
+    photo: { placeholder: "上州牛フィレ肉の婚礼料理", src: `${ASSET}/exp-tasting.jpg` },
     headline: "豪華来館特典付き",
     headlineEmphasis: "豪華来館特典",
     // 写真版では label は表示されない（型の必須項目なので値だけ置く）。
     label: "来館特典",
-    items: [{ amount: "ハーフコース無料試食", name: "国産牛フィレ肉を含む" }],
+    // ランチビュッフェは 2026-10-27 追加（AUN指示）。写真つきの項目は試食の下に別の組で出る。
+    items: [
+      { amount: "ハーフコース無料試食", name: "上州牛フィレ肉を含む" },
+      {
+        amount: "人気のランチビュッフェ",
+        name: "",
+        image: { placeholder: "ランチビュッフェ", src: `${ASSET}/lunch-buffet.jpg` },
+      },
+    ],
+    disclaimer: "※ビュッフェは来館特典として後日ご招待いたします",
   },
 
   grandOffer: {
     eyebrow: "プレミアムブライダルフェア",
     heading: "大聖堂 × 美食を体験",
     headingSize: 29,
-    // 上端のバッジは出さない（顧客指定）。金額はカード内で言い切る。
-    title: "フェア成約特典",
-    // 既定17pxから一段上げる（顧客指定）。
-    titleSize: 21,
-    // 金額だけを金の特大にし、「の特典を／プレゼント」は本文色で続ける（顧客指定の改行位置）。
-    amount: "最大40万円相当の特典を\nプレゼント",
+    // 2026-11-04 AUN指示: バッジを「ご成約で」にし、カードの中身を「さらに、ご成約で」（privilege.contract）
+    // と同じ「最大40万円分プレゼント＋写真つき4点」に差し替え。見出し（title）は空にして出さない。
+    badge: "ご成約で",
+    title: "",
+    amount: "最大40万円分プレゼント",
     amountInkAfter: true,
+    columns: 2,
+    items: [
+      {
+        title: "衣装",
+        amount: "20%OFF",
+        image: { placeholder: "ドレスサロン", src: `${ASSET}/priv-dress.jpg` },
+      },
+      {
+        title: "スパークリングワイン＆\nウェルカムドリンク",
+        amount: "人数分",
+        image: { placeholder: "スパークリングワイン", src: `${ASSET}/priv-drink.jpg` },
+      },
+      {
+        title: "新郎新婦様",
+        amount: "当日宿泊",
+        image: { placeholder: "デラックスツイン", src: `${ASSET}/priv-suite.jpg` },
+      },
+      {
+        title: "ご列席者様",
+        amount: "宿泊ご優待",
+        image: { placeholder: "ツインルーム", src: `${ASSET}/priv-twin.jpg` },
+      },
+    ],
     frame: `${ASSET}/grand-offer-frame.png`,
   },
 
@@ -140,9 +172,9 @@ const config: PatternCConfig = {
       },
       {
         tag: "03",
-        title: "国産牛フィレ肉の無料試食",
+        title: "上州牛フィレ肉の無料試食",
         body: "婚礼料理の味を、実際に試食しておもてなしを確認。",
-        image: { placeholder: "国産牛フィレ肉の婚礼料理", src: `${ASSET}/exp-tasting.jpg` },
+        image: { placeholder: "上州牛フィレ肉の婚礼料理", src: `${ASSET}/exp-tasting.jpg` },
       },
       {
         tag: "04",
@@ -154,63 +186,74 @@ const config: PatternCConfig = {
   },
 
   recommend: {
-    heading: "こんなおふたりにおすすめ",
-    // 写真＋1列のチェックリスト（顧客指定でベースから組み方を変えた）。
-    // 7項目と奇数なので、2列のカードだと最後の1枚が余って間延びする。
-    // 1行に収まらない項目は、自然に折ると語の途中で割れるので意味の切れ目で改行する。
-    // 写真は支給のおすすめ用カット（花のウォールの前の新郎新婦）。
-    photo: { placeholder: "花のウォールの前の新郎新婦", src: `${ASSET}/recommend-couple.jpg` },
+    // lold と同じイラストつき2列カード（2026-10-21 AUN指示で写真版から戻した。項目も添付どおり4つ）。
+    heading: "このフェアがおすすめな方",
     items: [
-      { label: "初めての式場見学で\n何から見ればいいかわからない" },
-      { label: "ホテルウェディングを\n実際に見てみたい" },
-      { label: "料理を試食してから式場を決めたい" },
-      { label: "結婚式の費用が気になる" },
-      { label: "遠方ゲストの宿泊も考えている" },
-      { label: "家族・親族にも安心してもらえる\n会場を探している" },
-      { label: "少人数での結婚式について相談したい" },
+      { label: "初めて式場見学をする", icon: `${ASSET}/rec-planner.png` },
+      { label: "何から始めればいいか分からない", icon: `${ASSET}/rec-question.png` },
+      { label: "費用が気になる", icon: `${ASSET}/rec-cost.png` },
+      { label: "少人数婚も相談したい", icon: `${ASSET}/rec-couple.png` },
     ],
   },
+
 
   privilege: {
     heading: "来館特典・フェア成約特典",
     lead: "フェアにご参加いただいた方にご用意しています。",
-    headline: "最大40万円相当の特典をプレゼント",
-    headlineEmphasis: "最大40万円相当",
-    // 4点を写真つきで並べるので2×2で組む（横4列だと1列75px前後まで潰れる）。
-    // 客室写真は支給素材が小さく（392px / 450px）、高精細端末では少し甘く出る。
-    columns: 2,
+    // パネルは来館特典（試食・ランチビュッフェ）だけ。成約特典は下の contract に並べる。
+    headline: "ご来館特典",
+    headlineEmphasis: "ご来館特典",
     items: [
       {
-        title: "国産牛フィレ肉を\n含むハーフコース",
-        amount: "無料試食",
-        image: { placeholder: "国産牛フィレ肉の婚礼料理", src: `${ASSET}/priv-tasting.jpg` },
+        title: "上州牛フィレ肉を含む",
+        amount: "豪華ハーフコース試食",
+        image: { placeholder: "上州牛フィレ肉の婚礼料理", src: `${ASSET}/exp-tasting.jpg` },
       },
       {
-        title: "大聖堂チャペル\n「ガブリエル」",
-        amount: "チャペル見学",
-        image: { placeholder: "大聖堂チャペル", src: `${ASSET}/priv-chapel.jpg` },
-      },
-      {
-        title: "新郎新婦様の\n挙式当日",
-        amount: "宿泊ご招待",
-        image: { placeholder: "デラックスツイン", src: `${ASSET}/priv-suite.jpg` },
-      },
-      {
-        title: "ご列席の\nゲスト様",
-        amount: "宿泊特別優待",
-        image: { placeholder: "ツインルーム", src: `${ASSET}/priv-twin.jpg` },
+        // 2026-10-27 追加（AUN指示）。
+        title: "",
+        amount: "人気のランチビュッフェ",
+        image: { placeholder: "ランチビュッフェ", src: `${ASSET}/lunch-buffet.jpg` },
       },
     ],
+    // 2点とも横長の写真で見せたいので1列で縦に積む（既定の横並びだと正方形の小さい写真になる）。
+    columns: 1,
     frame: `${ASSET}/privilege-frame.png`,
-    disclaimer: "※特典のお渡しには適用条件がございます",
+    disclaimer: "※特典のお渡しには適用条件がございます\n※ビュッフェは来館特典として後日ご招待いたします",
     contract: {
       label: "さらに、ご成約で",
-      // 1行に収まらず「プレゼ/ント」で割れるので、締めの語は footer に送る。
-      amount: "40万円相当の特典を",
+      // 指示書どおりここだけ「分」（FV・追従バーは「相当」のまま。2026-10-21 ユーザー判断）。
+      amount: "最大40万円分プレゼント",
       inkAfterAmount: true,
-      footer: "プレゼント",
+      // 成約特典の中身を写真つきで2×2に並べる。金額欄は2列で約145pxしか取れないので、
+      // 長い名称は title 側（小さい説明）に回している。
+      // 客室写真は支給素材が小さく（392px / 450px）、高精細端末では少し甘く出る。
+      columns: 2,
+      items: [
+        {
+          title: "衣装",
+          amount: "20%OFF",
+          image: { placeholder: "ドレスサロン", src: `${ASSET}/priv-dress.jpg` },
+        },
+        {
+          title: "スパークリングワイン＆\nウェルカムドリンク",
+          amount: "人数分",
+          image: { placeholder: "スパークリングワイン", src: `${ASSET}/priv-drink.jpg` },
+        },
+        {
+          title: "新郎新婦様",
+          amount: "当日宿泊",
+          image: { placeholder: "デラックスツイン", src: `${ASSET}/priv-suite.jpg` },
+        },
+        {
+          title: "ご列席者様",
+          amount: "宿泊ご優待",
+          image: { placeholder: "ツインルーム", src: `${ASSET}/priv-twin.jpg` },
+        },
+      ],
     },
   },
+
 
   facility: {
     heading: "会場のご紹介",
@@ -256,6 +299,8 @@ const config: PatternCConfig = {
 
   flow: {
     heading: "当日の流れ",
+    // 見出し下の囲み（2026-11-05 AUN指示。lold と同じ組み方）。
+    lead: "所要時間：2〜3時間",
     steps: [
       {
         num: "1",
@@ -267,7 +312,7 @@ const config: PatternCConfig = {
         num: "2",
         title: "見学・試食",
         icon: `${ASSET}/flow-02.png`,
-        body: "大聖堂チャペルや披露宴会場を実際にご見学いただきます。また、国産牛フィレ肉を含むハーフコースをご試食いただけます。",
+        body: "大聖堂チャペルや披露宴会場を実際にご見学いただきます。また、上州牛フィレ肉を含むハーフコースをご試食いただけます。",
       },
       {
         num: "3",
