@@ -1,0 +1,239 @@
+/*
+ * Pilates KASANE 岐阜店LP。数値はすべて幅390pxのキャンバス基準（LPCanvas）。
+ * ビューポート単位（vw / vh / svh など）は使わない（CLAUDE.md §17）。
+ *
+ * 見た目は ism-azabujuban に寄せてある（2026-12-16 の指示）: 中央揃えの見出しと英字の小見出し、
+ * 白い角丸カード、丸いアイコンと番号、グラデーションの丸いボタン、白・淡色・濃色の帯の切り替え。
+ * 色だけはKASANEのもの（オリーブ × テラコッタ × 生成り）。
+ */
+.lp {
+  --ink: #3f4036;
+  --sub: #64655a;
+  --main: #4b4c40; /* 見出し・濃い面 */
+  --accent: #b04a12; /* 0円・強調 */
+  --soft: #d9a27c; /* 枠線・丸いチェック */
+  --blush: #f0d9c5; /* 濃い面の上の文字・マーカー */
+  --pale: #f6f1e8;
+  --cream: #fcfaf6;
+  --line: #e8dfd1;
+  --grad: linear-gradient(135deg, #c8591e 0%, #a5400f 100%);
+  --mincho: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --gothic: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --display: "Playfair Display", serif; /* 英字の小見出しと番号だけ */
+  color: var(--ink);
+  font-family: var(--gothic);
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.9;
+  font-feature-settings: "palt";
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.lp :is(p, ul, ol, dl, dd, h1, h2, h3, figure) { margin: 0; padding: 0; }
+.lp :is(ul, ol) { list-style: none; }
+.lp :is(h1, h2, h3) { font-family: var(--mincho); font-weight: 700; line-height: 1.5; color: var(--main); }
+.lp h2 { font-size: 24px; letter-spacing: 0.03em; text-align: center; }
+.lp .note { margin-top: 6px; font-size: 11px; line-height: 1.7; color: var(--sub); }
+.lp .under { margin-top: 12px; font-size: 13.5px; line-height: 1.6; text-align: center; }
+.lp .lead { margin-top: 16px; text-align: center; }
+.lp .subTitle { margin-top: 26px; font-family: var(--mincho); font-size: 18px; font-weight: 700; text-align: center; color: var(--main); }
+.lp .subTitle small { font-size: 12px; }
+.lp :is(a, summary):focus-visible, .route:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* ── 共通の部品 ── */
+.sec { padding: 48px 22px 50px; }
+.pale { background: var(--pale); }
+.cream { background: var(--cream); }
+.lp .eyebrow { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 8px; font-family: var(--display); font-size: 14px; font-style: italic; font-weight: 700; line-height: 1.5; letter-spacing: 0.1em; color: #6f6552; }
+.eyebrow::before, .eyebrow::after { content: ""; width: 22px; height: 1px; background: currentColor; }
+.photo { overflow: hidden; border-radius: 16px; }
+.lp :is(h2, ul) + .photo { margin-top: 22px; }
+.round { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 50%; background: var(--pale); color: var(--accent); }
+.roundTop { width: 58px; height: 58px; margin: 0 auto 12px; }
+.lp .darkPill { display: inline-block; padding: 4px 14px; border-radius: 999px; background: var(--main); color: #fff; font-size: 12px; font-weight: 700; line-height: 1.6; letter-spacing: 0.03em; }
+.badged { position: relative; margin-top: 28px; }
+.badge { position: absolute; left: 14px; top: -13px; padding: 5px 16px; border-radius: 999px; background: var(--grad); color: #fff; font-size: 13px; font-weight: 700; line-height: 1.6; box-shadow: 0 4px 10px rgba(165, 64, 15, 0.3); }
+
+.cta { display: flex; align-items: center; justify-content: center; gap: 9px; height: 60px; margin-top: 24px; border-radius: 999px; background: var(--grad); box-shadow: 0 10px 22px rgba(165, 64, 15, 0.3); color: #fff; font-size: 17px; font-weight: 700; line-height: 1; letter-spacing: 0.03em; text-decoration: none; }
+.cta small { padding: 5px 9px; border-radius: 999px; background: #fff; color: var(--accent); font-size: 12.5px; letter-spacing: 0; }
+.cta:active { filter: brightness(0.92); }
+.lp .cta + .note { margin-top: 14px; }
+
+/* ── ヘッダー・オファー帯 ── */
+.header { display: flex; align-items: center; justify-content: space-between; height: 54px; padding: 0 18px; }
+.lp .header p { font-size: 11px; line-height: 1.55; text-align: right; color: var(--sub); }
+.header b { color: var(--main); }
+.lp .header .brand { font-family: var(--mincho); font-size: 18px; font-weight: 700; color: var(--main); }
+.offerBar { padding: 9px 0 10px; background: var(--main); text-align: center; }
+.lp .offerBar p { font-size: 15px; font-weight: 700; line-height: 1.5; letter-spacing: 0.03em; color: var(--blush); }
+.lp .offerBar p + p { font-size: 12px; font-weight: 500; color: #fff; }
+
+/* ── FV ── */
+/* 写真には何も重ねない。ぼかしや文字で人物の手足が隠れるため */
+.fvPhoto { position: relative; height: 440px; }
+/* 動画は2px低い（FvMedia）。下に敷いた1コマ目が線になって見えるのを地色で隠す */
+.fvPhoto::after { content: ""; position: absolute; inset: auto 0 -1px; height: 4px; background: var(--pale); }
+/* iOSが再生を止めた一瞬に出る再生マークを隠す */
+.fvPhoto video::-webkit-media-controls-start-playback-button { display: none; }
+.fvBody { padding: 16px 22px 34px; }
+.lp .fv h1 { margin-top: 10px; font-size: 24px; line-height: 1.45; letter-spacing: 0.02em; }
+.fv h1 b { display: block; font-size: 33px; letter-spacing: -0.01em; color: var(--accent); white-space: nowrap; }
+/* 0円の面。左右いっぱいの1枚に、体験の0円（大）と入会特典の0円（中）を上下で組む */
+.offer { margin: 18px -22px 0; background: #f2dcc6; color: var(--main); }
+.offerTrial { display: flex; align-items: flex-end; justify-content: space-between; padding: 22px 22px 20px; }
+.lp .offerTrial p { font-size: 14px; font-weight: 700; line-height: 1.5; }
+.offerTrial b { display: block; margin: 2px 0 3px; font-family: var(--mincho); font-size: 25px; line-height: 1.4; letter-spacing: -0.01em; white-space: nowrap; }
+.offerTrial strong { font-family: var(--mincho); font-size: 124px; line-height: 0.74; letter-spacing: -0.05em; color: var(--accent); white-space: nowrap; }
+.offerTrial small { margin-left: 8px; font-size: 34px; letter-spacing: 0; }
+.offerJoin { margin: 0 22px; padding: 15px 0 20px; border-top: 2px solid var(--main); }
+.lp .offerJoin > p { font-family: var(--mincho); font-size: 17px; font-weight: 700; line-height: 1.5; }
+.zeros { display: grid; grid-template-columns: 1fr 1.17fr; margin-top: 8px !important; }
+.zeros div { display: flex; align-items: baseline; justify-content: space-between; }
+.zeros div:first-child { padding-right: 16px; border-right: 1px solid currentColor; }
+.zeros div:last-child { padding-left: 16px; }
+.zeros dt { font-size: 16px; font-weight: 700; line-height: 1.4; }
+.zeros dd { font-family: var(--mincho); font-size: 50px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; color: var(--accent); }
+.zeros small { margin-left: 3px; font-size: 20px; letter-spacing: 0; }
+.lp .tags { margin-top: 16px; font-size: 15px; font-weight: 700; line-height: 1.6; text-align: center; color: var(--main); }
+.tags + .cta { margin-top: 12px; }
+
+/* ── 営業時間と駐車場の帯 ── */
+.stats { padding: 30px 22px 30px; background: var(--main); color: #fff; }
+.lp .stats h2 { font-size: 18px; letter-spacing: 0.06em; color: #fff; }
+.stats dl { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; margin-top: 16px; }
+.stats dl div { padding: 13px 0 14px; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 14px; background: rgba(255, 255, 255, 0.06); text-align: center; }
+.stats dt { font-size: 12.5px; line-height: 1.6; }
+.stats dd { font-family: var(--mincho); font-size: 29px; font-weight: 700; line-height: 1.35; color: var(--blush); white-space: nowrap; }
+.lp .stats > p { margin-top: 12px; padding: 7px 0; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 999px; font-size: 13px; font-weight: 700; line-height: 1.7; text-align: center; }
+
+/* ── お悩み ── */
+.checks { display: flex; flex-direction: column; gap: 10px; margin-top: 24px !important; }
+.checks li { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 12px; background: var(--pale); }
+.checks li > span { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: #c5713c; color: #fff; }
+.lp .checks p { font-size: 13.5px; line-height: 1.65; color: var(--sub); }
+.checks b { display: block; font-size: 16px; color: var(--ink); }
+.lp .closing { margin-top: 28px; font-family: var(--mincho); font-size: 21px; font-weight: 700; line-height: 1.7; text-align: center; color: var(--main); }
+.closing b { padding: 0 2px; background: linear-gradient(transparent 62%, var(--blush) 62%); color: var(--accent); white-space: nowrap; }
+
+/* ── 体験レッスン ── */
+.trialTitle b { display: block; font-size: 46px; line-height: 1.25; color: var(--accent); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+.cards { display: flex; flex-direction: column; gap: 10px; margin-top: 18px !important; }
+.cards li { display: flex; align-items: center; gap: 14px; padding: 15px 16px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.cards .round { border: 1px solid var(--blush); }
+.lp .cards h3 { font-family: var(--gothic); font-size: 16px; }
+.lp .cards p { margin-top: 2px; font-size: 13.5px; line-height: 1.7; color: var(--sub); }
+
+/* ── 入会特典・月会費 ── */
+.lp .ribbon { padding: 16px 0 15px; background: var(--main); font-family: var(--mincho); font-size: 17px; font-weight: 700; line-height: 1.5; letter-spacing: 0.14em; text-align: center; color: #fff; }
+.ribbon i { display: block; font-family: var(--display); font-size: 28px; line-height: 1.2; letter-spacing: 0; color: var(--blush); }
+.benefit { padding: 28px 22px 50px; }
+.benefit .zeros { margin: 12px 0 14px !important; padding: 14px 0 16px; border-top: 2px solid var(--main); border-bottom: 2px solid var(--main); }
+.price { width: 100%; margin-top: 12px; border: 1px solid var(--line); border-radius: 14px; border-spacing: 0; overflow: hidden; background: #fff; }
+.price :is(th, td) { padding: 14px 16px 14px 0; border-top: 1px solid var(--line); text-align: right; line-height: 1.5; }
+.price :is(th, td):first-child { padding-left: 16px; text-align: left; }
+.price thead th { padding-top: 7px; padding-bottom: 7px; border-top: 0; background: var(--pale); font-size: 12px; color: var(--sub); }
+.price tbody th { font-size: 16px; color: var(--main); }
+.price td { font-size: 14px; color: var(--sub); }
+.price b { font-size: 20px; color: var(--accent); }
+.per { margin-top: 12px; padding: 14px 0 16px; border-radius: 14px; background: var(--main); text-align: center; }
+.lp .per p { font-size: 13px; font-weight: 700; line-height: 1.6; color: var(--blush); }
+.lp .per p + p { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 6px; font-size: 14px; color: #fff; }
+.per b { padding: 5px 14px 6px; border-radius: 8px; background: #fff; font-size: 31px; line-height: 1.15; color: var(--accent); }
+.per small { margin-left: 2px; font-size: 15px; }
+.per + .note { margin-top: 14px !important; }
+
+/* ── 基本クラス ── */
+.trio { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 12px !important; }
+.trio li { padding: 15px 0 12px; border-radius: 14px; background: var(--pale); font-size: 12.5px; line-height: 1.6; text-align: center; color: var(--sub); }
+.trio i, .flow i, .faq i, .route i { display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--main); color: var(--blush); font-family: var(--display); font-style: italic; font-weight: 700; line-height: 1; font-feature-settings: "lnum"; }
+.trio i { width: 30px; height: 30px; margin: 0 auto; font-size: 15px; }
+.trio b { display: block; margin-top: 7px; font-family: var(--mincho); font-size: 23px; line-height: 1.4; color: var(--accent); }
+
+/* ── 乗りかえ割 ── */
+.dark { background: var(--main); color: #fff; }
+.lp .dark h2 { color: #fff; }
+.lp .dark .eyebrow { color: var(--blush); }
+.half { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding: 12px 20px 13px; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 14px; background: rgba(255, 255, 255, 0.06); }
+.photo + .half { margin-top: 16px; }
+.lp .half p { font-size: 13px; line-height: 1.6; }
+.half b { display: block; font-family: var(--mincho); font-size: 19px; line-height: 1.5; }
+.half strong { font-family: var(--mincho); font-size: 34px; line-height: 1.2; color: var(--blush); }
+.photo + .half strong { font-size: 56px; }
+.lp .switchNote { margin-top: 14px; font-size: 12.5px; line-height: 1.75; }
+
+/* ── 手ぶらでOK ── */
+.chips { display: flex; justify-content: center; gap: 8px; margin-top: 14px !important; }
+.chips li { padding: 6px 16px; border-radius: 999px; background: var(--pale); color: var(--main); font-size: 13.5px; font-weight: 700; line-height: 1.7; }
+
+/* ── 選ばれる3つの理由 ── */
+.reasons > li { margin-top: 38px; }
+.num { position: absolute; left: 14px; top: -14px; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 2px solid #fff; border-radius: 50%; background: var(--main); box-shadow: 0 4px 10px rgba(75, 76, 64, 0.3); color: var(--blush); font-family: var(--display); font-size: 17px; font-style: italic; font-weight: 700; line-height: 1; font-feature-settings: "lnum"; }
+.lp .reasons h3 { margin-top: 16px; font-size: 21px; text-align: center; }
+.reasons h3::after { content: ""; display: block; width: 36px; height: 2px; margin: 10px auto 0; border-radius: 2px; background: var(--soft); }
+.lp .reasons p { margin-top: 12px; text-align: center; }
+.reasons li ul { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 16px; }
+.reasons li ul li { font-size: 12.5px; line-height: 1.6; text-align: center; color: var(--sub); }
+.reasons ul .photo { margin-bottom: 6px; border-radius: 12px; }
+.reasons + .cta { margin-top: 32px; }
+
+/* ── 体験の流れ ── */
+.flow { margin-top: 24px !important; }
+.flow li { position: relative; padding: 0 0 26px 58px; }
+.flow li:last-child { padding-bottom: 0; }
+.flow li:not(:last-child)::before { content: ""; position: absolute; left: 20px; top: 48px; bottom: 6px; width: 2px; background: var(--blush); }
+.flow i { position: absolute; left: 0; top: 0; width: 42px; height: 42px; font-size: 19px; }
+.lp .flow h3 { display: flex; align-items: center; gap: 10px; min-height: 42px; font-family: var(--gothic); font-size: 17px; }
+.flow small { padding: 1px 11px; border: 1px solid var(--soft); border-radius: 999px; background: #fff; color: var(--accent); font-size: 12px; line-height: 1.7; }
+.lp .flow p { font-size: 14px; line-height: 1.75; color: var(--sub); }
+
+/* ── よくある質問 ── */
+.faq { display: flex; flex-direction: column; gap: 10px; margin-top: 24px; }
+.faq details { border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.faq summary { position: relative; display: flex; align-items: center; gap: 12px; padding: 15px 44px 15px 16px; color: var(--main); font-size: 15px; font-weight: 700; line-height: 1.6; cursor: pointer; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::before, .faq summary::after { content: ""; position: absolute; right: 18px; top: 50%; width: 12px; height: 1.5px; background: var(--main); }
+.faq summary::after { transform: rotate(90deg); }
+.faq details[open] summary::after { display: none; }
+.faq i { flex-shrink: 0; width: 26px; height: 26px; font-size: 14px; }
+.lp .faq details p { padding: 0 16px 17px 54px; font-size: 14px; line-height: 1.8; color: var(--sub); }
+
+/* ── アクセス ── */
+.store { margin-top: 24px; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 4px 16px rgba(75, 76, 64, 0.08); }
+.store > div:last-child { padding: 20px 20px 24px; }
+.lp .store h3 { font-size: 19px; }
+.store dl { margin-top: 10px; }
+.store dl div { display: grid; grid-template-columns: 66px 1fr; padding: 9px 0; border-top: 1px solid var(--line); }
+.store dt { font-size: 12.5px; font-weight: 700; line-height: 1.95; color: var(--sub); }
+.store dd { font-size: 14.5px; line-height: 1.7; }
+.tel { color: var(--main); font-family: var(--mincho); font-size: 22px; font-weight: 700; line-height: 1.3; text-decoration: none; }
+.map { display: block; margin-top: 12px; padding: 11px 0; border: 1.5px solid var(--main); border-radius: 999px; color: var(--main); font-size: 15px; font-weight: 700; line-height: 1.6; text-align: center; text-decoration: none; }
+.way { margin-top: 14px; padding: 18px 20px 20px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+.lp .way h3 { font-size: 18px; }
+.lp .way p { margin-top: 6px; font-size: 14.5px; line-height: 1.8; }
+.lp .route { display: flex; gap: 10px; margin: 12px -22px 0; padding: 0 22px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: 22px; }
+.route li { flex: 0 0 270px; scroll-snap-align: start; }
+.lp .route p { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 14.5px; line-height: 1.6; }
+.route i { width: 24px; height: 24px; font-size: 13px; }
+
+/* ── 予約 ── */
+.offers { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 14px !important; }
+.offers div { padding: 10px 0 11px; border: 1.5px solid rgba(217, 162, 124, 0.7); border-radius: 12px; background: var(--pale); text-align: center; }
+.offers dt { font-size: 12.5px; line-height: 1.6; color: var(--sub); }
+.offers dd { font-family: var(--mincho); font-size: 28px; font-weight: 700; line-height: 1.25; color: var(--accent); }
+.lp .offersNote { margin-top: 8px; font-size: 12.5px; line-height: 1.6; text-align: center; }
+.offersNote + .cta { margin-top: 18px; }
+
+.footer { padding: 28px 22px 148px; background: var(--main); text-align: center; }
+.lp .footer p { font-family: var(--mincho); font-size: 15px; font-weight: 700; line-height: 1.7; letter-spacing: 0.04em; color: #fff; }
+.lp .footer p + p { margin-top: 8px; font-family: var(--gothic); font-size: 11px; font-weight: 500; letter-spacing: 0; color: rgba(255, 255, 255, 0.8); }
+
+/* 固定CTA。キャンバスの外に固定し、中身はもう1枚の LPCanvas で同じ倍率にする */
+.sticky { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; pointer-events: none; }
+.sticky[hidden] { display: none; }
+.stickyInner { margin: 0 12px 12px; padding: 9px 12px 12px; border: 1px solid rgba(217, 162, 124, 0.5); border-radius: 18px; background: rgba(255, 255, 255, 0.97); box-shadow: 0 8px 26px rgba(75, 76, 64, 0.22); pointer-events: auto; }
+.stickyInner p { display: flex; justify-content: center; line-height: 1.4; }
+.stickyInner p span { display: flex; align-items: baseline; gap: 6px; padding: 0 14px; font-size: 12px; color: var(--sub); }
+.stickyInner p span + span { border-left: 1px solid #cfc8ba; }
+.stickyInner b { font-family: var(--mincho); font-size: 19px; line-height: 1; color: var(--accent); }
+.stickyInner .cta { height: 52px; margin-top: 8px; box-shadow: 0 6px 16px rgba(165, 64, 15, 0.3); font-size: 16px; }
