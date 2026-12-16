@@ -1,12 +1,12 @@
 # Pilates KASANE 岐阜店LP — 公開前の確認事項
 
-作成: 2026-12-16 ／ LP: `/kasane-gifu` ／ 文言・画像・URLの変更は `config.ts` で行う。
+作成: 2026-12-16 ／ LP: `/kasane-gihu` ／ 文言・画像・URLの変更は `config.ts` で行う。
 
 ## A. 公開に必須
 
 | # | 項目 | 現状 |
 |---|---|---|
-| A1 | ダッシュボードに slug `kasane-gifu` の枠を作る（業種 = fitness） | **未作成**（2026-12-16 にDBを確認）。枠が無いとタグが一切入らず、非公開バーも消えない。別の slug で作るならフォルダ名を合わせる |
+| A1 | ダッシュボードの枠 | 登録済み（slug `kasane-gihu`、業種 fitness、公開中）。フォルダ名は登録済みのslugに合わせた。綴りは gifu ではなく gihu なので、広告に入れるURLに注意 |
 | A2 | MetaピクセルID | 枠のタグ設定に入れる。コードには書かない |
 | A3 | 広告のURLパラメータ | Meta広告マネージャ側に `utm_content={{ad.name}}` などを設定する。LPのURLに付いた `utm_*` は予約URLへ引き継ぐ |
 

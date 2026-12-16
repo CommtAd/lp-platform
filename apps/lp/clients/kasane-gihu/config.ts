@@ -7,7 +7,7 @@
  * 講師の資格、体験の通常価格は書かない（根拠が無い、または表記が揺れている）。
  */
 
-const IMG = "/clients/kasane-gifu";
+const IMG = "/clients/kasane-gihu";
 
 /** 公式の店舗ページから取得した岐阜店の体験予約（2026-12-16 に岐阜店の画面であることを確認）。 */
 const HACOMONO_URL = "https://pilates-kasane.hacomono.jp/reserve/schedule/72/115";
@@ -20,7 +20,7 @@ export interface Photo {
 }
 
 const config = {
-  slug: "kasane-gifu",
+  slug: "kasane-gihu",
 
   meta: {
     title: "体験50分0円｜ピラティスKASANE MEGAドン・キホーテUNY岐阜店｜無料駐車場・手ぶらOK",

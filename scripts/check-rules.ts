@@ -94,7 +94,7 @@ const FORM_EXEMPT = new Set<string>([
   "swan-kariya-nisio",
   // Pilates KASANE MEGAドン・キホーテUNY岐阜店のMeta広告用LP。CTAはすべて公式サイトと同じ
   // hacomono の岐阜店・体験予約へ遷移（2026-12-16、指示書）。URLは config の `reserve.url` 1か所で管理。
-  "kasane-gifu",
+  "kasane-gihu",
 ]);
 
 function clientSlugs(): string[] {
