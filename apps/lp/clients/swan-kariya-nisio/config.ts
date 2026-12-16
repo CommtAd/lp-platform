@@ -179,9 +179,9 @@ const config: SwanJointConfig = {
   status: "draft",
   stores: STORES,
   meta: {
-    title: "Swan西尾店・刈谷店｜見た目痩せを目指すマシンピラティス 60分体験0円",
+    title: "Swan西尾店・刈谷店｜見た目痩せを目指すマシンピラティス 45分体験0円",
     description:
-      "西尾市・刈谷市のマシンピラティス専門店、ピラティススタジオSwan。マンツーマンで大人女性の見た目痩せを目指します。姿勢診断つき60分体験レッスンが通常5,500円→0円。新春くじ引きも実施。",
+      "西尾市・刈谷市のマシンピラティス専門店、ピラティススタジオSwan。マンツーマンで大人女性の見た目痩せを目指します。姿勢診断つき45分体験レッスンが通常5,500円→0円。新春くじ引きも実施。",
   },
 
   header: {
@@ -200,7 +200,7 @@ const config: SwanJointConfig = {
     lead: "体重の数字よりも、見た目のきれいを。\n背骨と骨盤の使い方から、姿勢を整えます。",
     hero: { placeholder: "マシンピラティスのレッスン写真（全面）", src: `${ASSET}/hero.jpg`, position: "42% 30%" },
     trial: {
-      label: "60分体験レッスン",
+      label: "45分体験レッスン",
       sub: "姿勢診断つき",
       was: "通常5,500円",
       price: "0",
@@ -214,7 +214,6 @@ const config: SwanJointConfig = {
     tags: ["マンツーマン", "姿勢診断つき", "初めても安心"],
     notes: [
       TRIAL_NOTE,
-      "※60分には、ご説明やシステムのご案内を含みます。",
       "※くじ引きの対象の方・内容は、店舗でご案内します。",
       PERSONAL_DIFF,
     ],
@@ -250,7 +249,7 @@ const config: SwanJointConfig = {
 
   trial: {
     eyebrow: "TRIAL LESSON",
-    headingPre: "60分体験レッスンが",
+    headingPre: "45分体験レッスンが",
     was: "通常5,500円",
     headingHighlight: "0円",
     lead: "姿勢診断からマシンピラティス、\nレッスン前後の写真の比較まで。\nマンツーマンのレッスンを体験できます。",
@@ -275,7 +274,7 @@ const config: SwanJointConfig = {
       { placeholder: "カウンセリングの写真", src: `${ASSET}/trial-1.jpg`, position: "75% center" },
       { placeholder: "マンツーマン指導の写真", src: `${ASSET}/trial-2.jpg`, position: "70% center" },
     ],
-    notes: [TRIAL_NOTE, "※60分には、ご説明やシステムのご案内を含みます。"],
+    notes: [TRIAL_NOTE],
     ctaText: CTA_TEXT,
   },
 
@@ -284,7 +283,7 @@ const config: SwanJointConfig = {
     ribbonJa: "新春キャンペーン",
     heading: "新しい年のはじまりに、\n見た目から整える習慣を",
     offers: [
-      { label: "体験", was: "通常5,500円", main: "0円", chip: "60分・姿勢診断つき" },
+      { label: "体験", was: "通常5,500円", main: "0円", chip: "45分・姿勢診断つき" },
       { label: "くじ引き", lead: "店舗で販売中の商品に使える", main: "XEXYMIX商品券", chip: "当たる" },
     ],
     plansHeading: "ご入会後の料金（税込）",
@@ -374,11 +373,11 @@ const config: SwanJointConfig = {
       },
     ],
     ctaText: CTA_TEXT,
-    ctaSub: "60分体験レッスン 通常5,500円 → 0円",
+    ctaSub: "45分体験レッスン 通常5,500円 → 0円",
   },
 
   flow: {
-    heading: "60分体験レッスンの流れ",
+    heading: "45分体験レッスンの流れ",
     steps: [
       {
         num: "1",
@@ -452,12 +451,12 @@ const config: SwanJointConfig = {
     heading: "無料体験のご予約",
     lead: "通いやすい店舗を選び、予約ページで\nご希望の日時をお選びください。",
     ctaText: "ご希望の店舗をお選びください",
-    note: "60分体験レッスン 通常5,500円 → 0円",
+    note: "45分体験レッスン 通常5,500円 → 0円",
   },
 
   sticky: {
     offers: [
-      { label: "60分体験", value: "¥0" },
+      { label: "45分体験", value: "¥0" },
       { label: "新春くじ引き", value: "商品券" },
     ],
   },
