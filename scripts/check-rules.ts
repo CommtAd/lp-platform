@@ -89,6 +89,9 @@ const FORM_EXEMPT = new Set<string>([
   // Michelle PILATES 四條畷のMeta広告用LP。CTAはすべて hacomono の体験予約へ遷移（2026-12-01）。
   // 予約URLは config の `reserve.url` 1か所で管理（hacomono widgets/2、顧客から受領）。
   "michelle-pilates-shijonawate",
+  // Swan西尾店・刈谷店（2店舗合同）のMeta広告用LP。CTAはすべて hacomono の店舗別体験予約へ遷移（2026-12-15）。
+  // 予約URLは config の `stores[].reserveUrl` だけで管理（西尾 widgets/4・刈谷 widgets/3、顧客から受領）。
+  "swan-kariya-nisio",
 ]);
 
 function clientSlugs(): string[] {
