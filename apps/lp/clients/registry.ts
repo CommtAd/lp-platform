@@ -58,6 +58,7 @@ export const clientRegistry: Record<
   "sakura-shinjuku-sanchome3": () => import("./sakura-shinjuku-sanchome3/page"),
   "cocolance-ichikawa": () => import("./cocolance-ichikawa/page"),
   "michelle-pilates-shijonawate": () => import("./michelle-pilates-shijonawate/page"),
+  "swan-kariya-nisio": () => import("./swan-kariya-nisio/page"),
 };
 
 export const clientSlugs = Object.keys(clientRegistry);
@@ -158,4 +159,5 @@ export const clientMetaRegistry: Record<
   "sakura-shinjuku-sanchome3": () => import("./sakura-shinjuku-sanchome3/config"),
   "cocolance-ichikawa": () => import("./cocolance-ichikawa/config"),
   "michelle-pilates-shijonawate": () => import("./michelle-pilates-shijonawate/config"),
+  "swan-kariya-nisio": () => import("./swan-kariya-nisio/config"),
 };
