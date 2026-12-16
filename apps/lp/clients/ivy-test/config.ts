@@ -145,7 +145,8 @@ export interface IvyConfig {
   };
 
   sticky: {
-    offers: { label: string; value: string }[];
+    /** `compact` は値が長い（文字の）ときに指定。1行に収まる文字サイズにする。 */
+    offers: { label: string; value: string; compact?: boolean }[];
     buttonText: string;
   };
 
@@ -487,7 +488,7 @@ const config: IvyConfig = {
   sticky: {
     offers: [
       { label: "50分体験", value: "¥0" },
-      { label: "ご入会特典", value: "ソックス" },
+      { label: "入会特典", value: "ピラティスソックス", compact: true },
     ],
     buttonText: "無料体験を予約する",
   },

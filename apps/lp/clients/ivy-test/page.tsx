@@ -603,7 +603,7 @@ export default function Page() {
               {c.sticky.offers.map((o) => (
                 <span key={o.label} style={{ display: "inline-flex", alignItems: "baseline", gap: 6, padding: "8px 16px", borderRadius: 12, border: `1.5px solid ${ACCENT_SOFT}88`, background: PALE }}>
                   <span style={{ fontSize: 11, color: DIM }}>{o.label}</span>
-                  <span style={{ fontFamily: fontGothic, fontWeight: 800, fontSize: 18, color: ACCENT }}>{o.value}</span>
+                  <span style={{ fontFamily: fontGothic, fontWeight: 800, fontSize: o.compact ? 15 : 18, lineHeight: "27px", color: ACCENT, whiteSpace: "nowrap" }}>{o.value}</span>
                 </span>
               ))}
             </div>
@@ -644,7 +644,7 @@ export default function Page() {
         offers={c.sticky.offers.map((o) => (
           <span key={o.label} style={{ display: "flex", alignItems: "baseline", gap: 5 }}>
             <span style={{ fontSize: 11, color: DIM }}>{o.label}</span>
-            <span style={{ fontFamily: fontGothic, fontWeight: 800, fontSize: 16, lineHeight: 1, color: ACCENT }}>{o.value}</span>
+            <span style={{ fontFamily: fontGothic, fontWeight: 800, fontSize: o.compact ? 14 : 16, lineHeight: 1, color: ACCENT, whiteSpace: "nowrap" }}>{o.value}</span>
           </span>
         ))}
       />
