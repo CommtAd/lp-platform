@@ -60,6 +60,7 @@ export const clientRegistry: Record<
   "cocolance-ichikawa": () => import("./cocolance-ichikawa/page"),
   "michelle-pilates-shijonawate": () => import("./michelle-pilates-shijonawate/page"),
   "swan-kariya-nisio": () => import("./swan-kariya-nisio/page"),
+  "swan-sakuramachi": () => import("./swan-sakuramachi/page"),
 };
 
 export const clientSlugs = Object.keys(clientRegistry);
@@ -162,4 +163,5 @@ export const clientMetaRegistry: Record<
   "cocolance-ichikawa": () => import("./cocolance-ichikawa/config"),
   "michelle-pilates-shijonawate": () => import("./michelle-pilates-shijonawate/config"),
   "swan-kariya-nisio": () => import("./swan-kariya-nisio/config"),
+  "swan-sakuramachi": () => import("./swan-sakuramachi/config"),
 };
