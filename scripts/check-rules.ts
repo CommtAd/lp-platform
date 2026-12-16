@@ -71,6 +71,9 @@ const FORM_EXEMPT = new Set<string>([
   // IVY藤沢店の通常訴求LP（2026-12-15 に作り替え。旧クリスマス版は ivy-christmas に残る）。
   // 予約は公式サイトと同じ予約ページ（mypage.pilates-ivy.jp）で受けるため、ページ内フォームは持たない。
   "ivy-test",
+  // IVY相模大野店。予約は外部の予約ページで受ける想定で、ページ内フォームは持たない。
+  // 予約URLは未定のため、config の ctaUrl は空（2026-12-16、ご依頼の指示）。
+  "ivy-sagamiono",
   // ダッシュボード「IVY藤沢クリスマス」。旧 ivy-test の内容を引き継ぎ、同じ予約ページへ直接遷移（2026-12-10）。
   "ivy-christmas",
   // 予約導線を hacomono（pilates-ism.hacomono.jp）の麻布十番店スケジュールへ接続
