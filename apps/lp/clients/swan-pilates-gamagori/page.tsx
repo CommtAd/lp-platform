@@ -37,16 +37,6 @@ function isCampaignActive(now: Date = new Date()): boolean {
   return now.getTime() <= new Date(c.campaign.endsAt).getTime();
 }
 
-/**
- * 予約URL。`calendarFrom` の日（JST）になるまでは、その週からカレンダーを開く。
- * ISR(60秒)ごとに再評価されるので、当日になると自動で日付指定が外れる。
- */
-function reserveHref(now: Date = new Date()): string {
-  const { url, calendarFrom } = c.reserve;
-  if (!calendarFrom || now.getTime() >= new Date(`${calendarFrom}T00:00:00+09:00`).getTime()) return url;
-  return `${url}&date_from=${calendarFrom}`;
-}
-
 /** "\n" を <br> にする。改行位置は config 側で指定する。 */
 function nl(text: string): ReactNode {
   const parts = text.split("\n");
@@ -153,11 +143,11 @@ const Check = ({ size = 18 }: { size?: number }) => (
   </span>
 );
 
-/** 予約ボタン。URLは全箇所 `reserveHref()`。`position` は計測用。 */
+/** 予約ボタン。URLは全箇所 `config.reserve.url`。`position` は計測用。 */
 function ReserveButton({ position, label }: { position: string; label: string }) {
   return (
     <a
-      href={reserveHref()}
+      href={c.reserve.url}
       target="_blank"
       rel="noopener noreferrer"
       data-cta={position}
@@ -1255,7 +1245,7 @@ export default function Page() {
 
       {/* ── 追従CTA ── */}
       <StickyFooterCTA
-        href={reserveHref()}
+        href={c.reserve.url}
         anchor="#reserve"
         buttonText={active ? c.sticky.buttonText : c.afterCampaign.stickyButton}
         showAfter={c.sticky.showAfter}
