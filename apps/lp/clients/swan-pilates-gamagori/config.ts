@@ -403,11 +403,13 @@ const config: SwanConfig = {
 
   reserve: {
     /*
-       予約URL（全CTA共通）。hacomono の蒲郡三谷店・体験予約ウィジェット（顧客指定）。
-       予約枠は hacomono 側で 2027-01-11 以降だけ開いている（それより前は選べない）。
-       このウィジェットに開始日を指定するURLパラメータは無く、カレンダーは常に当日の週から開く。
+       予約URL（全CTA共通）。hacomono の蒲郡三谷店・予約スケジュール（顧客指定）。
+         trial=true … 体験ピラティスだけを表示する
+         date_from  … カレンダーを開く週の先頭日（2027-01-11 → 1/11〜1/17 を表示）
+       予約枠は hacomono 側で 2027-01-11 以降だけ開いている。
+       **date_from の日を過ぎたら外すこと**（外すと当日の週から開く）。
     */
-    url: "https://pilates-studio-swan.hacomono.jp/widgets/2?isFilterableByCategory=true&isShowStudioInfo=true&studioIds=29",
+    url: "https://pilates-studio-swan.hacomono.jp/reserve/schedule/29/31?trial=true&date_from=2027-01-11",
     label: "無料体験レッスンを予約する",
   },
 
