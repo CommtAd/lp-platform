@@ -141,7 +141,12 @@ export interface SwanConfig {
   closing: { heading: string; lead: string; photo: Slot };
 
   /** 予約CTA。全CTAがこの1つのURLを参照する。 */
-  reserve: { url: string; label: string };
+  reserve: {
+    url: string;
+    /** カレンダーを開く週の先頭日（YYYY-MM-DD）。この日を過ぎたら自動で付かなくなる。 */
+    calendarFrom?: string;
+    label: string;
+  };
 
   sticky: { note: string; buttonText: string; showAfter: number };
 }
@@ -404,12 +409,13 @@ const config: SwanConfig = {
   reserve: {
     /*
        予約URL（全CTA共通）。hacomono の蒲郡三谷店・予約スケジュール（顧客指定）。
-         trial=true … 体験ピラティスだけを表示する
-         date_from  … カレンダーを開く週の先頭日（2027-01-11 → 1/11〜1/17 を表示）
-       予約枠は hacomono 側で 2027-01-11 以降だけ開いている。
-       **date_from の日を過ぎたら外すこと**（外すと当日の週から開く）。
+       trial=true で体験ピラティスだけを表示する。
+       予約枠は 2027-01-11 以降だけ開いているので、それまでは `calendarFrom` の週から
+       開くよう page.tsx の `reserveHref()` が `&date_from=` を付ける。当日以降は付かず、
+       カレンダーは当日の週から開く。
     */
-    url: "https://pilates-studio-swan.hacomono.jp/reserve/schedule/29/31?trial=true&date_from=2027-01-11",
+    url: "https://pilates-studio-swan.hacomono.jp/reserve/schedule/29/31?trial=true",
+    calendarFrom: "2027-01-11",
     label: "無料体験レッスンを予約する",
   },
 

@@ -7,7 +7,7 @@
 | # | 項目 | 現状 | 変更箇所 |
 |---|---|---|---|
 | A1 | ダッシュボードに slug `swan-pilates-gamagori` の枠を作成（業種 = fitness） | 未確認。ローカルに Supabase の env が無く `check-slug-sync` はスキップされた。枠が無いとタグが一切入らない | ダッシュボード |
-| A2 | 予約URL（hacomono の体験予約ページ） | **設定済み**（2026-12-17）。蒲郡三谷店の予約スケジュール `reserve/schedule/29/31?trial=true&date_from=2027-01-11`。1/11 の週から開く。**1/11 を過ぎたら `date_from` を外す** | `reserve.url`（1か所で全CTAに反映） |
+| A2 | 予約URL（hacomono の体験予約ページ） | **設定済み**（2026-12-17）。蒲郡三谷店の予約スケジュール `reserve/schedule/29/31?trial=true`。1/11 になるまでは `date_from=2027-01-11` が付いて 1/11 の週から開き、以降は自動で外れる（`reserve.calendarFrom`） | `reserve.url`（1か所で全CTAに反映） |
 | A3 | Metaピクセル / GTM の設定 | ダッシュボードのタグ設定で注入。CTAクリックは `reserve_click`（dataLayer）/ `ReserveClick`（fbq）を `cta_position` 付きで送信済み | ダッシュボード |
 
 ## B. 掲載内容の確認（記載済みだが顧客確認が必要）
