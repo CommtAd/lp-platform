@@ -14,7 +14,7 @@ import type { ClientStatus } from "@shared/index";
  *
  * 予約導線は hacomono。**予約URLは `reserve.url` の1か所だけで持つ。**
  * ページ内の全CTA（FV・特典・理由の後・流れの後・店舗・最下部・追従フッター）が
- * ここを参照するので、自由枠ウィジェットのURLが確定したらここだけ書き換える。
+ * ここを参照するので、URLを変えるときはここだけ書き換える。
  * ページ内フォームは持たないため、`scripts/check-rules.ts` の FORM_EXEMPT に登録している。
  *
  * キャンペーンは `campaign.endsAt` を過ぎると自動で非表示になる（page.tsx の
@@ -141,7 +141,7 @@ export interface SwanConfig {
   closing: { heading: string; lead: string; photo: Slot };
 
   /** 予約CTA。全CTAがこの1つのURLを参照する。 */
-  reserve: { url: string; label: string; note: string };
+  reserve: { url: string; label: string };
 
   sticky: { note: string; buttonText: string; showAfter: number };
 }
@@ -403,12 +403,12 @@ const config: SwanConfig = {
 
   reserve: {
     /*
-       予約URL（全CTA共通）。自由枠ウィジェットのURLが確定したらここだけ差し替える。
-       仮置き: 公式HPの「体験レッスン受付中」バナーと同じ hacomono のトップ。
+       予約URL（全CTA共通）。hacomono の蒲郡三谷店・体験予約ウィジェット（顧客指定）。
+       予約枠は hacomono 側で 2027-01-11 以降だけ開いている（それより前は選べない）。
+       このウィジェットに開始日を指定するURLパラメータは無く、カレンダーは常に当日の週から開く。
     */
-    url: "https://pilates-studio-swan.hacomono.jp/home",
+    url: "https://pilates-studio-swan.hacomono.jp/widgets/2?isFilterableByCategory=true&isShowStudioInfo=true&studioIds=29",
     label: "無料体験レッスンを予約する",
-    note: "ご予約は予約サイト（hacomono）で承ります。",
   },
 
   sticky: {

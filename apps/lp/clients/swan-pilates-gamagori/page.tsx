@@ -190,29 +190,10 @@ function ReserveButton({ position, label }: { position: string; label: string })
   );
 }
 
-function ReserveCta({
-  position,
-  active,
-  variant = "light",
-}: {
-  position: string;
-  active: boolean;
-  variant?: "light" | "dark";
-}) {
+function ReserveCta({ position, active }: { position: string; active: boolean }) {
   return (
     <div style={{ marginTop: 26 }}>
       <ReserveButton position={position} label={active ? c.reserve.label : c.afterCampaign.ctaLabel} />
-      <p
-        style={{
-          margin: "10px 0 0",
-          textAlign: "center",
-          fontSize: 11,
-          lineHeight: 1.7,
-          color: variant === "dark" ? "rgba(255,255,255,0.78)" : inkMute,
-        }}
-      >
-        {c.reserve.note}
-      </p>
     </div>
   );
 }
