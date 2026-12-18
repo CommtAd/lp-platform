@@ -18,7 +18,7 @@ import config, { type Slot } from "./config";
  *   ⑪最終CTA → 追従CTA。
  *
  * デザインの基準（「AIっぽさ」を出さないための決めごと。崩さないこと）:
- *   - 見出しは明朝、本文はゴシック。色はアイボリー／ベージュ／ブラウン／テラコッタの4系統だけ。
+ *   - 見出しは明朝、本文はゴシック。色は白／ミント／緑／ラズベリー（CTA・金額）の4系統だけ（現状LP・公式HPに合わせる）。
  *   - グラデーション・影・英字の小見出し・ピル型バッジ・装飾アイコンは使わない。
  *   - 角丸は 4px まで。囲みは 1px の罫線か、地色の切り替えだけ。写真は角丸カードに入れず大きく敷く。
  *   - 価格・特典のブロックはカードを積まず、左右いっぱいの1枚の面に文字の大小と罫線で組む。
@@ -54,20 +54,25 @@ function nl(text: string): ReactNode {
   ));
 }
 
-/* ── 配色（指示書 §5：アイボリー × ベージュ × ブラウン × テラコッタ） ───────── */
-const IVORY = "#FBF7F1"; // 基本の地
-const BEIGE = "#F1E8DB"; // 交互の地・特典の面
-const PALE = "#F4EDE3"; // 監修者写真の地（写真の背景と同色）
-const BROWN = "#4B3A2D"; // 濃色の帯・見出しの線
-const INK = "#3B2F26"; // 本文（生成り地で 12:1）
-const SOFT = "#76604F"; // 補足文（生成り地で 5.6:1）
-const TERRA = "#B5572F"; // CTAの地（白文字で 4.6:1）
-const TERRA_DEEP = "#8A3F1E"; // CTAの下線
-const TERRA_TEXT = "#A04B27"; // テラコッタの文字（生成り地で 5.3:1）
-const TERRA_PALE = "#F5E3D5"; // 骨盤骨格矯正プレゼントの面
-const LIGHT = "#E9D3B8"; // 濃色地の上の数字
-const LINE = "#E0D3C1";
-const PAGE_BG = "#EAE1D4";
+/* ── 配色（現状LP＝公式HP michelle-pilates.com の実測値に合わせる。2026-12-18 ユーザー指示） ──
+   緑は文字に使うときは深い緑（白地 6.6:1）。明るい緑 #0F8B66 は白地 4.3:1 なので線・面だけ。
+   ラズベリーは公式HPの予約ボタンの色。CTAと金額にだけ使う。 */
+const IVORY = "#FFFFFF"; // 基本の地
+const BEIGE = "#E7F3EF"; // 交互の地・特典の面（公式HPのFV地色＝ミント）
+const PALE = "#E7F3EF"; // 監修者写真の地（写真の背景と同色）
+const BROWN = "#0A6B4F"; // 濃色の帯・見出しの線（深い緑。白文字 6.6:1）
+const GREEN = "#0F8B66"; // 線・枠だけ
+const GREEN_TEXT = "#0A6B4F"; // 番号・強調の文字
+const INK = "#222222"; // 本文
+const SOFT = "#555555"; // 補足文（ミント地でも 6.5:1）
+const TERRA = "#C41E3A"; // CTAの地（公式HPの予約ボタン。白文字 5.9:1）
+const TERRA_DEEP = "#8E1228"; // CTAの下線
+const TERRA_TEXT = "#C41E3A"; // 金額・特典の文字
+const TERRA_PALE = "#FCEEF0"; // 人気No.1の行
+const LIGHT = "#FFFFFF"; // 濃色地の上の数字
+const STAR = "#E0A526"; // 口コミの星
+const LINE = "#D9E2DF";
+const PAGE_BG = "#E9EFED";
 
 const MINCHO = "'Shippori Mincho', serif";
 const SANS = "'Noto Sans JP', sans-serif";
@@ -237,7 +242,7 @@ export default function Page() {
             <img src="/clients/michelle-pilates-shijonawate/logo.webp" alt="Michelle PILATES" style={{ height: 30, width: "auto", display: "block" }} />
             <div style={{ textAlign: "right", fontSize: 11, lineHeight: 1.45 }}>
               <div style={{ color: SOFT }}>{c.header.area}</div>
-              <div style={{ fontWeight: 700, color: INK }}>{c.header.access}</div>
+              <div style={{ fontWeight: 700, color: GREEN_TEXT }}>{c.header.access}</div>
             </div>
           </header>
 
@@ -276,7 +281,7 @@ export default function Page() {
                   height: 40,
                   borderRadius: "50%",
                   background: IVORY,
-                  color: TERRA_TEXT,
+                  color: GREEN_TEXT,
                   fontFamily: MINCHO,
                   fontWeight: 800,
                   fontSize: 24,
@@ -290,14 +295,14 @@ export default function Page() {
 
             <div style={{ padding: `20px ${PAD}px 30px` }}>
               <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: SOFT }}>{c.fv.area}</p>
-              <p style={{ margin: "8px 0 0", display: "inline-block", border: `1px solid ${TERRA_TEXT}`, padding: "3px 10px", fontFamily: MINCHO, fontWeight: 800, fontSize: 15, color: TERRA_TEXT }}>
+              <p style={{ margin: "8px 0 0", display: "inline-block", border: `2px solid ${GREEN}`, padding: "3px 10px", fontFamily: MINCHO, fontWeight: 800, fontSize: 15, color: GREEN_TEXT }}>
                 {c.fv.supervised}
               </p>
               <h1 style={{ margin: "12px 0 0", fontFamily: MINCHO, fontWeight: 800, color: INK, lineHeight: 1.15, letterSpacing: "0.02em" }}>
                 <span style={{ display: "block", fontSize: 40, whiteSpace: "nowrap" }}>{c.fv.catchTop}</span>
                 <span style={{ display: "block", fontSize: 58, marginTop: 2 }}>
-                  <span style={{ fontSize: 32, color: TERRA_TEXT, marginRight: 10, verticalAlign: "0.18em" }}>×</span>
-                  {c.fv.catchBottom}
+                  <span style={{ fontSize: 32, color: INK, marginRight: 10, verticalAlign: "0.18em" }}>×</span>
+                  <span style={{ color: GREEN_TEXT }}>{c.fv.catchBottom}</span>
                 </span>
               </h1>
               <p style={{ margin: "16px 0 0", fontFamily: MINCHO, fontWeight: 700, fontSize: 18, lineHeight: 1.65, color: INK }}>{nl(c.fv.sub)}</p>
@@ -340,7 +345,7 @@ export default function Page() {
               {c.worry.items.map((w) => (
                 <div key={w.label} style={{ background: BEIGE, padding: "12px 6px 13px", textAlign: "center" }}>
                   <div style={{ display: "flex", justifyContent: "center" }}>
-                    <WorryIllust name={w.illust} size={112} line={BROWN} accent={TERRA} guide="#CDBBA4" />
+                    <WorryIllust name={w.illust} size={112} line={INK} accent={TERRA} guide="#B9CFC7" />
                   </div>
                   <p style={{ margin: "4px 0 0", fontWeight: 700, fontSize: 14.5, color: INK }}>{w.label}</p>
                 </div>
@@ -381,7 +386,7 @@ export default function Page() {
             <ol style={{ listStyle: "none", margin: "8px 0 0", padding: 0 }}>
               {c.trialLesson.items.map((it, i) => (
                 <li key={it.title} style={{ display: "flex", gap: 14, padding: "15px 0", borderBottom: `1px solid ${LINE}` }}>
-                  <span style={{ flex: "none", width: 30, fontFamily: MINCHO, fontWeight: 800, fontSize: 24, lineHeight: 1.1, color: TERRA_TEXT }}>{String(i + 1).padStart(2, "0")}</span>
+                  <span style={{ flex: "none", width: 30, fontFamily: MINCHO, fontWeight: 800, fontSize: 24, lineHeight: 1.1, color: GREEN_TEXT }}>{String(i + 1).padStart(2, "0")}</span>
                   <div>
                     <h3 style={{ margin: 0, fontSize: 15.5, fontWeight: 700 }}>{it.title}</h3>
                     <p style={{ margin: "4px 0 0", fontSize: 12.5, lineHeight: 1.75, color: SOFT }}>{it.body}</p>
@@ -417,7 +422,7 @@ export default function Page() {
               </div>
 
               {/* さらにプレゼント（3大特典とは別枠で大きく） */}
-              <div style={{ marginTop: 30, background: TERRA_PALE }}>
+              <div style={{ marginTop: 30, background: BEIGE }}>
                 <p style={{ margin: 0, background: TERRA, color: "#FFFFFF", textAlign: "center", fontWeight: 900, fontSize: 17, letterSpacing: "0.06em", padding: "9px 0" }}>{camp.present.kicker}</p>
                 <Photo slot={camp.present.img} style={{ width: "100%", height: 220 }} />
                 <div style={{ padding: `20px ${PAD}px 22px`, textAlign: "center" }}>
@@ -445,16 +450,16 @@ export default function Page() {
                     <Photo slot={s.img} style={{ width: "100%", height: 190 }} />
                     <span style={{ position: "absolute", left: 0, bottom: 0, background: BROWN, color: "#FFFFFF", fontWeight: 700, fontSize: 12.5, padding: "4px 9px" }}>{s.name}</span>
                   </div>
-                  <p style={{ margin: "12px 0 0", fontFamily: MINCHO, fontWeight: 800, fontSize: 20, color: i === 0 ? INK : TERRA_TEXT }}>{s.role}</p>
+                  <p style={{ margin: "12px 0 0", fontFamily: MINCHO, fontWeight: 800, fontSize: 20, color: i === 0 ? GREEN_TEXT : TERRA_TEXT }}>{s.role}</p>
                   <p style={{ margin: "6px 0 0", fontSize: 12.5, lineHeight: 1.75, color: SOFT }}>{s.text}</p>
                 </div>
               ))}
             </div>
             {/* 図解：整える＋支える → まとめ */}
             <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center", gap: 8, marginTop: 22, textAlign: "center" }}>
-              <div style={{ border: `1px solid ${BROWN}`, background: IVORY, padding: "9px 0", fontFamily: MINCHO, fontWeight: 800, fontSize: 17, color: INK }}>整える</div>
+              <div style={{ border: `2px solid ${GREEN}`, background: IVORY, padding: "9px 0", fontFamily: MINCHO, fontWeight: 800, fontSize: 17, color: GREEN_TEXT }}>整える</div>
               <div style={{ fontFamily: MINCHO, fontWeight: 800, fontSize: 22, color: SOFT }}>＋</div>
-              <div style={{ border: `1px solid ${TERRA_TEXT}`, background: IVORY, padding: "9px 0", fontFamily: MINCHO, fontWeight: 800, fontSize: 17, color: TERRA_TEXT }}>支える</div>
+              <div style={{ border: `2px solid ${TERRA_TEXT}`, background: IVORY, padding: "9px 0", fontFamily: MINCHO, fontWeight: 800, fontSize: 17, color: TERRA_TEXT }}>支える</div>
             </div>
             <div aria-hidden style={{ width: 0, height: 0, margin: "12px auto 0", borderLeft: "10px solid transparent", borderRight: "10px solid transparent", borderTop: `10px solid ${BROWN}` }} />
             <div style={{ margin: `12px -${PAD}px 0`, background: BROWN, padding: `26px ${PAD}px 28px` }}>
@@ -474,7 +479,7 @@ export default function Page() {
                 <p style={{ margin: "12px 0 0", fontSize: 10.5, fontWeight: 700, color: SOFT }}>国家資格</p>
                 <div style={{ display: "flex", gap: 6, marginTop: 4 }}>
                   {c.supervisor.licenses.map((l) => (
-                    <span key={l} style={{ border: `1px solid ${TERRA_TEXT}`, color: TERRA_TEXT, fontWeight: 700, fontSize: 13.5, padding: "3px 8px" }}>
+                    <span key={l} style={{ border: `2px solid ${GREEN}`, color: GREEN_TEXT, fontWeight: 700, fontSize: 13.5, padding: "3px 8px" }}>
                       {l}
                     </span>
                   ))}
@@ -494,7 +499,7 @@ export default function Page() {
               {c.difference.steps.map((s, i) => (
                 <span key={s.num} style={{ display: "contents" }}>
                   {i > 0 && <span style={{ color: LIGHT, fontSize: 14, padding: "0 4px" }}>→</span>}
-                  <span style={{ border: "1px solid rgba(233,211,184,0.55)", padding: "12px 0 10px" }}>
+                  <span style={{ border: "1px solid rgba(255,255,255,0.55)", padding: "12px 0 10px" }}>
                     <span style={{ display: "block", fontSize: 10.5, color: "rgba(255,255,255,0.7)" }}>{s.num}</span>
                     <span style={{ display: "block", fontFamily: MINCHO, fontWeight: 800, fontSize: 23, color: LIGHT, whiteSpace: "nowrap" }}>{s.word}</span>
                   </span>
@@ -522,7 +527,7 @@ export default function Page() {
 <h2 style={{ margin: 0, fontFamily: MINCHO, fontWeight: 800, color: INK, lineHeight: 1.3 }}>
                   <span style={{ display: "block", fontSize: 19, whiteSpace: "nowrap" }}>{c.location.heading}</span>
                   <span style={{ display: "block", fontSize: 44, marginTop: 4, whiteSpace: "nowrap" }}>
-                    徒歩<span style={{ color: TERRA_TEXT }}>4</span>分
+                    徒歩<span style={{ color: GREEN_TEXT }}>4</span>分
                   </span>
                 </h2>
                 <p style={{ margin: "12px 0 0", fontSize: 13, lineHeight: 1.85, color: INK }}>{nl(c.location.lead)}</p>
@@ -531,7 +536,7 @@ export default function Page() {
             <ol style={{ listStyle: "none", margin: "22px 0 0", padding: 0, borderTop: `1px solid ${LINE}` }}>
               {c.location.route.map((r, i) => (
                 <li key={r} style={{ display: "flex", gap: 12, padding: "11px 0", borderBottom: `1px solid ${LINE}`, fontSize: 13.5, lineHeight: 1.6 }}>
-                  <span style={{ flex: "none", width: 20, fontFamily: MINCHO, fontWeight: 800, fontSize: 17, lineHeight: 1.3, color: TERRA_TEXT }}>{i + 1}</span>
+                  <span style={{ flex: "none", width: 20, fontFamily: MINCHO, fontWeight: 800, fontSize: 17, lineHeight: 1.3, color: GREEN_TEXT }}>{i + 1}</span>
                   {r}
                 </li>
               ))}
@@ -546,7 +551,7 @@ export default function Page() {
               <div key={item.num} style={{ marginTop: i === 0 ? 26 : 38 }}>
                 <Photo slot={item.img} style={{ margin: `0 -${PAD}px`, height: item.tall ? 250 : 210 }} />
                 <div style={{ display: "flex", gap: 14, marginTop: 14 }}>
-                  <span style={{ flex: "none", fontFamily: MINCHO, fontWeight: 800, fontSize: 38, lineHeight: 1, color: TERRA_TEXT }}>{item.num}</span>
+                  <span style={{ flex: "none", fontFamily: MINCHO, fontWeight: 800, fontSize: 38, lineHeight: 1, color: GREEN_TEXT }}>{item.num}</span>
                   <div>
                     <h3 style={{ margin: 0, fontFamily: MINCHO, fontWeight: 800, fontSize: 20, lineHeight: 1.45, color: INK }}>{nl(item.title)}</h3>
                     <p style={{ margin: "7px 0 0", fontSize: 13, lineHeight: 1.85, color: SOFT }}>{item.text}</p>
@@ -586,7 +591,7 @@ export default function Page() {
                 <div key={v.name} style={{ background: IVORY, padding: "13px 15px", marginTop: 6 }}>
                   <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.85 }}>{v.text}</p>
                   <p style={{ margin: "5px 0 0", fontSize: 11.5, color: SOFT }}>
-                    <span style={{ color: TERRA_TEXT, marginRight: 6, letterSpacing: "0.05em" }}>★★★★★</span>
+                    <span style={{ color: STAR, marginRight: 6, letterSpacing: "0.05em" }}>★★★★★</span>
                     {v.name}
                   </p>
                 </div>
@@ -663,7 +668,7 @@ export default function Page() {
           <section style={sec(IVORY)}>
             <H2>{c.faq.heading}</H2>
             <div style={{ marginTop: 22 }}>
-              <FaqList items={faqItems} accent={TERRA_TEXT} accentSoft={LINE} ink={INK} inkSoft={SOFT} answer={BROWN} />
+              <FaqList items={faqItems} accent={GREEN_TEXT} accentSoft={LINE} ink={INK} inkSoft={SOFT} answer={TERRA_TEXT} />
             </div>
           </section>
 
@@ -675,7 +680,7 @@ export default function Page() {
               <tbody>
                 {[
                   { k: "住所", v: <>{c.store.zip}<br />{c.store.address}</> },
-                  { k: "アクセス", v: <strong style={{ fontSize: 15, color: TERRA_TEXT }}>{c.store.access}</strong> },
+                  { k: "アクセス", v: <strong style={{ fontSize: 15, color: GREEN_TEXT }}>{c.store.access}</strong> },
                   { k: "営業時間", v: <>{c.store.hours.map((h) => <span key={h} style={{ display: "block" }}>{h}</span>)}</> },
                   { k: "定休日", v: c.store.closed },
                   { k: "お支払い", v: c.store.payment },
@@ -688,7 +693,7 @@ export default function Page() {
               </tbody>
             </table>
             <iframe src={c.store.mapEmbedSrc} title={`${c.store.name}の地図`} loading="lazy" style={{ width: "100%", height: 220, border: 0, display: "block", marginTop: 14 }} />
-            <a href={c.store.mapUrl} target="_blank" rel="noopener noreferrer" style={{ display: "block", marginTop: 8, fontSize: 13, fontWeight: 700, color: TERRA_TEXT }}>
+            <a href={c.store.mapUrl} target="_blank" rel="noopener noreferrer" style={{ display: "block", marginTop: 8, fontSize: 13, fontWeight: 700, color: GREEN_TEXT }}>
               Googleマップで開く →
             </a>
             <ReserveCta position="studio" active={active} />
@@ -699,7 +704,7 @@ export default function Page() {
             <Photo slot={c.closing.photo} style={{ width: "100%", height: 250 }} />
             <div style={{ padding: `28px ${PAD}px 0` }}>
               <H2 size={23}>{nl(c.closing.heading)}</H2>
-              <p style={{ margin: "12px 0 0", textAlign: "center", fontSize: 14, lineHeight: 1.75, fontWeight: 700, color: TERRA_TEXT }}>{nl(c.closing.lead)}</p>
+              <p style={{ margin: "12px 0 0", textAlign: "center", fontSize: 14, lineHeight: 1.75, fontWeight: 700, color: GREEN_TEXT }}>{nl(c.closing.lead)}</p>
               <div style={{ marginTop: 22 }}>{active ? <OfferPanel withBenefits /> : <AfterCampaignBlock />}</div>
               <ReserveCta position="closing" active={active} marginTop={20} />
             </div>
