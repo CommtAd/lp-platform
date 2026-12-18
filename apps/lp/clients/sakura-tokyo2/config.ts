@@ -23,6 +23,12 @@ import type { ClientStatus } from "@shared/index";
  *   - 予約導線を reserve.commitad.com のSAKURA予約ページに（クリスマス版・通常版と同じ遷移先）。
  *   - 店舗一覧をクリスマス版と同じ東京都の22店舗に。近日オープンの行は全店開業済みのため削除。
  *   - 見た目にクリスマス装飾（雪・リボン・オーナメント・ツリー・プレゼント）を追加。
+ *
+ * 2026-12-17: 修正依頼を反映。
+ *   - 06 を「記録 → 引き継ぎ → 3か月ごとの振り返り」に差し替え（SAKURAが一番大事にしている部分）。
+ *   - 03 の先頭に「腰痛・肩こり」を追加（30代後半〜40代が自分のことだと感じる言葉で）。
+ *   - 期限の表記を「〇月〇日までのご予約限定」から「年内のご予約で」に（煽り感を抑える）。
+ *     期限は12/31のまま。**年明けに配信を続けるなら、この3箇所（meta・price・closing）を差し替えること。**
  */
 
 /** 画像・動画スロット。`src` が空ならプレースホルダが出る。 */
@@ -62,6 +68,8 @@ export interface SakuraSwipeConfig {
   worry: {
     kicker: string;
     heading: string;
+    /** 先頭に横長で大きく出すお悩み。 */
+    lead: { img: Slot; text: string; sub: string };
     items: { img: Slot; text: string }[];
     closing: string;
   };
@@ -91,6 +99,8 @@ export interface SakuraSwipeConfig {
     lead: string;
     photo: Slot;
     steps: { num: string; title: string; body: string }[];
+    /** 通いやすさの補足（1行）。 */
+    note: string;
   };
 
   /** 07 女性専用・完全個室 */
@@ -169,7 +179,7 @@ const config: SakuraSwipeConfig = {
   meta: {
     title: "女性専用パーソナルマシンピラティス SAKURA｜東京都内22店舗・体験レッスン受付中",
     description:
-      "姿勢が変わると、鏡を見るのが楽しみになる。東京都内22店舗、女性専用・完全マンツーマンのマシンピラティスSAKURA。会員様の80%がピラティス未経験、継続率94%。12月31日までのご予約限定で体験レッスン＆入会金が0円。",
+      "姿勢が変わると、鏡を見るのが楽しみになる。東京都内22店舗、女性専用・完全マンツーマンのマシンピラティスSAKURA。会員様の80%がピラティス未経験、継続率94%。年内のご予約で体験レッスン＆入会金が0円。",
     // 相対パスだと metadataBase が別ドメインに解決されるため絶対URLで固定する。
     ogpImage: "https://fitness-lp.commitad.com/clients/sakura-tokyo2/ogp.jpg",
   },
@@ -218,12 +228,17 @@ const config: SakuraSwipeConfig = {
   /* 出典: 公式トップ「SAKURAなら、このようなお悩みをすべて解決」 */
   worry: {
     kicker: "TROUBLES",
-    heading: "こんなお悩み、\nありませんか？",
+    heading: "こんなお悩み、ありませんか？",
+    lead: {
+      img: { placeholder: "腰痛・肩こり", src: `${IMG}/worry-5-shoulder.jpg`, position: "58% center" },
+      text: "マッサージに行っても、\n数日で戻る腰痛・肩こり",
+      sub: "「年齢のせいかな」と\nあきらめかけている",
+    },
     items: [
-      { img: { placeholder: "姿勢", src: `${IMG}/offer-1.jpg`, position: "35% center" }, text: "猫背・巻き肩で、\n姿勢が気になる" },
-      { img: { placeholder: "ボディライン", src: `${IMG}/reason-2.jpg`, position: "40% center" }, text: "筋肉質にならずに\nラインを整えたい" },
+      { img: { placeholder: "姿勢", src: `${IMG}/offer-1.jpg`, position: "35% 10%" }, text: "猫背・巻き肩で、\n姿勢が気になる" },
+      { img: { placeholder: "ボディライン", src: `${IMG}/reason-2.jpg`, position: "40% 10%" }, text: "筋肉質にならずに\nラインを整えたい" },
       { img: { placeholder: "むくみ・冷え", src: `${IMG}/worry-3-cold.jpg` }, text: "むくみや冷えが\nなかなか抜けない" },
-      { img: { placeholder: "産後ケア", src: `${IMG}/drive-smile-portrait.jpg` }, text: "産後の骨盤まわりを\nケアしたい" },
+      { img: { placeholder: "産後ケア", src: `${IMG}/drive-smile-portrait.jpg`, position: "center 5%" }, text: "産後の骨盤まわりを\nケアしたい" },
     ],
     closing: "どれも「鍛え方」より\n「身体の使い方」の問題です。",
   },
@@ -257,19 +272,21 @@ const config: SakuraSwipeConfig = {
     ],
   },
 
-  /* 「記録」の仕組み（カルテ・アプリ等）は公式に記載が無いため書かない。
-     出典: 公式店舗LPのキャンペーンバナー（姿勢分析・フィードバック）／公式FAQ（3週間先の予約開放）
-     ／公式 /price/（月額制は回数を繰り越せる）。仕組みの記載が公式に出たらここを差し替える。 */
+  /* SAKURAが一番大事にしている部分（2026-12-17 の修正依頼）。3つの柱＝記録・引き継ぎ・3か月ごとの
+     振り返りは依頼の文言どおり。記録の媒体（カルテ・アプリ等）や振り返りの具体的な中身は
+     聞いていないので書かない。
+     出典: 姿勢分析＝公式店舗LPのキャンペーンバナー／3週間先の予約＝公式FAQ／繰り越し＝公式 /price/ */
   system: {
     kicker: "SYSTEM",
     heading: "1回で終わらせない、\n積み上げる仕組み。",
-    lead: "変化は、続けた回数の先にあります。\nだから「続けられる」ところまで設計しています。",
+    lead: "初回の姿勢分析で、今の身体を確認。\nそこからの変化を、記録でつないでいきます。",
     photo: { placeholder: "カウンセリング", src: `${IMG}/drive-counseling-tablet.jpg` },
     steps: [
-      { num: "01", title: "今の身体を知る", body: "カウンセリングと姿勢分析で、クセと原因を確認。" },
-      { num: "02", title: "進め方を決める", body: "フィードバックで、目標と通い方をご提案。" },
-      { num: "03", title: "計画的に通う", body: "3週間先まで予約OK。月額制は繰り越しも可。" },
+      { num: "01", title: "毎回のレッスンを、記録する", body: "レッスン内容と身体の状態を、次回に活かす。" },
+      { num: "02", title: "担当が変わっても、引き継ぐ", body: "記録で引き継ぐから、また一からにならない。" },
+      { num: "03", title: "3か月ごとに、振り返る", body: "積み重ねた記録をもとに、身体の変化を確かめる。" },
     ],
+    note: "予約は3週間先までOK。月額制は繰り越しも可。",
   },
 
   /* 出典: 公式店舗LP「女性専用のスタジオ」／他社比較「完全個室かつ女性インストラクターのみ」 */
@@ -288,7 +305,7 @@ const config: SakuraSwipeConfig = {
   price: {
     kicker: "PRICE",
     heading: "料金・キャンペーン",
-    deadline: "12月31日（木）までのご予約限定",
+    deadline: "年内のご予約で、どちらも0円",
     trial: { label: "体験レッスン60分", was: "5,500円", now: "0円" },
     join: { label: "体験後のご入会で 入会金", was: "33,000円", now: "0円", extra: "＋ SAKURA専用ソックスをプレゼント" },
     plans: [
@@ -322,7 +339,7 @@ const config: SakuraSwipeConfig = {
     heading: "鏡を見るのが楽しみになる毎日を、\nここから。",
     photo: { placeholder: "ご来店", src: `${IMG}/welcome.jpg`, position: "center 30%" },
     lead: "まずは60分、あなたの身体を知るところから。\nお近くの店舗でお待ちしています。",
-    chips: ["体験レッスン0円", "入会金0円", "12/31までのご予約"],
+    chips: ["体験レッスン0円", "入会金0円", "年内のご予約で"],
     ctaText: "体験レッスンを予約する",
     ctaSub: "SAKURA公式の予約サイトへ移動します",
     studiosLabel: "東京都内の22店舗",
