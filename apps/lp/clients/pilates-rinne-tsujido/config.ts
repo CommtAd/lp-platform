@@ -306,7 +306,7 @@ const config: RinneConfig = {
   header: {
     brand: "PILATES RINNE",
     brandSub: "パーソナルマシンピラティス",
-    stores: ["辻堂店"],
+    stores: [], // ヘッダーの店舗名は非表示
     // TBD: 駐車場・駐輪場の有無
     note: undefined,
   },
