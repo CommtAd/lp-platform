@@ -142,6 +142,8 @@ const config: PilatesConfig = {
     open: "10:00",
     close: "19:00",
     slotMinutes: 30,
+    /* 予約の後ろ30分は予備として埋める（連続で予約が入ると余裕がないため・2026-12-18 営業指定）。 */
+    bufferMinutes: 30,
     leadDays: 1,
     weeks: 4,
     /* 祝日・年末年始。過ぎた日付は消してよい。 */
