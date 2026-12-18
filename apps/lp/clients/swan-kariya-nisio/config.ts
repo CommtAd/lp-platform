@@ -18,6 +18,8 @@ const STORES: [Store, Store] = [
     address: "愛知県西尾市上町山崎21-1",
     hours: "営業時間 9:00〜21:00",
     hoursNote: "最終受付 20:00",
+    station: "名鉄西尾駅から徒歩21分",
+    parking: "駐車場 14台（共同駐車場）",
     mapUrl: "https://maps.app.goo.gl/1NzaJ9VFn6KGNLtL8",
     img: { placeholder: "西尾店の内観写真", src: `${ASSET}/store-nishio.jpg`, position: "center 60%" },
     reserveUrl:
@@ -32,6 +34,8 @@ const STORES: [Store, Store] = [
     address: "愛知県刈谷市半城土中町1丁目2-5 B号室",
     hours: "営業時間 9:00〜21:00",
     hoursNote: "最終受付 20:00",
+    station: "JR野田新町駅から徒歩16分",
+    parking: "駐車場 4台",
     mapUrl: "https://maps.app.goo.gl/XBaymQ1GK6BSPimb9",
     img: { placeholder: "刈谷店の内観写真", src: `${ASSET}/store-kariya.jpg`, position: "center 70%" },
     reserveUrl:
@@ -59,6 +63,9 @@ export interface Store {
   address: string;
   hours: string;
   hoursNote: string;
+  /** 最寄り駅と徒歩分数（顧客回答 2026-12-17） */
+  station: string;
+  parking: string;
   mapUrl: string;
   img: Slot;
   reserveUrl: string;
@@ -119,6 +126,8 @@ export interface SwanJointConfig {
     ribbonEn: string;
     ribbonJa: string;
     heading: string;
+    /** キャンペーンの対象期間。見出しの下に帯で出す。 */
+    period: string;
     /** `was` があれば打ち消し線、無ければ `lead` を主役の上に小さく出す。 */
     offers: { label: string; was?: string; lead?: string; main: string; chip: string }[];
     plansHeading: string;
@@ -155,7 +164,7 @@ export interface SwanJointConfig {
 
   faq: { heading: string; items: { q: string; a: string }[] };
 
-  access: { heading: string; mapText: string };
+  access: { heading: string; mapText: string; holiday: string };
 
   /** 末尾の予約導線（予約システムへの誘導CTA）。 */
   reserve: {
@@ -171,7 +180,10 @@ export interface SwanJointConfig {
 }
 
 const CTA_TEXT = "店舗を選んで無料体験を予約";
-const TRIAL_NOTE = "※西尾店・刈谷店のパーソナル体験レッスン（通常5,500円・税込）が対象です。";
+const PERIOD = "2027年1月1日（金）〜1月31日（日）";
+const TRIAL_NOTE = `※初めての方限定。西尾店・刈谷店のパーソナル体験レッスン（通常5,500円・税込）が対象です。${PERIOD}のご予約が対象で、ご来店は2月でも構いません。`;
+const LOTTERY_NOTE =
+  "※くじ引きは、体験の方もご入会の方も全員ご参加いただけます。1等 20%OFF・2等 15%OFF・3等 10%OFF（ハズレなし）。割引は店舗で販売しているXEXYMIX商品が対象です。";
 const PERSONAL_DIFF = "※見た目や姿勢の変化には個人差があります。";
 
 const config: SwanJointConfig = {
@@ -181,7 +193,7 @@ const config: SwanJointConfig = {
   meta: {
     title: "Swan西尾店・刈谷店｜見た目痩せを目指すマシンピラティス 45分体験0円",
     description:
-      "西尾市・刈谷市のマシンピラティス専門店、ピラティススタジオSwan。マンツーマンで大人女性の見た目痩せを目指します。姿勢診断つき45分体験レッスンが通常5,500円→0円。新春くじ引きも実施。",
+      "西尾市・刈谷市のマシンピラティス専門店、ピラティススタジオSwan。マンツーマンで大人女性の見た目痩せを目指します。姿勢診断つき45分体験レッスンが通常5,500円→0円（初めての方限定）。ハズレなしの新春くじ引きも実施。",
   },
 
   header: {
@@ -191,7 +203,7 @@ const config: SwanJointConfig = {
 
   offerBar: {
     text: "＼ 新春キャンペーン 体験レッスン0円 ／",
-    sub: "さらに、くじ引きでXEXYMIX商品券が当たる",
+    sub: "1月31日（日）までのご予約が対象｜ハズレなしくじ引きも",
   },
 
   fv: {
@@ -209,12 +221,12 @@ const config: SwanJointConfig = {
     hook: {
       icon: "gift",
       label: "新春くじ引き",
-      text: "店舗で使える\nXEXYMIX商品券が当たる！",
+      text: "ハズレなし！XEXYMIX商品が\n最大20%OFFになる割引券",
     },
-    tags: ["マンツーマン", "姿勢診断つき", "初めても安心"],
+    tags: ["マンツーマン", "姿勢診断つき", "駐車場あり"],
     notes: [
       TRIAL_NOTE,
-      "※くじ引きの対象の方・内容は、店舗でご案内します。",
+      LOTTERY_NOTE,
       PERSONAL_DIFF,
     ],
     ctaText: CTA_TEXT,
@@ -224,12 +236,12 @@ const config: SwanJointConfig = {
     heading: "見た目痩せに特化したピラティススタジオ",
     items: [
       { pre: "全国に", num: "24", unit: "店舗" },
-      { pre: "各店にピラティスマシン", num: "4", unit: "種類" },
+      { pre: "各店にピラティスマシン", num: "5", unit: "種類" },
     ],
     area: "愛知・三重・静岡・福井・徳島・福岡に展開中",
     notes: [
       "※店舗数は2026年12月15日時点で営業中の店舗です（公式サイト掲載、開業前の店舗を除く）。",
-      "※リフォーマー・キャデラック・チェア・バレルの4種類です。",
+      "※リフォーマー・キャデラック・チェア・バレル・スパインコレクターの5種類です。",
     ],
   },
 
@@ -282,9 +294,10 @@ const config: SwanJointConfig = {
     ribbonEn: "New Year Campaign",
     ribbonJa: "新春キャンペーン",
     heading: "新しい年のはじまりに、\n見た目から整える習慣を",
+    period: `${PERIOD}のご予約が対象`,
     offers: [
       { label: "体験", was: "通常5,500円", main: "0円", chip: "45分・姿勢診断つき" },
-      { label: "くじ引き", lead: "店舗で販売中の商品に使える", main: "XEXYMIX商品券", chip: "当たる" },
+      { label: "くじ引き", lead: "XEXYMIX商品の割引券", main: "最大20%OFF", chip: "ハズレなし" },
     ],
     plansHeading: "ご入会後の料金（税込）",
     plansColumns: ["プラン", "月会費", "1回あたり"],
@@ -294,14 +307,14 @@ const config: SwanJointConfig = {
     ],
     otherFees: [
       { name: "入会金", price: "11,000円" },
-      { name: "単発レッスン", price: "8,800円" },
+      { name: "キャンペーンでのご入会", price: "3ヶ月間の継続" },
     ],
     notes: [
       TRIAL_NOTE,
-      "※商品券は、店舗で販売しているXEXYMIX商品にご利用いただけます。くじ引きの対象の方・内容は、店舗でご案内します。",
+      LOTTERY_NOTE,
       "※料金はパーソナルレッスンの通常料金です。1レッスン45分。",
       "※1回あたりは、月会費をスタジオでのレッスン回数で割った金額です（27,500円÷4回、44,880円÷8回）。入会金は含みません。",
-      "※トレーナーを指名される場合は、別途指名料（4回につき2,200円）がかかります。",
+      "※新春キャンペーンでのご入会は、3ヶ月間の継続が条件です。",
     ],
     ctaText: CTA_TEXT,
   },
@@ -356,8 +369,8 @@ const config: SwanJointConfig = {
       {
         num: "03",
         img: { placeholder: "マシンが並ぶスタジオの写真", src: `${ASSET}/reason-3.jpg`, position: "center 80%" },
-        title: "4種類のマシンを備えた\n本格的なスタジオ",
-        body: "リフォーマー、キャデラック、チェア、バレルを完備。豊富なマシンを使い分けて、お悩みや目標に合わせた幅広いエクササイズができます。",
+        title: "5種類のマシンを備えた\n本格的なスタジオ",
+        body: "リフォーマー、キャデラック、チェア、バレル、スパインコレクターを完備。豊富なマシンを使い分けて、お悩みや目標に合わせた幅広いエクササイズができます。",
       },
       {
         num: "04",
@@ -402,6 +415,7 @@ const config: SwanJointConfig = {
     ],
     notes: [
       "※持ち物：動ける服装、靴下（ピラティス用）、タオル、水分",
+      "※ウェア・タオルのレンタルはございません。",
       "※お怪我の心配があるため、お子様連れでのご来店はご遠慮いただいております。",
       "※キャンセル・日程変更は、前日21時までにご連絡ください。",
     ],
@@ -428,11 +442,15 @@ const config: SwanJointConfig = {
       },
       {
         q: "体験の持ち物を教えてください。",
-        a: "動ける服装、靴下（ピラティス用）、タオル、水分をお持ちください。",
+        a: "動ける服装、靴下（ピラティス用）、タオル、水分をお持ちください。ウェアやタオルのレンタルはございません。",
       },
       {
         q: "料金プランを教えてください。",
-        a: "入会金11,000円、月会費は月4回27,500円・月8回44,880円です（税込、1レッスン45分）。単発レッスンは1回8,800円です。",
+        a: "入会金11,000円、月会費は月4回27,500円・月8回44,880円です（税込、1レッスン45分）。新春キャンペーンでご入会の場合は、3ヶ月間の継続が条件となります。",
+      },
+      {
+        q: "駐車場はありますか？",
+        a: "西尾店は14台（共同駐車場）、刈谷店は4台の駐車場がございます。最寄り駅からは、西尾店が名鉄西尾駅から徒歩21分、刈谷店がJR野田新町駅から徒歩16分です。",
       },
       {
         q: "月の途中からでも入会できますか？",
@@ -445,7 +463,7 @@ const config: SwanJointConfig = {
     ],
   },
 
-  access: { heading: "スタジオのご案内", mapText: "Googleマップで見る" },
+  access: { heading: "スタジオのご案内", mapText: "Googleマップで見る", holiday: "定休日 不定休" },
 
   reserve: {
     heading: "無料体験のご予約",
@@ -457,7 +475,7 @@ const config: SwanJointConfig = {
   sticky: {
     offers: [
       { label: "45分体験", value: "¥0" },
-      { label: "新春くじ引き", value: "商品券" },
+      { label: "くじ引き", value: "最大20%OFF" },
     ],
   },
 
@@ -465,7 +483,7 @@ const config: SwanJointConfig = {
     lines: [
       "ピラティススタジオSwan",
       ...STORES.map((s) => `${s.short}　${s.address}`),
-      "営業時間 9:00〜21:00（最終受付 20:00）",
+      "営業時間 9:00〜21:00（最終受付 20:00）／不定休",
     ],
   },
 };

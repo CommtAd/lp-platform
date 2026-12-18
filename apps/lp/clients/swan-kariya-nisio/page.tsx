@@ -402,6 +402,9 @@ export default function Page() {
               <h2 style={{ fontFamily: fontMincho, fontWeight: 600, fontSize: 22, letterSpacing: "0.04em", lineHeight: 1.55, color: MAIN, margin: 0, textAlign: "center" }}>
                 {nl(c.campaign.heading)}
               </h2>
+              <p style={{ textAlign: "center", margin: "14px 0 0" }}>
+                <span style={{ display: "inline-block", padding: "6px 14px", borderRadius: 999, background: MAIN, color: "#FFFFFF", fontSize: 12, fontWeight: 700, letterSpacing: "0.02em" }}>{c.campaign.period}</span>
+              </p>
 
               {/* 体験0円・くじ引き */}
               <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 20 }}>
@@ -574,7 +577,13 @@ export default function Page() {
                     <br />
                     {s.address}
                     <br />
+                    {s.station}
+                    <br />
+                    {s.parking}
+                    <br />
                     <b style={{ color: MAIN }}>{s.hours}</b>（{s.hoursNote}）
+                    <br />
+                    {c.access.holiday}
                   </p>
                   <a href={s.mapUrl} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", marginTop: 8, fontSize: 12, fontWeight: 700, color: ROSE, textUnderlineOffset: 3 }}>
                     {c.access.mapText}
