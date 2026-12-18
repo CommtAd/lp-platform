@@ -37,6 +37,12 @@ export interface ScheduleConfig {
   close: string;
   /** 1枠の長さ（分）。打ち合わせの所要時間と同じ。 */
   slotMinutes: number;
+  /**
+   * 予約の直後に空けておく予備の時間（分）。省略時 0。
+   * 予約が入ると、その後ろのこの時間も × になる。逆に、後ろにこの時間の空きが
+   * 取れない枠（すぐ後に予約や予定がある枠）も × にする。連続で予約が入らないため。
+   */
+  bufferMinutes?: number;
   /** 何日後から予約できるか。1 = 翌日から（当日は不可）。 */
   leadDays: number;
   /** 何週先まで出すか。 */
@@ -91,7 +97,13 @@ interface Busy {
 }
 
 /** 埋まっている時間帯（ミリ秒）。Google カレンダーの予定＋LPで入った予約。 */
-async function fetchBusy(slug: string, from: string, to: string, slotMinutes: number): Promise<Busy[]> {
+async function fetchBusy(
+  slug: string,
+  from: string,
+  to: string,
+  slotMinutes: number,
+  bufferMinutes: number,
+): Promise<Busy[]> {
   if (!SUPABASE_URL) return [];
   const headers = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` };
 
@@ -117,7 +129,8 @@ async function fetchBusy(slug: string, from: string, to: string, slotMinutes: nu
       const rows = (await res.json()) as { slot_date: string; slot_time: string }[];
       return rows.map((r) => {
         const start = slotStart(r.slot_date, r.slot_time);
-        return { start, end: start + slotMinutes * 60_000 };
+        // LPで入った予約は、後ろの予備の時間まで埋まっている扱い。
+        return { start, end: start + (slotMinutes + bufferMinutes) * 60_000 };
       });
     })
     .catch(() => [] as Busy[]);
@@ -161,7 +174,8 @@ export function SlotPicker({
     }),
     [today, schedule.weeks],
   );
-  const loadBusy = () => fetchBusy(clientSlug, range.from, range.to, schedule.slotMinutes);
+  const bufferMinutes = schedule.bufferMinutes ?? 0;
+  const loadBusy = () => fetchBusy(clientSlug, range.from, range.to, schedule.slotMinutes, bufferMinutes);
 
   useEffect(() => {
     void loadBusy().then(setBusy);
@@ -188,9 +202,10 @@ export function SlotPicker({
     !schedule.weekdays.includes(weekday(date)) ||
     schedule.closedDates.includes(date);
 
+  /* 枠そのもの＋後ろの予備の時間がまるごと空いているときだけ予約できる。 */
   const isBusy = (list: Busy[], date: string, time: string) => {
     const start = slotStart(date, time);
-    const end = start + schedule.slotMinutes * 60_000;
+    const end = start + (schedule.slotMinutes + bufferMinutes) * 60_000;
     return list.some((b) => start < b.end && b.start < end);
   };
 
