@@ -204,6 +204,7 @@ function OfferPanel({ withBenefits = false, bg = BEIGE }: { withBenefits?: boole
         <p style={{ margin: "4px 0 0", fontFamily: MINCHO, fontWeight: 800, fontSize: 20, lineHeight: 1.45, color: INK }}>
           骨盤骨格の分析・骨盤骨格矯正
           <br />
+          <span style={{ fontSize: 16, whiteSpace: "nowrap" }}>{p.minutes}</span>
           <span style={{ fontSize: 16, color: TERRA_TEXT }}>をプレゼント！</span>
         </p>
         <p style={{ margin: "6px 0 0", fontSize: 11, fontWeight: 700, color: SOFT }}>{p.place}</p>
@@ -254,7 +255,10 @@ export default function Page() {
                   {camp.trial.minutes}
                   {camp.trial.name} 通常{camp.trial.regular}円 → {camp.trial.price}円{camp.trial.taxNote}
                 </p>
-                <p style={{ margin: "3px 0 0", fontSize: 11, color: "rgba(255,255,255,0.9)" }}>体験当日のご入会で3大特典＋骨盤骨格の分析・矯正プレゼント</p>
+                <p style={{ margin: "3px 0 0", fontSize: 11, color: "rgba(255,255,255,0.9)" }}>体験当日のご入会で3大特典＋
+                  <br />
+                  骨盤骨格の分析・矯正{camp.present.minutes}プレゼント
+                </p>
               </>
             ) : (
               <p style={{ margin: 0, fontWeight: 700, fontSize: 13.5, color: LIGHT }}>{c.afterCampaign.title}</p>
@@ -427,6 +431,7 @@ export default function Page() {
                 <Photo slot={camp.present.img} style={{ width: "100%", height: 220 }} />
                 <div style={{ padding: `20px ${PAD}px 22px`, textAlign: "center" }}>
                   <p style={{ margin: 0, fontFamily: MINCHO, fontWeight: 800, fontSize: 29, lineHeight: 1.4, color: INK }}>{nl(camp.present.title)}</p>
+                  <p style={{ margin: "2px 0 0", fontFamily: MINCHO, fontWeight: 800, fontSize: 18, color: INK }}>{camp.present.minutes}</p>
                   <p style={{ margin: "4px 0 0", fontFamily: MINCHO, fontWeight: 800, fontSize: 19, color: TERRA_TEXT }}>{camp.present.suffix}</p>
                   <p style={{ margin: "14px 0 0", fontSize: 13, fontWeight: 700, color: INK }}>{camp.present.place}</p>
                   <p style={{ margin: "12px 0 0", paddingTop: 12, borderTop: `1px solid ${LINE}`, fontSize: 13, lineHeight: 1.8, color: SOFT }}>{nl(camp.present.unique)}</p>
@@ -448,9 +453,9 @@ export default function Page() {
                 <div key={s.name}>
                   <div style={{ position: "relative" }}>
                     <Photo slot={s.img} style={{ width: "100%", height: 190 }} />
-                    <span style={{ position: "absolute", left: 0, bottom: 0, background: BROWN, color: "#FFFFFF", fontWeight: 700, fontSize: 12.5, padding: "4px 9px" }}>{s.name}</span>
                   </div>
-                  <p style={{ margin: "12px 0 0", fontFamily: MINCHO, fontWeight: 800, fontSize: 20, color: i === 0 ? GREEN_TEXT : TERRA_TEXT }}>{s.role}</p>
+                  <p style={{ margin: "12px 0 0", fontSize: 12.5, fontWeight: 700, color: SOFT }}>{s.name}で</p>
+                  <p style={{ margin: "2px 0 0", fontFamily: MINCHO, fontWeight: 800, fontSize: 20, color: i === 0 ? GREEN_TEXT : TERRA_TEXT }}>{s.role}</p>
                   <p style={{ margin: "6px 0 0", fontSize: 12.5, lineHeight: 1.75, color: SOFT }}>{s.text}</p>
                 </div>
               ))}
@@ -467,7 +472,8 @@ export default function Page() {
             </div>
           </section>
 
-          {/* ── ⑧ 監修者 ── */}
+          {/* ── ⑧ 監修者（2026-12-18 顧客指示で非表示。config の supervisor を戻せば再表示） ── */}
+          {c.supervisor && (
           <section style={sec(IVORY)}>
             <H2>{nl(c.supervisor.heading)}</H2>
             <div style={{ display: "flex", gap: 16, alignItems: "flex-end", marginTop: 24, borderBottom: `1px solid ${LINE}`, paddingBottom: 18 }}>
@@ -489,6 +495,7 @@ export default function Page() {
             <p style={{ margin: "16px 0 0", fontSize: 14, lineHeight: 1.9, color: INK }}>{c.supervisor.body}</p>
             <p style={{ margin: "8px 0 0", fontSize: 12.5, lineHeight: 1.8, color: SOFT }}>{c.supervisor.staffNote}</p>
           </section>
+          )}
 
           {/* ── ⑤ 他のスタジオとの違い ── */}
           <section style={sec(BROWN)}>
@@ -630,12 +637,12 @@ export default function Page() {
             <H2>{c.price.heading}</H2>
             <table style={{ width: "100%", marginTop: 22, borderCollapse: "collapse", fontSize: 14, background: "#FFFFFF" }}>
               <tbody>
-                {c.price.initial.map((p) => (
+                {c.price.initial.filter((p) => active || !p.campaignOnly).map((p) => (
                   <tr key={p.name}>
                     <th style={{ textAlign: "left", width: 76, padding: "11px 10px", borderBottom: `1px solid ${LINE}`, fontWeight: 700 }}>{p.name}</th>
                     <td style={{ padding: "11px 10px", borderBottom: `1px solid ${LINE}` }}>
-                      {active ? <Strike>{p.regular}</Strike> : p.regular}
-                      {active && <span style={{ marginLeft: 8, fontWeight: 900, color: TERRA_TEXT }}>{p.campaign}</span>}
+                      {p.regular && (active ? <Strike>{p.regular}</Strike> : p.regular)}
+                      {active && <span style={{ marginLeft: p.regular ? 8 : 0, fontWeight: 900, color: TERRA_TEXT }}>{p.campaign}</span>}
                       {p.note && <span style={{ display: "block", fontSize: 11, color: SOFT }}>{p.note}</span>}
                     </td>
                   </tr>

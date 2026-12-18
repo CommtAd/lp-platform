@@ -64,7 +64,7 @@ export interface MichelleConfig {
     joinLabel: string;
     benefitsTitle: string;
     benefits: { title: string; regular?: string; now: string }[];
-    present: { kicker: string; title: string; suffix: string; place: string; unique: string; img: Slot };
+    present: { kicker: string; title: string; minutes: string; suffix: string; place: string; unique: string; img: Slot };
     notes: string[];
   };
 
@@ -89,7 +89,7 @@ export interface MichelleConfig {
     summary: string;
   };
 
-  supervisor: {
+  supervisor?: {
     heading: string;
     photo: Slot;
     role: string;
@@ -134,7 +134,7 @@ export interface MichelleConfig {
 
   price: {
     heading: string;
-    initial: { name: string; regular: string; campaign: string; note: string }[];
+    initial: { name: string; regular?: string; campaign: string; note: string; campaignOnly?: boolean }[];
     plansTitle: string;
     plans: { name: string; price: string; desc: string; badge?: string }[];
     notes: string[];
@@ -165,7 +165,6 @@ export interface MichelleConfig {
 }
 
 const ASSET = "/clients/michelle-pilates-shijonawate";
-const HANAMARU = "写真：はなまる鍼灸整骨院";
 
 const ADDRESS = "大阪府四條畷市楠公1-9-17";
 
@@ -184,7 +183,7 @@ const config: MichelleConfig = {
   fv: {
     badge: "国家資格者監修",
     photos: [
-      { label: "整体", img: { placeholder: "整体の施術", src: `${ASSET}/seitai.webp`, position: "42% 50%", credit: HANAMARU } },
+      { label: "姿勢チェック", img: { placeholder: "姿勢チェック", src: `${ASSET}/feedback2.webp`, position: "45% 40%" } },
       { label: "マシンピラティス", img: { placeholder: "マシンピラティス", src: `${ASSET}/hp-support.webp`, position: "40% 40%" } },
     ],
     area: "大阪・四條畷｜四条畷駅から徒歩4分",
@@ -220,10 +219,11 @@ const config: MichelleConfig = {
     present: {
       kicker: "さらにプレゼント！",
       title: "骨盤骨格の分析・\n骨盤骨格矯正",
+      minutes: "（整体60分）",
       suffix: "をプレゼント",
       place: "※隣接する「はなまる鍼灸整骨院」にて提供",
       unique: "鍼灸整骨院と連携する\nMichelle PILATESならではの入会特典です。",
-      img: { placeholder: "骨盤骨格の分析", src: `${ASSET}/seitai-check.webp`, position: "50% 42%", credit: HANAMARU },
+      img: { placeholder: "カウンセリング", src: `${ASSET}/feedback.webp`, position: "60% 40%" },
     },
     notes: [
       "※3大特典・骨盤骨格の分析・矯正は、体験当日にご入会いただいた方が対象です。",
@@ -273,7 +273,7 @@ const config: MichelleConfig = {
         name: "整体",
         role: "身体を整える",
         text: "骨盤・骨格や筋肉、関節など、身体の状態に合わせてアプローチ。",
-        img: { placeholder: "整体", src: `${ASSET}/seitai-neck.webp`, position: "55% 40%", credit: HANAMARU },
+        img: { placeholder: "ストレッチ", src: `${ASSET}/lesson-lying.webp`, position: "45% 55%" },
       },
       {
         name: "マシンピラティス",
@@ -285,16 +285,7 @@ const config: MichelleConfig = {
     summary: "身体を整えることと、\n整った姿勢を支える身体づくり。\n両方の視点からアプローチする\nMichelle PILATES。",
   },
 
-  supervisor: {
-    heading: "身体の専門家が、\nプログラムを監修。",
-    photo: { placeholder: "代表", src: `${ASSET}/supervisor.webp`, position: "50% 20%" },
-    role: "代表",
-    name: "井澤 大介",
-    kana: "いざわ だいすけ",
-    licenses: ["柔道整復師", "鍼灸師"],
-    body: "18年の実績を持つ「はなまる鍼灸整骨院」と連携し、国家資格者の知見にもとづいて、姿勢分析とプログラムを設計しています。",
-    staffNote: "レッスンを担当するインストラクターも、全員が資格保持者です。",
-  },
+  /* 監修者セクションは 2026-12-18 顧客指示で削除（12/1 と同じ判断）。戻すときは git 履歴の 7898cfd を参照。 */
 
   difference: {
     heading: "ただ鍛えるだけではない、\n身体を知ることから\n始めるピラティス。",
@@ -332,7 +323,7 @@ const config: MichelleConfig = {
         num: "02",
         title: "隣接する\n鍼灸整骨院との連携",
         text: "隣の「はなまる鍼灸整骨院」と連携。整体とピラティス、両方の視点から身体づくりをサポートします。",
-        img: { placeholder: "整骨院", src: `${ASSET}/seitai-counsel.webp`, position: "50% 45%", credit: HANAMARU },
+        img: { placeholder: "カウンセリング", src: `${ASSET}/counseling.webp`, position: "35% 40%" },
         tall: true,
       },
       {
@@ -411,6 +402,7 @@ const config: MichelleConfig = {
     initial: [
       { name: "体験料", regular: "5,500円", campaign: "980円", note: "1人1回のみ" },
       { name: "入会金", regular: "11,000円", campaign: "体験当日のご入会で0円", note: "" },
+      { name: "初月会費", campaign: "体験当日のご入会で無料", note: "", campaignOnly: true },
     ],
     plansTitle: "月会費プラン（グループレッスン）",
     plans: [
