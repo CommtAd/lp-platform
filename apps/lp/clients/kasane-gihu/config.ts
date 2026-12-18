@@ -9,8 +9,8 @@
 
 const IMG = "/clients/kasane-gihu";
 
-/** 公式の店舗ページから取得した岐阜店の体験予約（2026-12-16 に岐阜店の画面であることを確認）。 */
-const HACOMONO_URL = "https://pilates-kasane.hacomono.jp/reserve/schedule/72/115";
+/** 岐阜店の体験予約（予約サイト）。メニュー選択を経て日時選択へ進む。UTMは遷移後も引き継がれる。 */
+const RESERVE_URL = "https://reserve.commitad.com/kasane-gifu/reserve/menu";
 
 export interface Photo {
   src: string;
@@ -37,7 +37,7 @@ const config = {
    * 「URLパラメータ」に設定する（ここに書いても置換されず、文字のまま送られる）。
    */
   reserve: {
-    url: HACOMONO_URL,
+    url: RESERVE_URL,
     defaultUtm: { utm_source: "meta", utm_medium: "paid_social", utm_campaign: "gifu_trial" },
     label: "空き状況を見て予約する",
     free: "無料",
