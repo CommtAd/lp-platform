@@ -279,8 +279,8 @@ export default function Page() {
                 style={{
                   position: "absolute",
                   left: "50%",
-                  top: 14, // ラベルや人物に被らないよう上端に置く（2026-12-18 顧客指示）
-                  transform: "translateX(-50%)",
+                  top: "50%", // MVの中心（2026-12-18 顧客指示）
+                  transform: "translate(-50%, -50%)",
                   width: 40,
                   height: 40,
                   borderRadius: "50%",
