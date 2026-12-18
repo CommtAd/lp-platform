@@ -731,6 +731,13 @@ export default function Page() {
 
           {/* ── footer ── */}
           <footer style={{ background: MAIN, padding: "26px 22px 30px", textAlign: "center" }}>
+            {c.footer.logo && (
+              <img
+                src={c.footer.logo}
+                alt={c.header.brand}
+                style={{ display: "block", height: 40, width: "auto", margin: "0 auto 8px", filter: "brightness(0) invert(1)" }}
+              />
+            )}
             {c.footer.lines.map((l, i) => (
               <p
                 key={l}
