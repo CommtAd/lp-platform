@@ -3,12 +3,12 @@ import type { ClientStatus } from "@shared/index";
 const ASSET = "/clients/swan-sakuramachi";
 
 /**
- * 予約システム（hacomono）の桜町店・体験予約ページ。**予約URLはここだけで管理する。**
+ * 予約システム（hacomono）の桜町店・体験予約ウィジェット（widgets/7、2026-12-17 顧客指定）。**予約URLはここだけで管理する。**
  * 全CTA（FV・体験・キャンペーン・理由・末尾・追従フッター）の共通遷移先。
  * ページ内フォームは持たないため `scripts/check-rules.ts` の FORM_EXEMPT に登録している。
  */
 const CTA_URL =
-  "https://pilates-studio-swan.hacomono.jp/widgets/5?isFilterableByCategory=true&isShowStudioInfo=true&studioIds=5";
+  "https://pilates-studio-swan.hacomono.jp/widgets/7?isShowProgramName=true&studioId=5";
 
 /** An image position in the layout. `src` empty → placeholder box. */
 export interface Slot {
@@ -189,7 +189,7 @@ const config: SwanSakuramachiConfig = {
   fv: {
     catchTop: "桜町前駅 徒歩5分｜女性専用スタジオ",
     catchLines: ["大人女性の見た目痩せを目指す", "少人数マシンピラティス"],
-    lead: "5名までのセミパーソナルレッスンで、\nトレーナーが姿勢やフォームを見ながら進めます。",
+    lead: "6名までのセミパーソナルレッスンで、\nトレーナーが姿勢やフォームを見ながら進めます。",
     hero: { placeholder: "少人数マシンピラティスのレッスン写真（全面）", src: `${ASSET}/hero.jpg`, position: "center 30%" },
     trial: {
       label: "60分体験レッスン",
@@ -205,7 +205,7 @@ const config: SwanSakuramachiConfig = {
       price: "9,900円",
       condition: "1年契約の場合",
     },
-    tags: ["女性専用", "5名までの少人数", "駐車場完備"],
+    tags: ["女性専用", "6名までの少人数", "駐車場完備"],
     notes: [
       TRIAL_NOTE,
       PLAN_NOTE,
@@ -341,7 +341,7 @@ const config: SwanSakuramachiConfig = {
       {
         num: "01",
         img: { placeholder: "少人数レッスンの写真", src: `${ASSET}/reason-1.jpg`, position: "center 35%" },
-        title: "5名までの少人数だから\n姿勢まで目が届く",
+        title: "6名までの少人数だから\n姿勢まで目が届く",
         body: "担当トレーナーが、一人ひとりの姿勢やポジションをチェックしながら進めるセミパーソナルレッスン。グループが初めての方も、ご自分のペースで取り組めます。",
       },
       {
@@ -431,7 +431,7 @@ const config: SwanSakuramachiConfig = {
     items: [
       {
         q: "運動初心者ですが大丈夫ですか？",
-        a: "はい、ご安心ください。ピラティスは初心者の方も無理なく取り組めるエクササイズです。5名までの少人数で、トレーナーが姿勢やポジションを確認しながら進めます。",
+        a: "はい、ご安心ください。ピラティスは初心者の方も無理なく取り組めるエクササイズです。6名までの少人数で、トレーナーが姿勢やポジションを確認しながら進めます。",
       },
       {
         q: "どのくらい通えばいいですか？",
