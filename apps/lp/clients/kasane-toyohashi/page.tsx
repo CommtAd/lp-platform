@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import LPShell from "@/components/LPShell";
 import LPCanvas from "@/components/LPCanvas";
-import LPForm from "@/components/LPForm";
 import StickyFooterCTA from "@/components/StickyFooterCTA";
 import ImageSlot from "@/components/ImageSlot";
 import FaqList from "./FaqList";
@@ -20,7 +19,8 @@ type Offer = (typeof config.offers)[number];
  *   1. 幅390pxの1枚のキャンバス（`<LPCanvas>`）。`vw` / `vh` は使わない
  *      （CLAUDE.md §16-17）。キャンバス外の地色を敷く `100vh` だけが例外。
  *   2. CTAは指示書 §7 の6箇所（FV・キャンペーン・選ばれる理由・2回体験・流れ・最終）＋追従フッター。
- *      すべて `c.reserve.url`（現在はページ下部の予約フォーム `#reserve`）へ。文言は「無料体験を予約する」で統一。
+ *      すべて `c.reserve.url`（現在は予約サイト reserve.commitad.com）へ。文言は「無料体験を予約する」で統一。
+ *      ページ内の予約フォームは外してある（2026-12-18）。戻し方は config.ts 冒頭のコメント。
  *   3. テラコッタ（cta）はボタンと特典の数字だけ。見出しには使わない。
  *   4. 画像はすべて ImageSlot。`src` を config に入れるだけで差し替わり、空でもレイアウトは崩れない。
  */
@@ -1064,45 +1064,6 @@ export default function Page() {
             <ReserveCta marginTop={20} />
           </section>
 
-          {/* ── 予約フォーム ── */}
-          <section id="reserve" style={{ background: ivory, padding: "56px 20px 60px" }}>
-            <SectionHeading text={c.form.heading} kicker={c.form.kicker} fontSize={22} />
-            <p style={{ textAlign: "center", fontSize: 14, lineHeight: 1.85, color: inkSoft, margin: "18px 0 0" }}>
-              {nl(c.form.lead)}
-            </p>
-            <div style={{ marginTop: 20 }}>
-              <OfferGrid size="sm" />
-            </div>
-            <OfferTerms />
-            <div
-              style={{
-                background: "#FFFFFF",
-                borderRadius: 16,
-                padding: "24px 18px",
-                marginTop: 20,
-                border: `1px solid ${line}`,
-              }}
-            >
-              <LPForm
-                clientSlug={c.slug}
-                accent={brown}
-                fields={c.form.fields}
-                submitLabel={c.form.submitLabel}
-                submitStyle={{ background: ctaGrad, boxShadow: "0 10px 22px rgba(154,76,49,0.32)", borderRadius: 999 }}
-                microcopy={c.form.microcopy}
-                disclaimer={
-                  <>
-                    {c.form.disclaimer}
-                    <br />
-                    <a href={c.footer.links[0].url} target="_blank" rel="noopener noreferrer" style={{ color: brown, textDecoration: "underline" }}>
-                      {c.footer.links[0].label}
-                    </a>
-                  </>
-                }
-              />
-            </div>
-          </section>
-
           <footer
             style={{
               background: brown,
@@ -1133,7 +1094,7 @@ export default function Page() {
         </LPCanvas>
       </div>
 
-      {/* ── 追従フッターCTA（フォームが見えたら隠れる。外部URLのときは最後まで表示） ── */}
+      {/* ── 追従フッターCTA（`#…` ならフォームが見えたら隠れる。外部URLのときは最後まで表示） ── */}
       <StickyFooterCTA
         anchor={reserveExternal ? undefined : c.reserve.url}
         href={reserveExternal ? c.reserve.url : undefined}
