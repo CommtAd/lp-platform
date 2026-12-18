@@ -305,21 +305,39 @@ function SlideLesson() {
   );
 }
 
-/** 03 お悩み。2×2の写真カード。 */
+/** 03 お悩み。先頭に横長の1枚（腰痛・肩こり）、その下に2×2の写真カード。 */
 function SlideWorry() {
   const w = config.worry;
   return (
     <div style={pad("#FFFFFF")}>
       <SnowScatter flakes={FLAKES_SIDE} color={SAKURA} />
-      <Heading kicker={w.kicker} text={w.heading} />
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 16 }}>
+      <Heading kicker={w.kicker} text={w.heading} size={22} />
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          marginTop: 14,
+          background: SAKURA_PALE,
+          borderRadius: 6,
+          overflow: "hidden",
+        }}
+      >
+        <Img slot={w.lead.img} style={{ flex: "0 0 auto", width: 130, height: 104 }} />
+        <div style={{ paddingLeft: 14 }}>
+          <p style={{ margin: 0, fontSize: 15, fontWeight: 700, lineHeight: 1.55, color: SUMI }}>
+            {nl(w.lead.text)}
+          </p>
+          <p style={{ margin: "5px 0 0", fontSize: 12.5, lineHeight: 1.55, color: BODY }}>{nl(w.lead.sub)}</p>
+        </div>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 8 }}>
         {w.items.map((item) => (
           <div key={item.text} style={{ background: KINARI, borderRadius: 6, overflow: "hidden" }}>
-            <Img slot={item.img} style={{ width: "100%", height: 100 }} />
+            <Img slot={item.img} style={{ width: "100%", height: 80 }} />
             <p
               style={{
                 margin: 0,
-                padding: "10px 10px 12px",
+                padding: "8px 10px 9px",
                 fontSize: 13.5,
                 fontWeight: 700,
                 lineHeight: 1.55,
@@ -333,7 +351,7 @@ function SlideWorry() {
       </div>
       <p
         style={{
-          margin: "20px 0 0",
+          margin: "14px 0 0",
           textAlign: "center",
           fontFamily: MINCHO,
           fontSize: 17,
@@ -429,7 +447,7 @@ function SlidePersonal() {
   );
 }
 
-/** 06 積み上げる仕組み。3ステップを縦の線でつなぐ。 */
+/** 06 積み上げる仕組み（記録・引き継ぎ・振り返り）。3つを縦の線でつなぐ。 */
 function SlideSystem() {
   const s = config.system;
   return (
@@ -437,7 +455,7 @@ function SlideSystem() {
       <SnowScatter flakes={FLAKES_SIDE} color={SAKURA} />
       <Heading kicker={s.kicker} text={s.heading} />
       <p style={{ margin: "10px 0 0", fontSize: 13, lineHeight: 1.75, color: BODY }}>{nl(s.lead)}</p>
-      <Img slot={s.photo} radius={6} style={{ marginTop: 14, width: "100%", height: 150 }} />
+      <Img slot={s.photo} radius={6} style={{ marginTop: 14, width: "100%", height: 142 }} />
       <div style={{ position: "relative", marginTop: 16 }}>
         <span
           aria-hidden
@@ -465,12 +483,15 @@ function SlideSystem() {
               {step.num}
             </span>
             <div style={{ paddingTop: 1 }}>
-              <div style={{ fontSize: 14.5, fontWeight: 700, color: SUMI, lineHeight: 1.45 }}>{step.title}</div>
+              <div style={{ fontSize: 16, fontWeight: 700, color: SUMI, lineHeight: 1.45 }}>{step.title}</div>
               <div style={{ marginTop: 1, fontSize: 12.5, color: BODY, lineHeight: 1.6 }}>{step.body}</div>
             </div>
           </div>
         ))}
       </div>
+      <p style={{ margin: "2px 0 0", paddingTop: 10, borderTop: `1px solid ${LINE}`, fontSize: 12, color: BODY }}>
+        {s.note}
+      </p>
     </div>
   );
 }
