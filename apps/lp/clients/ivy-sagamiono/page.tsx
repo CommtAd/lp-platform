@@ -192,6 +192,8 @@ function CtaButton({ text, sub, position }: { text: string; sub?: string; positi
           letterSpacing: "0.05em",
           borderRadius: 999,
           boxShadow: `0 10px 22px ${CTA_SHADOW}`,
+          position: "relative",
+          overflow: "clip",
         }}
       >
         {text}
@@ -209,6 +211,21 @@ function CtaButton({ text, sub, position }: { text: string; sub?: string; positi
         >
           →
         </span>
+        {/* 追従フッターのボタンと同じ光の帯（2026-12-18 顧客要望: 全ボタンを光らせる） */}
+        <span
+          aria-hidden
+          style={{
+            position: "absolute",
+            top: 0,
+            bottom: 0,
+            left: "-60%",
+            width: "40%",
+            background: "linear-gradient(100deg, transparent, rgba(255,255,255,0.55), transparent)",
+            transform: "skewX(-18deg)",
+            animation: "ctaSheen 3.4s ease-in-out infinite",
+            pointerEvents: "none",
+          }}
+        />
       </a>
       {sub && <p style={{ textAlign: "center", fontSize: 11.5, color: DIM, margin: "10px 0 0" }}>{sub}</p>}
     </>
@@ -282,7 +299,7 @@ export default function Page() {
                       <span style={{ fontSize: 14, color: ACCENT, marginLeft: 6 }}>▶</span>
                     </span>
                   )}
-                  <span style={{ fontFamily: fontDisplay, fontStyle: "italic", fontWeight: 700, fontSize: 72, lineHeight: 1, color: ACCENT }}>{c.fv.trial.price}</span>
+                  <span style={{ fontFamily: fontGothic, fontWeight: 800, fontSize: 68, lineHeight: 1, color: ACCENT }}>{c.fv.trial.price}</span>
                   <span style={{ fontFamily: fontMincho, fontSize: 26, fontWeight: 600, color: MAIN, marginBottom: 6 }}>{c.fv.trial.unit}</span>
                 </div>
               </div>
@@ -339,7 +356,7 @@ export default function Page() {
                   <div style={{ fontSize: 11, color: "rgba(255,255,255,0.85)", whiteSpace: "nowrap" }}>{s.pre}</div>
                   <div style={{ marginTop: 4 }}>
                     {s.lead && <span style={{ fontFamily: fontMincho, fontSize: 13, color: "rgba(255,255,255,0.9)", marginRight: 3 }}>{s.lead}</span>}
-                    <span style={{ fontFamily: fontDisplay, fontStyle: "italic", fontWeight: 700, fontSize: 36, lineHeight: 1, color: TINT }}>{s.num}</span>
+                    <span style={{ fontFamily: fontGothic, fontWeight: 800, fontSize: 36, lineHeight: 1, color: TINT }}>{s.num}</span>
                     <span style={{ fontFamily: fontMincho, fontSize: 16, color: "#FFFFFF", marginLeft: 3 }}>{s.unit}</span>
                     <span style={{ fontFamily: fontMincho, fontSize: 13, color: "rgba(255,255,255,0.9)", marginLeft: 2 }}>{s.post}</span>
                   </div>

@@ -19,8 +19,11 @@ const CTA_URL = "";
 const TRIAL_NOTE = `※体験無料は、${BRAND}各店のご利用が初めての方が対象です（いずれかの店舗でおひとり様1回まで）。`;
 const PERIOD_NOTE = "※キャンペーン期間は2027年1月31日（日）までです。";
 
-/** 掲載写真はすべて系列店で撮影したもの。相模大野店の写真に差し替えたら外す。 */
-const PHOTO_NOTE = "※写真は系列店で撮影したイメージです。";
+/**
+ * 人物が写る写真は系列店で撮影したもの。スタジオ内観・建物の写真（reason-4 / benefit / studio）は
+ * 相模大野店の実写（2026-12-17 顧客提供）なので、その3か所には付けない。
+ */
+const PHOTO_NOTE = "※人物の写真は系列店で撮影したイメージです。";
 
 /** An image position in the layout. `src` empty → placeholder box. */
 export interface Slot {
@@ -364,7 +367,7 @@ const config: IvyConfig = {
     img: { placeholder: "スタジオのマシンの写真", src: `${ASSET}/benefit.jpg` },
     body: `ご契約コースの回数内なら、全国の${BRAND}でレッスンを受けられます。平日は職場の近く、休日は相模大野と、予定に合わせて使い分けも。予約はどの店舗も同じ予約サイトから行えます。`,
     badge: "会員特典 全国150店舗以上",
-    note: "※店舗数は2026年11月現在。写真は系列店で撮影。",
+    note: "※店舗数は2026年11月現在。写真は相模大野店です。",
   },
 
   reasons: {
@@ -393,7 +396,6 @@ const config: IvyConfig = {
         img: { placeholder: "明るいスタジオ内観の写真", src: `${ASSET}/reason-4.jpg` },
         title: "駅から徒歩3分\n白を基調とした清潔な空間",
         body: "相模大野駅の南口から歩いて3分。営業は朝8:00から夜21:00まで。保育園の送りのあとや、お仕事帰りにも通いやすいスタジオです。",
-        note: PHOTO_NOTE,
       },
       {
         num: "05",
@@ -505,8 +507,7 @@ const config: IvyConfig = {
   access: {
     heading: "スタジオのご案内",
     store: {
-      img: { placeholder: "スタジオ内観の写真", src: `${ASSET}/studio.jpg` },
-      imgNote: PHOTO_NOTE,
+      img: { placeholder: "スタジオが入る建物の外観", src: `${ASSET}/studio.jpg`, position: "center 78%" },
       name: STORE_NAME,
       address: "〒252-0303 神奈川県相模原市南区相模大野8-4-4\nデュオステージ相模大野1002",
       hours: "営業時間 8:00〜21:00",
