@@ -8,7 +8,7 @@ import ReserveTracker from "./ReserveTracker";
 import config from "./config";
 
 /**
- * studio ivy 相模大野店 — 完全個室のパーソナルマシンピラティス。
+ * STUDIO IVY 相模大野店 — 完全個室のパーソナルマシンピラティス。
  *
  * 広告で成果の出ている既存LPのセクション順・余白・文字サイズを引き継ぎ、
  * 事実・写真・色だけを入れ替えたもの。資料と判断の記録は同じフォルダの brief.md にある。
@@ -192,6 +192,8 @@ function CtaButton({ text, sub, position }: { text: string; sub?: string; positi
           letterSpacing: "0.05em",
           borderRadius: 999,
           boxShadow: `0 10px 22px ${CTA_SHADOW}`,
+          position: "relative",
+          overflow: "clip",
         }}
       >
         {text}
@@ -209,6 +211,21 @@ function CtaButton({ text, sub, position }: { text: string; sub?: string; positi
         >
           →
         </span>
+        {/* 追従フッターのボタンと同じ光の帯（2026-12-18 顧客要望: 全ボタンを光らせる） */}
+        <span
+          aria-hidden
+          style={{
+            position: "absolute",
+            top: 0,
+            bottom: 0,
+            left: "-60%",
+            width: "40%",
+            background: "linear-gradient(100deg, transparent, rgba(255,255,255,0.55), transparent)",
+            transform: "skewX(-18deg)",
+            animation: "ctaSheen 3.4s ease-in-out infinite",
+            pointerEvents: "none",
+          }}
+        />
       </a>
       {sub && <p style={{ textAlign: "center", fontSize: 11.5, color: DIM, margin: "10px 0 0" }}>{sub}</p>}
     </>
@@ -276,11 +293,13 @@ export default function Page() {
                   <span style={{ padding: "4px 12px", borderRadius: 999, background: `${GOLD}22`, color: MAIN, fontSize: 12, fontWeight: 700 }}>{c.fv.trial.sub}</span>
                 </div>
                 <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "center", gap: 10, marginTop: 8 }}>
-                  <span style={{ marginBottom: 14 }}>
-                    <Was text={c.fv.trial.was} fontSize={13} />
-                    <span style={{ fontSize: 14, color: ACCENT, marginLeft: 6 }}>▶</span>
-                  </span>
-                  <span style={{ fontFamily: fontDisplay, fontStyle: "italic", fontWeight: 700, fontSize: 72, lineHeight: 1, color: ACCENT }}>{c.fv.trial.price}</span>
+                  {c.fv.trial.was && (
+                    <span style={{ marginBottom: 14 }}>
+                      <Was text={c.fv.trial.was} fontSize={13} />
+                      <span style={{ fontSize: 14, color: ACCENT, marginLeft: 6 }}>▶</span>
+                    </span>
+                  )}
+                  <span style={{ fontFamily: fontGothic, fontWeight: 800, fontSize: 68, lineHeight: 1, color: ACCENT }}>{c.fv.trial.price}</span>
                   <span style={{ fontFamily: fontMincho, fontSize: 26, fontWeight: 600, color: MAIN, marginBottom: 6 }}>{c.fv.trial.unit}</span>
                 </div>
               </div>
@@ -337,7 +356,7 @@ export default function Page() {
                   <div style={{ fontSize: 11, color: "rgba(255,255,255,0.85)", whiteSpace: "nowrap" }}>{s.pre}</div>
                   <div style={{ marginTop: 4 }}>
                     {s.lead && <span style={{ fontFamily: fontMincho, fontSize: 13, color: "rgba(255,255,255,0.9)", marginRight: 3 }}>{s.lead}</span>}
-                    <span style={{ fontFamily: fontDisplay, fontStyle: "italic", fontWeight: 700, fontSize: 36, lineHeight: 1, color: TINT }}>{s.num}</span>
+                    <span style={{ fontFamily: fontGothic, fontWeight: 800, fontSize: 36, lineHeight: 1, color: TINT }}>{s.num}</span>
                     <span style={{ fontFamily: fontMincho, fontSize: 16, color: "#FFFFFF", marginLeft: 3 }}>{s.unit}</span>
                     <span style={{ fontFamily: fontMincho, fontSize: 13, color: "rgba(255,255,255,0.9)", marginLeft: 2 }}>{s.post}</span>
                   </div>
@@ -374,8 +393,12 @@ export default function Page() {
             <h2 style={{ fontFamily: fontMincho, fontWeight: 600, fontSize: 23, letterSpacing: "0.04em", lineHeight: 1.5, color: MAIN, margin: 0, textAlign: "center" }}>
               {c.trial.headingPre}
               <br />
-              <Was text={c.trial.was} fontSize={14} />
-              <span style={{ fontSize: 14, color: ACCENT, margin: "0 6px" }}>▶</span>
+              {c.trial.was && (
+                <>
+                  <Was text={c.trial.was} fontSize={14} />
+                  <span style={{ fontSize: 14, color: ACCENT, margin: "0 6px" }}>▶</span>
+                </>
+              )}
               <span style={{ fontSize: 32, color: ACCENT }}>{c.trial.headingHighlight}</span>
             </h2>
             <p style={{ textAlign: "center", fontSize: 12.5, lineHeight: 1.95, color: DIM, margin: "16px 0 0" }}>{nl(c.trial.lead)}</p>
@@ -422,7 +445,8 @@ export default function Page() {
                   {c.campaign.entry.label}
                 </span>
                 <div style={{ flex: 1 }}>
-                  <Was text={c.campaign.entry.was} fontSize={12.5} />
+                  {c.campaign.entry.desc && <span style={{ fontSize: 12.5, color: DIM }}>{c.campaign.entry.desc}</span>}
+                  {c.campaign.entry.was && <Was text={c.campaign.entry.was} fontSize={12.5} />}
                   <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginTop: 2 }}>
                     <span style={{ fontFamily: fontGothic, fontSize: 26, fontWeight: 800, color: ACCENT, lineHeight: 1.1 }}>{c.campaign.entry.now}</span>
                     <span style={{ padding: "3px 9px", borderRadius: 6, background: MAIN, color: "#FFFFFF", fontSize: 12, fontWeight: 700 }}>{c.campaign.entry.off}</span>
@@ -707,6 +731,13 @@ export default function Page() {
 
           {/* ── footer ── */}
           <footer style={{ background: MAIN, padding: "26px 22px 30px", textAlign: "center" }}>
+            {c.footer.logo && (
+              <img
+                src={c.footer.logo}
+                alt={c.header.brand}
+                style={{ display: "block", height: 40, width: "auto", margin: "0 auto 8px", filter: "brightness(0) invert(1)" }}
+              />
+            )}
             {c.footer.lines.map((l, i) => (
               <p
                 key={l}
