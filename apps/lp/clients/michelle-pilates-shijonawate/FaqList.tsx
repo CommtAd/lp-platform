@@ -10,13 +10,15 @@ interface FaqListProps {
   accentSoft: string;
   ink: string;
   inkSoft: string;
+  /** A. の色。 */
+  answer: string;
 }
 
 /**
  * swan-pilates-gamagori の FaqList から、角丸・影・明朝を外してフラットにしたもの。
  * 罫線で区切るだけのフラットなアコーディオン。初期状態は1問目だけ開いている。
  */
-export default function FaqList({ items, accent, accentSoft, ink, inkSoft }: FaqListProps) {
+export default function FaqList({ items, accent, accentSoft, ink, inkSoft, answer }: FaqListProps) {
   const [open, setOpen] = useState<number>(0);
 
   return (
@@ -92,7 +94,7 @@ export default function FaqList({ items, accent, accentSoft, ink, inkSoft }: Faq
                     fontWeight: 900,
                     fontSize: 17,
                     lineHeight: 1.5,
-                    color: "#C41E3A",
+                    color: answer,
                   }}
                 >
                   A.
