@@ -185,7 +185,8 @@ export interface IvyConfig {
     buttonText: string;
   };
 
-  footer: { lines: string[] };
+  /** logo があれば1行目の上に置く（紺地なので白一色で表示） */
+  footer: { logo?: string; lines: string[] };
 }
 
 const config: IvyConfig = {
@@ -536,8 +537,9 @@ const config: IvyConfig = {
   },
 
   footer: {
+    logo: `${ASSET}/logo.png`,
     lines: [
-      STORE_NAME,
+      "相模大野店",
       "〒252-0303 神奈川県相模原市南区相模大野8-4-4",
       "デュオステージ相模大野1002",
       "営業時間 8:00〜21:00",
