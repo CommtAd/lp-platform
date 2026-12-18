@@ -7,9 +7,11 @@ import type { LPFormField } from "@/components/LPForm";
  * 構成・情報の見せ方・CTA配置は `b-body-pilates` を参考にしている。
  * 情報の優先順位: 制作指示書（`brief.md`）> 店舗HP > ブランドページ。
  *
- * 予約導線はページ下部の予約フォーム（LPForm、`#reserve`）。全CTA・追従フッターは
- * `reserve.url` を見ていて、現在は `#reserve`。hacomono へ直接送る形に戻すときは
- * `reserve.url` を `HACOMONO_URL` に替え、`scripts/check-rules.ts` の FORM_EXEMPT に登録し直す。
+ * 予約導線: 全CTA・追従フッターは `reserve.url` を見ていて、現在は予約サイト
+ * （reserve.commitad.com の豊橋店・体験メニュー）へ新規タブで遷移する（2026-12-18、ご依頼の指示）。
+ * ページ内の予約フォームは外した（2026-12-18、ご依頼の指示）。`form` のデータは残してあるので、
+ * フォームに戻すときは page.tsx に LPForm のセクション（`id="reserve"`）を戻し、`reserve.url` を
+ * `"#reserve"` にして、`scripts/check-rules.ts` の FORM_EXEMPT から `kasane-toyohashi` を消す。
  *
  * **表現上の禁止事項（指示書 §9）**
  *   - 定員の人数を書かない。公式でも「4名〜」「5名以下〜最大12名」と表記が揺れているため、
@@ -244,7 +246,7 @@ const config: KasaneConfig = {
   header: { logo: null, brand: "Pilates KASANE", store: "バロー豊橋店", badge: "無料駐車場あり" },
   offerBar: [
     { label: "体験", value: "0円" },
-    { label: "2回目の体験も", value: "0円", note: "11/30まで" },
+    { label: "2回目の体験も", value: "0円", note: "1/31まで" },
   ],
 
   fv: {
@@ -275,7 +277,7 @@ const config: KasaneConfig = {
       value: "0",
       unit: "円",
       regular: null,
-      limited: { until: "2026年11月30日(月)まで", short: "11/30まで" },
+      limited: { until: "2027年1月31日(日)まで", short: "1/31まで" },
     },
   ],
   /* 文言はKASANE表記ガイドライン「固定表記・クレジット／キャンペーン」の指定どおり。改行位置だけこちらで決めている。 */
@@ -417,8 +419,8 @@ const config: KasaneConfig = {
     ],
     closing: "自分に合うかどうか、\nじっくり確かめてから始められる。",
     limited: {
-      badge: "2026年11月30日(月)までの期間限定",
-      note: "※2回目の体験レッスン0円は2026年11月30日(月)で終了します。\n12月1日以降の体験レッスンは1回となります。",
+      badge: "2027年1月31日(日)までの期間限定",
+      note: "※2回目の体験レッスン0円は2027年1月31日(日)で終了します。\n2月1日以降の体験レッスンは1回となります。",
     },
   },
 
@@ -532,7 +534,7 @@ const config: KasaneConfig = {
 
   reserve: {
     label: "無料体験を予約する",
-    url: "#reserve",
+    url: "https://reserve.commitad.com/kasane-toyohashi/reserve/datetime?menus=f817b9fa-77a3-4593-9ee0-e18144793c29",
     note: "50分の体験レッスン｜手ぶらでOK｜無料駐車場あり",
   },
 
