@@ -392,7 +392,7 @@ export default function Page() {
                 {nl(c.campaign.heading)}
               </h2>
 
-              {/* 体験0円・月会費無料・くじ引き */}
+              {/* 体験0円・月会費無料・入会金0円・くじ引き */}
               <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 20 }}>
                 {c.campaign.offers.map((o) => (
                   <div key={o.label} style={{ display: "flex", alignItems: "center", gap: 14, background: "#FFFFFF", border: `1.5px solid ${ROSE_SOFT}77`, borderRadius: 14, padding: "16px 16px", boxShadow: "0 4px 14px rgba(163,85,61,0.10)" }}>
@@ -443,6 +443,19 @@ export default function Page() {
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "13px 14px", borderTop: `1px solid ${LINE}` }}>
                   <span style={{ fontFamily: fontGothic, fontSize: 13.5, fontWeight: 700, color: MAIN }}>{c.campaign.entry.name}</span>
                   <span style={{ fontFamily: fontGothic, fontSize: 15, fontWeight: 800, color: MAIN }}>{c.campaign.entry.price}</span>
+                </div>
+              </div>
+
+              {/* 1回あたり */}
+              <div style={{ marginTop: 14, borderRadius: 14, background: MAIN, padding: "16px 16px 14px", textAlign: "center" }}>
+                <p style={{ fontSize: 12, fontWeight: 700, color: BLUSH, margin: 0 }}>{c.campaign.perLesson.label}</p>
+                <p style={{ fontSize: 11.5, color: "rgba(255,255,255,0.88)", margin: "4px 0 0" }}>{c.campaign.perLesson.formula}</p>
+                <div style={{ marginTop: 6, display: "flex", alignItems: "baseline", justifyContent: "center", gap: 4 }}>
+                  <span style={{ fontSize: 13, color: "#FFFFFF" }}>1回あたり</span>
+                  <span style={{ display: "inline-flex", alignItems: "baseline", padding: "2px 12px", borderRadius: 8, background: "#FFFFFF", marginLeft: 4 }}>
+                    <span style={{ fontFamily: fontGothic, fontSize: 30, fontWeight: 800, color: ROSE, lineHeight: 1.15 }}>{c.campaign.perLesson.price}</span>
+                    <span style={{ fontSize: 14, fontWeight: 700, color: ROSE, marginLeft: 2 }}>{c.campaign.perLesson.unit}</span>
+                  </span>
                 </div>
               </div>
 
