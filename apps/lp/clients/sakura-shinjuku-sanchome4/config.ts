@@ -140,7 +140,6 @@ export interface SakuraRenewalConfig {
   };
 
   form: {
-    eyebrow: string;
     heading: string;
     lead: string;
     photo: Slot;
@@ -202,7 +201,7 @@ const PERK_NOTES = [
  *   reason-3        ← バンザイ-姿勢評価シーン①（1.8s）
  *   reason-4        ← リフォーマー-レッスン動画⑨（10.3s）
  *   reason-5        ← 来店出迎えシーン（3.4s）
- *   closing         ← IR2ショット（3.0s・同上、左右反転）
+ *   closing         ← リフォーマー-レッスン動画③（24.8s）。理由02の自撮りと似た構図になるのを避けた
  *   ogp.jpg         ← リフォーマー-レッスン動画⑦ (2)（13.5s・横位置）
  * 顔のアップのカット（タワー-レッスン動画④⑤）は使わない（現状LPのMV制作時の顧客指示）。
  * 撮影場所が新宿三丁目店かは未確認のため、店舗の案内（アクセス）には写真を使わず地図にしている。
@@ -537,10 +536,9 @@ const config: SakuraRenewalConfig = {
   },
 
   form: {
-    eyebrow: "RESERVATION",
     heading: "無料体験のご予約",
     lead: "ご希望の日時を選んで、お申し込みください。\n担当より日程確定のご連絡をいたします。",
-    photo: { placeholder: "スタジオで手を振るインストラクター", src: `${IMG}/closing.webp` },
+    photo: { placeholder: "SAKURAのロゴの前で、リフォーマーのレッスンをサポートするインストラクター", src: `${IMG}/closing.webp` },
     // 項目名は現状LP（sakura-shinjuku-sanchome2）と同一。自動返信メールの控えがこの名前で拾う。
     fields: [
       { type: "text", name: "name", label: "お名前", required: true, placeholder: "山田 花子" },

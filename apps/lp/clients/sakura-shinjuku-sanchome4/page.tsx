@@ -476,7 +476,6 @@ export default function Page() {
 
             {/* ── 選ばれる5つの理由 ── */}
             <section style={{ padding: "48px 22px 52px", background: PALE }}>
-              <Eyebrow text="REASON" />
               <SectionHeading text={c.reasons.heading} fontSize={22} />
               {c.reasons.items.map((item) => (
                 <div key={item.num} style={{ marginTop: 36 }}>
@@ -494,7 +493,6 @@ export default function Page() {
 
             {/* ── お客様の声 ── */}
             <section style={{ padding: SEC_PAD, background: "#FFFFFF" }}>
-              <Eyebrow text="VOICE" />
               <SectionHeading text={c.voices.heading} />
               <div style={{ marginTop: 22 }}>
                 {c.voices.items.map((v) => (
@@ -510,7 +508,6 @@ export default function Page() {
 
             {/* ── 体験の流れ ── */}
             <section style={{ padding: SEC_PAD, background: PALE }}>
-              <Eyebrow text="FLOW" />
               <SectionHeading text={c.flow.heading} />
               <ol style={{ listStyle: "none", margin: "26px 0 0", padding: 0 }}>
                 {c.flow.steps.map((s, i) => (
@@ -533,7 +530,6 @@ export default function Page() {
 
             {/* ── FAQ ── */}
             <section style={{ padding: SEC_PAD, background: CREAM }}>
-              <Eyebrow text="FAQ" />
               <SectionHeading text={c.faq.heading} />
               <div style={{ marginTop: 22 }}>
                 <FaqAccordion items={c.faq.items} accent={ROSE} dim={DIM} line={LINE} />
@@ -542,7 +538,6 @@ export default function Page() {
 
             {/* ── 店舗案内（撮影場所が未確認のため写真は使わず地図で見せる） ── */}
             <section id="access" style={{ padding: SEC_PAD, background: PALE }}>
-              <Eyebrow text="ACCESS" />
               <SectionHeading text={c.access.heading} />
               <div style={{ marginTop: 22, background: "#FFFFFF", border: `1px solid ${LINE}`, borderRadius: 4, overflow: "hidden" }}>
                 <iframe
@@ -578,12 +573,11 @@ export default function Page() {
                 src={c.form.photo.src}
                 placeholder={c.form.photo.placeholder}
                 alt={c.form.photo.placeholder}
-                objectPosition="center top"
+                objectPosition="center 45%"
                 loading="lazy"
                 style={{ width: "100%", height: 380, background: BLUSH }}
               />
               <div style={{ padding: "30px 22px 48px" }}>
-                <Eyebrow text={c.form.eyebrow} />
                 <SectionHeading text={c.form.heading} />
                 <p style={{ textAlign: "center", fontSize: 14, lineHeight: 1.85, color: DIM, margin: "12px 0 0" }}>{nl(c.form.lead)}</p>
                 <div style={{ display: "flex", justifyContent: "center", gap: 0, margin: "16px 0 0", border: `1px solid ${LINE}`, borderRadius: 4, background: PALE }}>
