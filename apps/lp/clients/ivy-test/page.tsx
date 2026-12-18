@@ -613,16 +613,28 @@ export default function Page() {
 
           {/* ── footer ── */}
           <footer style={{ background: MAIN, padding: "26px 22px 30px", textAlign: "center" }}>
-            {c.footer.lines.map((l, i) => (
+            {/* ロゴはグレー地なので、紺の地に直接置くと沈む。白いプレートに載せて元の色のまま見せる */}
+            <div
+              style={{
+                display: "inline-block",
+                background: "#FFFFFF",
+                borderRadius: 10,
+                padding: "10px 18px",
+                marginBottom: 12,
+              }}
+            >
+              <img src={c.footer.logo} alt={c.footer.name} style={{ display: "block", height: 34, width: "auto" }} />
+            </div>
+            {c.footer.lines.map((l) => (
               <p
                 key={l}
                 style={{
-                  fontSize: i === 0 ? 14 : 11,
-                  fontFamily: i === 0 ? fontMincho : fontSans,
-                  letterSpacing: i === 0 ? "0.12em" : "0.03em",
-                  color: i === 0 ? "#FFFFFF" : "rgba(255,255,255,0.72)",
+                  fontSize: 11,
+                  fontFamily: fontSans,
+                  letterSpacing: "0.03em",
+                  color: "rgba(255,255,255,0.72)",
                   lineHeight: 1.8,
-                  margin: i === 0 ? 0 : "4px 0 0",
+                  margin: "4px 0 0",
                 }}
               >
                 {l}
