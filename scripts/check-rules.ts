@@ -98,6 +98,10 @@ const FORM_EXEMPT = new Set<string>([
   // Pilates KASANE MEGAドン・キホーテUNY岐阜店のMeta広告用LP。CTAはすべて公式サイトと同じ
   // hacomono の岐阜店・体験予約へ遷移（2026-12-16、指示書）。URLは config の `reserve.url` 1か所で管理。
   "kasane-gihu",
+  // Pilates KASANE バロー豊橋店のMeta広告用LP。CTAはすべて予約サイト（reserve.commitad.com）の
+  // 豊橋店・体験メニューへ遷移し、ページ内フォームは外した（2026-12-18、ご依頼の指示）。
+  // config の `form` はデータごと残してあるので、フォームに戻すときはこの行を消すこと。
+  "kasane-toyohashi",
   // Swan桜町店（女性専用・少人数制）のMeta広告用LP。CTAはすべて hacomono の桜町店・体験予約へ遷移（2026-12-16）。
   // 予約URLは config の `ctaUrl` 1か所で管理（widgets/5、依頼書の記入欄から）。
   "swan-sakuramachi",
