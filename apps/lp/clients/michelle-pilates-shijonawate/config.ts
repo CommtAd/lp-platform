@@ -183,7 +183,7 @@ const config: MichelleConfig = {
   fv: {
     badge: "国家資格者監修",
     photos: [
-      { label: "姿勢チェック", img: { placeholder: "姿勢チェック", src: `${ASSET}/feedback2.webp`, position: "45% 40%" } },
+      { label: "整体", img: { placeholder: "整体の施術", src: `${ASSET}/seitai-fv.webp`, position: "50% 50%" } },
       { label: "マシンピラティス", img: { placeholder: "マシンピラティス", src: `${ASSET}/hp-support.webp`, position: "40% 40%" } },
     ],
     area: "大阪・四條畷｜四条畷駅から徒歩4分",
