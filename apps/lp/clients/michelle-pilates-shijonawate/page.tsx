@@ -302,12 +302,11 @@ export default function Page() {
               <p style={{ margin: "8px 0 0", display: "inline-block", border: `2px solid ${GREEN}`, padding: "3px 10px", fontFamily: MINCHO, fontWeight: 800, fontSize: 15, color: GREEN_TEXT }}>
                 {c.fv.supervised}
               </p>
-              <h1 style={{ margin: "12px 0 0", fontFamily: MINCHO, fontWeight: 800, color: INK, lineHeight: 1.15, letterSpacing: "0.02em" }}>
-                <span style={{ display: "block", fontSize: 40, whiteSpace: "nowrap" }}>{c.fv.catchTop}</span>
-                <span style={{ display: "block", fontSize: 58, marginTop: 2 }}>
-                  <span style={{ fontSize: 32, color: INK, marginRight: 10, verticalAlign: "0.18em" }}>×</span>
-                  <span style={{ color: GREEN_TEXT }}>{c.fv.catchBottom}</span>
-                </span>
+              {/* 「整体×マシンピラティス」を1行で（2026-12-18 顧客指示）。写真の並び（左=整体／右=マシンピラティス）と同じ順。 */}
+              <h1 style={{ margin: "14px 0 0", display: "flex", alignItems: "baseline", whiteSpace: "nowrap", fontFamily: MINCHO, fontWeight: 800, color: INK, lineHeight: 1.2, letterSpacing: 0 }}>
+                <span style={{ fontSize: 42, color: GREEN_TEXT }}>{c.fv.catchBottom}</span>
+                <span style={{ fontSize: 24, margin: "0 4px" }}>×</span>
+                <span style={{ fontSize: 28.5 }}>{c.fv.catchTop}</span>
               </h1>
               <p style={{ margin: "16px 0 0", fontFamily: MINCHO, fontWeight: 700, fontSize: 18, lineHeight: 1.65, color: INK }}>{nl(c.fv.sub)}</p>
               <p style={{ margin: "8px 0 0", fontSize: 13.5, lineHeight: 1.8, color: SOFT }}>{nl(c.fv.lead)}</p>
