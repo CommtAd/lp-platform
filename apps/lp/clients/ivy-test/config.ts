@@ -150,7 +150,8 @@ export interface IvyConfig {
     buttonText: string;
   };
 
-  footer: { lines: string[] };
+  /** フッター。先頭にロゴ（`logo`、代替テキストは `name`）、続けて住所などの行。 */
+  footer: { logo: string; name: string; lines: string[] };
 }
 
 const config: IvyConfig = {
@@ -494,8 +495,9 @@ const config: IvyConfig = {
   },
 
   footer: {
+    logo: `${ASSET}/logo.png`,
+    name: STORE_NAME,
     lines: [
-      STORE_NAME,
       "〒251-0052 神奈川県藤沢市藤沢991-36 FJ9フロアビル402号",
       "営業時間 8:00〜21:00",
     ],
