@@ -3,10 +3,9 @@ import type { ClientStatus } from "@shared/index";
 const ASSET = "/clients/ivy-sagamiono";
 
 /**
- * 店舗名。ご依頼時の「正式表記」に従う。公式HP・ロゴは大文字の「STUDIO IVY 相模大野店」なので、
- * 顧客確認で表記が変わったらこの2行だけ直す（CONFIRM.md 参照）。
+ * 店舗名。公式HP・ロゴと同じ大文字表記（2026-12-17 顧客回答「店舗名は大文字、掲載はお任せ」）。
  */
-const BRAND = "studio ivy";
+const BRAND = "STUDIO IVY";
 const STORE_NAME = `${BRAND} 相模大野店`;
 
 /**
@@ -54,7 +53,8 @@ export interface IvyConfig {
     catchLines: [string, string];
     lead: string;
     hero: Slot;
-    trial: { label: string; sub: string; was: string; price: string; unit: string };
+    /** was（打ち消しの通常価格）は通常価格での提供実績がある場合だけ入れる。 */
+    trial: { label: string; sub: string; was?: string; price: string; unit: string };
     /** 会員特典の枠 */
     hook: { label: string; text: string };
     /** 改行しない設定。各全角8字まで。 */
@@ -83,7 +83,8 @@ export interface IvyConfig {
   trial: {
     eyebrow: string;
     headingPre: string;
-    was: string;
+    /** 通常価格での提供実績がある場合だけ入れる。 */
+    was?: string;
     headingHighlight: string;
     lead: string;
     items: { icon: string; title: string; body: string }[];
@@ -97,7 +98,8 @@ export interface IvyConfig {
     ribbonEn: string;
     ribbonJa: string;
     heading: string;
-    entry: { label: string; was: string; now: string; off: string };
+    /** desc は打ち消しにしない説明。was は通常価格での提供実績がある場合だけ入れる。 */
+    entry: { label: string; desc?: string; was?: string; now: string; off: string };
     plansHeading: string;
     plansColumns: [string, string, string];
     plans: { name: string; was: string; now: string; recommend?: boolean }[];
@@ -190,7 +192,7 @@ const config: IvyConfig = {
   meta: {
     title: `${STORE_NAME}｜完全個室のパーソナルマシンピラティス 初回体験0円`,
     description:
-      "相模大野駅徒歩3分。完全個室・マンツーマンのパーソナルマシンピラティス。姿勢やボディラインが気になる方、グループレッスンが合わなかった方へ。初回体験レッスンは通常4,500円→0円（初めての方対象、2027年1月31日まで）。",
+      "相模大野駅徒歩3分。完全個室・マンツーマンのパーソナルマシンピラティス。姿勢やボディラインが気になる方、グループレッスンが合わなかった方へ。初回体験レッスンは0円（初めての方対象、2027年1月31日まで）。",
     ogpImage: `${ASSET}/hero.jpg`,
   },
 
@@ -213,7 +215,6 @@ const config: IvyConfig = {
     trial: {
       label: "初回体験レッスン",
       sub: "カウンセリングつき",
-      was: "通常4,500円",
       price: "0",
       unit: "円",
     },
@@ -256,7 +257,6 @@ const config: IvyConfig = {
   trial: {
     eyebrow: "TRIAL LESSON",
     headingPre: "初回体験レッスンが",
-    was: "通常4,500円",
     headingHighlight: "0円",
     lead: "カウンセリングからマシンピラティス、\nビフォーアフターの確認まで。\nパーソナルのレッスンをそのまま体験できます。",
     items: [
@@ -288,7 +288,7 @@ const config: IvyConfig = {
     ribbonEn: "Special Offer",
     ribbonJa: "体験当日のご入会限定特典",
     heading: "体験したその日のご入会で\nはじめやすく",
-    entry: { label: "入会金", was: "入会金＋事務手数料 23,300円", now: "0円", off: "1/31まで" },
+    entry: { label: "入会金", desc: "入会金・事務手数料が", now: "0円", off: "1/31まで" },
     plansHeading: "さらに、2ヶ月目の月謝が20%OFF",
     plansColumns: ["プラン", "通常（月額）", "2ヶ月目"],
     plans: [
@@ -318,7 +318,7 @@ const config: IvyConfig = {
       },
     ],
     notes: [
-      "※入会金20,000円と事務手数料3,300円が0円、2ヶ月目の月謝が20%OFFになるのは、2027年1月31日（日）までに体験当日にご入会いただいた方です。",
+      "※入会金・事務手数料が0円、2ヶ月目の月謝が20%OFFになるのは、2027年1月31日（日）までに体験当日にご入会いただいた方です。",
       "※20%OFFは2ヶ月目のみです。1ヶ月目と3ヶ月目以降は通常料金となります。",
       "※最低契約期間は2ヶ月です。期間内の退会・休会・プラン変更はできません。",
       "※1回あたり7,000円は、月4回コースの通常月額28,000円を4回で割った金額です。",
@@ -404,7 +404,7 @@ const config: IvyConfig = {
       },
     ],
     ctaText: "無料体験を予約する",
-    ctaSub: "通常4,500円 → 0円（初めての方対象・1/31まで）",
+    ctaSub: "初回体験 0円（初めての方対象・1/31まで）",
   },
 
   voices: {
@@ -497,7 +497,7 @@ const config: IvyConfig = {
       },
       {
         q: "料金プランを教えてください。",
-        a: "月額は月2回コース15,000円・月4回コース28,000円・月8回コース52,000円・月12回コース75,000円（税込）です。ご入会時には入会金20,000円と事務手数料3,300円がかかりますが、2027年1月31日までに体験当日にご入会いただくと0円になり、2ヶ月目の月謝も20%OFFになります（最低契約期間2ヶ月）。",
+        a: "月額は月2回コース15,000円・月4回コース28,000円・月8回コース52,000円・月12回コース75,000円（税込）です。2027年1月31日までに体験当日にご入会いただくと、入会金・事務手数料が0円になり、2ヶ月目の月謝も20%OFFになります（最低契約期間2ヶ月）。",
       },
     ],
   },
@@ -518,7 +518,7 @@ const config: IvyConfig = {
     heading: "無料体験のご予約",
     lead: "ご希望の日時をお選びください。\n初めての方も、お気軽にどうぞ。",
     ctaText: "無料体験を予約する",
-    note: "初回体験レッスン 通常4,500円 → 0円",
+    note: "初回体験レッスン 0円",
     notes: [
       TRIAL_NOTE,
       PERIOD_NOTE,

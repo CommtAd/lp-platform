@@ -8,7 +8,7 @@ import ReserveTracker from "./ReserveTracker";
 import config from "./config";
 
 /**
- * studio ivy 相模大野店 — 完全個室のパーソナルマシンピラティス。
+ * STUDIO IVY 相模大野店 — 完全個室のパーソナルマシンピラティス。
  *
  * 広告で成果の出ている既存LPのセクション順・余白・文字サイズを引き継ぎ、
  * 事実・写真・色だけを入れ替えたもの。資料と判断の記録は同じフォルダの brief.md にある。
@@ -276,10 +276,12 @@ export default function Page() {
                   <span style={{ padding: "4px 12px", borderRadius: 999, background: `${GOLD}22`, color: MAIN, fontSize: 12, fontWeight: 700 }}>{c.fv.trial.sub}</span>
                 </div>
                 <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "center", gap: 10, marginTop: 8 }}>
-                  <span style={{ marginBottom: 14 }}>
-                    <Was text={c.fv.trial.was} fontSize={13} />
-                    <span style={{ fontSize: 14, color: ACCENT, marginLeft: 6 }}>▶</span>
-                  </span>
+                  {c.fv.trial.was && (
+                    <span style={{ marginBottom: 14 }}>
+                      <Was text={c.fv.trial.was} fontSize={13} />
+                      <span style={{ fontSize: 14, color: ACCENT, marginLeft: 6 }}>▶</span>
+                    </span>
+                  )}
                   <span style={{ fontFamily: fontDisplay, fontStyle: "italic", fontWeight: 700, fontSize: 72, lineHeight: 1, color: ACCENT }}>{c.fv.trial.price}</span>
                   <span style={{ fontFamily: fontMincho, fontSize: 26, fontWeight: 600, color: MAIN, marginBottom: 6 }}>{c.fv.trial.unit}</span>
                 </div>
@@ -374,8 +376,12 @@ export default function Page() {
             <h2 style={{ fontFamily: fontMincho, fontWeight: 600, fontSize: 23, letterSpacing: "0.04em", lineHeight: 1.5, color: MAIN, margin: 0, textAlign: "center" }}>
               {c.trial.headingPre}
               <br />
-              <Was text={c.trial.was} fontSize={14} />
-              <span style={{ fontSize: 14, color: ACCENT, margin: "0 6px" }}>▶</span>
+              {c.trial.was && (
+                <>
+                  <Was text={c.trial.was} fontSize={14} />
+                  <span style={{ fontSize: 14, color: ACCENT, margin: "0 6px" }}>▶</span>
+                </>
+              )}
               <span style={{ fontSize: 32, color: ACCENT }}>{c.trial.headingHighlight}</span>
             </h2>
             <p style={{ textAlign: "center", fontSize: 12.5, lineHeight: 1.95, color: DIM, margin: "16px 0 0" }}>{nl(c.trial.lead)}</p>
@@ -422,7 +428,8 @@ export default function Page() {
                   {c.campaign.entry.label}
                 </span>
                 <div style={{ flex: 1 }}>
-                  <Was text={c.campaign.entry.was} fontSize={12.5} />
+                  {c.campaign.entry.desc && <span style={{ fontSize: 12.5, color: DIM }}>{c.campaign.entry.desc}</span>}
+                  {c.campaign.entry.was && <Was text={c.campaign.entry.was} fontSize={12.5} />}
                   <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginTop: 2 }}>
                     <span style={{ fontFamily: fontGothic, fontSize: 26, fontWeight: 800, color: ACCENT, lineHeight: 1.1 }}>{c.campaign.entry.now}</span>
                     <span style={{ padding: "3px 9px", borderRadius: 6, background: MAIN, color: "#FFFFFF", fontSize: 12, fontWeight: 700 }}>{c.campaign.entry.off}</span>
