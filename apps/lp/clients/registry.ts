@@ -59,6 +59,7 @@ export const clientRegistry: Record<
   "sakura-tokyo2": () => import("./sakura-tokyo2/page"),
   "swan-pilates-gamagori": () => import("./swan-pilates-gamagori/page"),
   "sakura-shinjuku-sanchome3": () => import("./sakura-shinjuku-sanchome3/page"),
+  "sakura-shinjuku-sanchome4": () => import("./sakura-shinjuku-sanchome4/page"),
   "cocolance-ichikawa": () => import("./cocolance-ichikawa/page"),
   "michelle-pilates-shijonawate": () => import("./michelle-pilates-shijonawate/page"),
   "swan-kariya-nisio": () => import("./swan-kariya-nisio/page"),
@@ -96,6 +97,7 @@ export const clientThanksRegistry: Partial<
   "ism-azabujuban": () => import("./ism-azabujuban/thanks"),
   "sakura-shinjuku-sanchome2": () => import("./sakura-shinjuku-sanchome2/thanks"),
   "sakura-shinjuku-sanchome3": () => import("./sakura-shinjuku-sanchome3/thanks"),
+  "sakura-shinjuku-sanchome4": () => import("./sakura-shinjuku-sanchome4/thanks"),
 };
 
 interface ClientMeta {
@@ -164,6 +166,7 @@ export const clientMetaRegistry: Record<
   "sakura-tokyo2": () => import("./sakura-tokyo2/config"),
   "swan-pilates-gamagori": () => import("./swan-pilates-gamagori/config"),
   "sakura-shinjuku-sanchome3": () => import("./sakura-shinjuku-sanchome3/config"),
+  "sakura-shinjuku-sanchome4": () => import("./sakura-shinjuku-sanchome4/config"),
   "cocolance-ichikawa": () => import("./cocolance-ichikawa/config"),
   "michelle-pilates-shijonawate": () => import("./michelle-pilates-shijonawate/config"),
   "swan-kariya-nisio": () => import("./swan-kariya-nisio/config"),
