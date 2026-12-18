@@ -9,7 +9,7 @@ import { useEffect } from "react";
  *   電話        fbq track "Contact"（submissions への記録は TelLink の trackEvent が行う）
  *   50%スクロール fbq trackCustom "ScrollDepth50"（1回だけ）
  *
- * 予約の完了は hacomono 側で起きるので、LP側で取れるのはクリックまで。
+ * 予約の完了は予約サイト側で起きるので、LP側で取れるのはクリックまで。
  * ピクセル未設定のときは window.fbq が無いので、Metaへは何も送られない。
  */
 export default function ReserveTracker({ reserveUrl }: { reserveUrl: string }) {

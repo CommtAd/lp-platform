@@ -29,4 +29,4 @@
 - 予約ボタン: Meta `Lead`（`content_name` = fv / trial / benefit / reason / final / sticky）、dataLayer `reserve_click`
 - 電話: Meta `Contact`、ダッシュボードの `tel_tap`
 - 50%スクロール: Meta `ScrollDepth50`（カスタム）
-- 予約完了は hacomono 側で起きるため、LPでは取れない。
+- 予約完了は予約サイト側で起きるため、LPでは取れない。
