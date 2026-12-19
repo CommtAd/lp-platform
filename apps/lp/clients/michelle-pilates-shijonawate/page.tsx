@@ -202,7 +202,9 @@ function OfferPanel({ withBenefits = false, bg = BEIGE }: { withBenefits?: boole
       <div style={{ borderTop: `1px solid ${LINE}`, marginTop: 12, paddingTop: 12 }}>
         <p style={{ margin: 0, fontWeight: 700, fontSize: 13, color: INK }}>{withBenefits ? "さらに" : "さらに、体験当日のご入会で"}</p>
         <p style={{ margin: "4px 0 0", fontFamily: MINCHO, fontWeight: 800, fontSize: 20, lineHeight: 1.45, color: INK }}>
-          骨盤骨格の分析・骨盤骨格矯正
+          骨盤骨格の分析・
+          <br />
+          ボキボキしない骨盤矯正
           <br />
           <span style={{ fontSize: 16, whiteSpace: "nowrap" }}>{p.minutes}</span>
           <span style={{ fontSize: 16, color: TERRA_TEXT }}>をプレゼント！</span>
@@ -739,7 +741,7 @@ export default function Page() {
         offers={[
           <span key="note" style={{ fontWeight: 900, fontSize: 14, color: INK }}>
             {active ? c.sticky.note : c.afterCampaign.stickyNote}
-            {active && <span style={{ fontSize: 11.5, color: TERRA_TEXT, marginLeft: 6 }}>当日入会で骨盤骨格矯正プレゼント</span>}
+            {active && <span style={{ fontSize: 11.5, color: TERRA_TEXT, marginLeft: 6 }}>当日入会でボキボキしない骨盤矯正プレゼント</span>}
           </span>,
         ]}
       />
