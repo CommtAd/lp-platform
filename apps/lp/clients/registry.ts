@@ -64,6 +64,7 @@ export const clientRegistry: Record<
   "michelle-pilates-shijonawate": () => import("./michelle-pilates-shijonawate/page"),
   "swan-kariya-nisio": () => import("./swan-kariya-nisio/page"),
   "swan-sakuramachi": () => import("./swan-sakuramachi/page"),
+  "eaglebase-gym": () => import("./eaglebase-gym/page"),
 };
 
 export const clientSlugs = Object.keys(clientRegistry);
@@ -171,4 +172,5 @@ export const clientMetaRegistry: Record<
   "michelle-pilates-shijonawate": () => import("./michelle-pilates-shijonawate/config"),
   "swan-kariya-nisio": () => import("./swan-kariya-nisio/config"),
   "swan-sakuramachi": () => import("./swan-sakuramachi/config"),
+  "eaglebase-gym": () => import("./eaglebase-gym/config"),
 };
