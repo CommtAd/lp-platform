@@ -12,12 +12,13 @@ import config from "./config";
  *
  * studio-ivy-fujisawa の page.tsx / FaqAccordion.tsx を複製し、色・文言・写真だけを差し替えている
  * （再修正指示書「参考LPに合わせた再修正」）。構成・余白・文字サイズ・部品は参考LPのまま。
- * 参考LPからの差分は次の5点だけ:
+ * 参考LPからの差分は次の6点だけ:
  *   - ロゴ画像がないため、ヘッダーとフッターの店名を文字で組む
  *   - 通常価格（打ち消し）と入会特典は、確認が取れるまで出さない（config で省略）
  *   - メソッドの「向き合うお悩み」3枚は、指示書の訴求3点を下のリストに寄せたため外した
  *   - アクセスに Googleマップを足した（指示書 ⑪）
  *   - 予約URLへ utm_* / fbclid を引き継ぐ（estudio2 の ReserveTracker を維持）
+ *   - FVの体験価格（980円）は斜体の欧文セリフだと読みにくいため、ゴシックの太字・正体で組む
  * 文言・料金・条件の出典は brief.md、未確認は CONFIRM.md。
  *
  * 設計ルール:
@@ -289,8 +290,8 @@ export default function Page() {
                       <span style={{ fontSize: 14, color: ACCENT, marginLeft: 6 }}>▶</span>
                     </span>
                   )}
-                  <span style={{ fontFamily: fontDisplay, fontStyle: "italic", fontWeight: 700, fontSize: 72, lineHeight: 1, color: ACCENT }}>{c.fv.trial.price}</span>
-                  <span style={{ fontFamily: fontMincho, fontSize: 26, fontWeight: 600, color: MAIN, marginBottom: 6 }}>
+                  <span style={{ fontFamily: fontGothic, fontWeight: 800, fontSize: 68, lineHeight: 1, letterSpacing: "0.01em", color: ACCENT }}>{c.fv.trial.price}</span>
+                  <span style={{ fontFamily: fontGothic, fontSize: 26, fontWeight: 700, color: MAIN, marginBottom: 5 }}>
                     {c.fv.trial.unit}
                     {c.fv.trial.tax && <span style={{ fontFamily: fontSans, fontSize: 12, fontWeight: 500, color: DIM, marginLeft: 2 }}>{c.fv.trial.tax}</span>}
                   </span>
