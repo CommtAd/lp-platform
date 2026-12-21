@@ -8,7 +8,7 @@ import ReserveTracker from "./ReserveTracker";
 import config from "./config";
 
 /**
- * ピラティススタジオSwan 桜町店 — 女性専用・6名までの少人数マシンピラティス。
+ * ピラティススタジオSwan 桜町店 — 6名までの少人数マシンピラティス。
  *
  * セクション構成・余白・文字サイズは、広告で成果の出ている既存店舗LPの型を引き継いでいる
  * （経緯と削ったセクションは brief.md）。事実・写真・色はすべて桜町店のもの。
