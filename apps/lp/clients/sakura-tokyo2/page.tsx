@@ -2,39 +2,28 @@ import type { CSSProperties, ReactNode } from "react";
 import LPShell from "@/components/LPShell";
 import LPCanvas from "@/components/LPCanvas";
 import ImageSlot from "@/components/ImageSlot";
-import SwipeDeck from "./SwipeDeck";
-import {
-  ChristmasTree,
-  Garland,
-  GiftBox,
-  HangingOrnaments,
-  Ornament,
-  SNOW_BAND,
-  Snowflake,
-  SnowScatter,
-  XMAS_GREEN,
-  XMAS_RED,
-  type Flake,
-} from "./XmasDeco";
 import config from "./config";
 import type { Slot } from "./config";
 
 /**
- * パーソナルマシンピラティス SAKURA — 東京エリアの広告集客LP（スワイプ版）。
+ * パーソナルマシンピラティス SAKURA — 東京エリアの広告集客LP（縦長の1枚LP）。
  * 通常版 `sakura-tokyo` とABテストするための別LP。中身と予約導線は通常版から引き継ぐ。
  *
- * 画面の組み立て（上から）:
- *   ヘッダー（ブランド＋体験予約）→ 進捗バー → スライド（横スワイプ・10枚）→ ナビ（03 / 10）
- * 全体の高さは 約700px（設計px）。iPhoneの表示領域に収まり、縦スクロールせずに
- * 左右のスワイプだけで最後まで読める高さにしている。
+ * 2026-12-21: 横スワイプ（10枚のスライド）から、同じ10枚を上から順に並べた縦長の1枚LPに
+ * 作り替えた。中身・順序・CTAの位置はスワイプ版のまま。スライドの高さ（580px）に収めるため
+ * 小さくしていた写真は、縦に並べたぶん大きくしている。
  *
- * スライド順（1枚1メッセージ）:
- *   01 FV → 02 レッスン動画 → 03 お悩み → 04 選ばれる理由 → 05 マンツーマン
+ * 画面の組み立て（上から）:
+ *   ヘッダー（ブランド＋体験予約・上に追従）→ FV → 特典 → 9セクション → フッター
+ *
+ * セクション順（1セクション1メッセージ）:
+ *   01 FV →（特典ブロック・CTA）→ 02 レッスン動画 → 03 お悩み → 04 選ばれる理由 → 05 マンツーマン
  *   → 06 積み上げる仕組み → 07 女性専用・完全個室 → 08 料金・キャンペーン（CTA）
  *   → 09 体験の流れ・FAQ → 10 予約のご案内（CTA）
- * 来店率・入会率を上げる目的なので、「0円」は 08 と 10 にだけ出す（理由は config.ts 冒頭）。
+ * 「0円」は当初 08 と 10 にだけ出していた（来店率・入会率のため。理由は config.ts 冒頭）。
+ * 2026-12-21 の修正依頼でMV直下にも特典ブロックを置いた。追従フッターCTAは付けていない。
  *
- * CTAは 08・10 ＋ ヘッダーの3箇所。すべてSAKURA公式の予約サイトへ外部遷移する
+ * CTAは 特典・08・10 ＋ ヘッダーの4箇所。すべてSAKURA公式の予約サイトへ外部遷移する
  * （config.reserve.url。通常版と同じ遷移先）。ページ内フォームは持たない
  * （check-rules の FORM_EXEMPT に登録済み）。
  *
@@ -44,9 +33,7 @@ import type { Slot } from "./config";
  *   3. 小さい桜色の文字は SAKURA_DEEP（白地・生成り地で4.5:1以上）。淡い SAKURA は罫と地だけ
  *   4. 幅は390px固定のキャンバス（LPCanvas）。vw/vh は使わない（CLAUDE.md §16-17）
  *
- * 2026-12: クリスマス版 sakura-tokyo-christmas に合わせて季節の装飾を入れている（XmasDeco.tsx）。
- * 装飾はすべて absolute 配置で、スライドの高さ（SLIDE_H）とレイアウトは変えていない。
- * 季節が終わったら、XmasDeco の import とそれを使っている箇所を外せば元に戻る。
+ * 2026-12-21: クリスマス装飾（雪・リボン・オーナメント・ツリー・プレゼント）を外した。
  */
 
 /* ── palette ───────────────────────────────────────────────── */
@@ -63,9 +50,12 @@ const LINE = "#E5DAD3";
 const MINCHO = "'Shippori Mincho', 'Hiragino Mincho ProN', serif";
 const GOTHIC = "'Zen Kaku Gothic New', 'Noto Sans JP', sans-serif";
 
-/** スライドの高さ（設計px）。ヘッダー・進捗バー・ナビと合わせて約700px。 */
-const SLIDE_H = 580;
-/** スライドの左右余白。本文幅は 390 - 24×2 = 342px。 */
+/** FV（写真全面）の高さ（設計px）。 */
+const FV_H = 620;
+/** セクションの上下余白（設計px）。 */
+const SEC_TOP = 44;
+const SEC_BOTTOM = 52;
+/** セクションの左右余白。本文幅は 390 - 24×2 = 342px。 */
 const PAD_X = 24;
 
 /** "\n" を <br /> に開く。 */
@@ -107,7 +97,7 @@ function Img({ slot, style, radius = 0 }: { slot: Slot; style: CSSProperties; ra
   );
 }
 
-/** 英字キッカー＋明朝の見出し。各スライドの頭に置く。 */
+/** 英字キッカー＋明朝の見出し。各セクションの頭に置く。 */
 function Heading({
   kicker,
   text,
@@ -132,9 +122,8 @@ function Heading({
           color: light ? "rgba(255,255,255,0.9)" : SAKURA_DEEP,
         }}
       >
-        <Snowflake size={11} color={light ? "#FFFFFF" : SAKURA_DEEP} opacity={0.75} />
+        <SakuraMark size={11} color={light ? "#FFFFFF" : SAKURA} />
         {kicker}
-        <Snowflake size={11} color={light ? "#FFFFFF" : SAKURA_DEEP} opacity={0.75} />
       </div>
       <h2
         style={{
@@ -189,40 +178,23 @@ function Cta({ text, sub, height = 54 }: { text: string; sub?: string; height?: 
   );
 }
 
-const pad = (bg: string, top = 26): CSSProperties => ({
-  ...SNOW_BAND,
-  height: "100%",
+/** 写真が上に載らないセクションの外枠。 */
+const pad = (bg: string): CSSProperties => ({
+  position: "relative",
   background: bg,
-  padding: `${top}px ${PAD_X}px 0`,
-  boxSizing: "border-box",
+  padding: `${SEC_TOP}px ${PAD_X}px ${SEC_BOTTOM}px`,
 });
+/** 写真が上に載るセクションの外枠と、写真の下の本文枠。 */
+const band = (bg: string): CSSProperties => ({ position: "relative", background: bg });
+const below: CSSProperties = { padding: `26px ${PAD_X}px ${SEC_BOTTOM}px` };
 
-/* ── 雪の位置（設計px。左右の余白 PAD_X=24px の中に置き、本文に被らないようにする） ── */
-const FLAKES_SIDE: Flake[] = [
-  [6, 30, 13, 0.4],
-  [370, 70, 11, 0.35],
-  [8, 230, 10, 0.3],
-  [368, 290, 13, 0.35],
-  [5, 420, 12, 0.3],
-  [370, 500, 10, 0.3],
-];
-/** 写真が上に載るスライド用（写真の下だけに降らせる）。 */
-const flakesBelow = (top: number): Flake[] => FLAKES_SIDE.filter(([, y]) => y > top + 20);
-/** FVの墨色グラデーションの上（キャッチの右側の余白）。 */
-const FLAKES_FV: Flake[] = [
-  [336, 318, 15, 0.55],
-  [356, 392, 10, 0.45],
-  [318, 448, 12, 0.4],
-  [360, 470, 9, 0.4],
-];
-
-/* ── slides ────────────────────────────────────────────────── */
+/* ── sections ──────────────────────────────────────────────── */
 
 /** 01 ファーストビュー。写真全面＋下からの墨色グラデーションに明朝のキャッチ。 */
-function SlideFv() {
+function SectionFv() {
   const f = config.fv;
   return (
-    <div style={{ position: "relative", height: "100%" }}>
+    <div style={{ position: "relative", height: FV_H }}>
       <Img slot={f.hero} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
       <div
         style={{
@@ -231,20 +203,6 @@ function SlideFv() {
           background:
             "linear-gradient(180deg, rgba(43,38,39,0) 38%, rgba(43,38,39,0.55) 62%, rgba(43,38,39,0.88) 100%)",
         }}
-      />
-      {/* 雪（グラデーションの上・文字の下） */}
-      <div style={{ position: "absolute", inset: 0, ...SNOW_BAND }}>
-        <SnowScatter flakes={FLAKES_FV} />
-      </div>
-      {/* 天井から吊るしたオーナメント（ガーランドは「スワイプして読む」に被るので置かない）。
-          右上は案内と講師の顔、
-          中央は伸ばした腕なので、左上の壁の部分にだけ短く吊るす（x 30〜170 / 下端 y 130 まで）。 */}
-      <HangingOrnaments
-        items={[
-          [34, 40, 20, "#FFFFFF"],
-          [82, 70, 26, XMAS_RED],
-          [138, 34, 18, XMAS_GREEN],
-        ]}
       />
       <div style={{ position: "absolute", left: PAD_X, right: PAD_X, bottom: 28, color: "#FFFFFF" }}>
         <div style={{ fontSize: 10.5, letterSpacing: "0.24em", opacity: 0.85 }}>{f.kicker}</div>
@@ -288,17 +246,88 @@ function SlideFv() {
   );
 }
 
+/**
+ * MV直下の特典ブロック。左右いっぱいの白い面に、罫線と文字の大小だけで組む
+ * （カードやバッジを重ねない）。金額は料金セクションと同じ値（config の TRIAL / JOIN）。
+ */
+function SectionOffer() {
+  const o = config.offer;
+  const rule = <span aria-hidden style={{ flex: 1, height: 1, background: SAKURA }} />;
+  return (
+    <div style={{ background: "#FFFFFF", padding: `30px ${PAD_X}px 34px` }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 12,
+          fontSize: 13,
+          fontWeight: 700,
+          letterSpacing: "0.12em",
+          color: SAKURA_DEEP,
+        }}
+      >
+        {rule}
+        {o.deadline}
+        {rule}
+      </div>
+      <h2
+        style={{
+          margin: "10px 0 0",
+          textAlign: "center",
+          fontFamily: MINCHO,
+          fontSize: 23,
+          fontWeight: 600,
+          lineHeight: 1.5,
+          letterSpacing: "0.04em",
+          color: SUMI,
+        }}
+      >
+        {o.heading}
+      </h2>
+      <div style={{ marginTop: 16, borderTop: `1px solid ${SUMI}`, borderBottom: `1px solid ${SUMI}` }}>
+        {o.items.map((item, i) => (
+          <div
+            key={item.label}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 8,
+              padding: "12px 2px",
+              borderTop: i === 0 ? "none" : `1px solid ${LINE}`,
+            }}
+          >
+            <span style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.45, color: SUMI }}>{item.label}</span>
+            <span style={{ flex: "0 0 auto", display: "flex", alignItems: "baseline", gap: 6 }}>
+              <s style={{ fontSize: 12.5, color: MUTED }}>{item.was}</s>
+              <span style={{ fontSize: 12, color: MUTED }}>→</span>
+              <span
+                style={{ fontFamily: MINCHO, fontSize: 34, fontWeight: 700, lineHeight: 1.1, color: SAKURA_DEEP }}
+              >
+                {item.now}
+              </span>
+            </span>
+          </div>
+        ))}
+      </div>
+      <p style={{ margin: "12px 0 18px", textAlign: "center", fontSize: 13, fontWeight: 700, color: SAKURA_DEEP }}>
+        {o.extra}
+      </p>
+      <Cta text={o.ctaText} height={54} />
+    </div>
+  );
+}
+
 /** 02 レッスン風景（動画）。 */
-function SlideLesson() {
+function SectionLesson() {
   const l = config.lesson;
   return (
     <div style={pad(KINARI)}>
-      <SnowScatter flakes={FLAKES_SIDE} color={SAKURA} />
       <Heading kicker={l.kicker} text={l.heading} size={21} />
       <Img
         slot={l.video}
         radius={6}
-        style={{ marginTop: 16, width: "100%", height: 336 }}
+        style={{ marginTop: 18, width: "100%", height: 412 }}
       />
       <p style={{ margin: "14px 0 0", fontSize: 13, lineHeight: 1.75, color: BODY }}>{nl(l.caption)}</p>
     </div>
@@ -306,11 +335,10 @@ function SlideLesson() {
 }
 
 /** 03 お悩み。先頭に横長の1枚（腰痛・肩こり）、その下に2×2の写真カード。 */
-function SlideWorry() {
+function SectionWorry() {
   const w = config.worry;
   return (
     <div style={pad("#FFFFFF")}>
-      <SnowScatter flakes={FLAKES_SIDE} color={SAKURA} />
       <Heading kicker={w.kicker} text={w.heading} size={22} />
       <div
         style={{
@@ -322,7 +350,7 @@ function SlideWorry() {
           overflow: "hidden",
         }}
       >
-        <Img slot={w.lead.img} style={{ flex: "0 0 auto", width: 130, height: 104 }} />
+        <Img slot={w.lead.img} style={{ flex: "0 0 auto", width: 136, height: 112 }} />
         <div style={{ paddingLeft: 14 }}>
           <p style={{ margin: 0, fontSize: 15, fontWeight: 700, lineHeight: 1.55, color: SUMI }}>
             {nl(w.lead.text)}
@@ -333,7 +361,7 @@ function SlideWorry() {
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 8 }}>
         {w.items.map((item) => (
           <div key={item.text} style={{ background: KINARI, borderRadius: 6, overflow: "hidden" }}>
-            <Img slot={item.img} style={{ width: "100%", height: 80 }} />
+            <Img slot={item.img} style={{ width: "100%", height: 112 }} />
             <p
               style={{
                 margin: 0,
@@ -367,13 +395,12 @@ function SlideWorry() {
 }
 
 /** 04 選ばれる理由。写真＋実績2つ＋理由3つ。 */
-function SlideReasons() {
+function SectionReasons() {
   const r = config.reasons;
   return (
-    <div style={{ ...SNOW_BAND, height: "100%", background: KINARI }}>
-      <SnowScatter flakes={flakesBelow(180)} color={SAKURA} />
-      <Img slot={r.photo} style={{ width: "100%", height: 180 }} />
-      <div style={{ padding: `18px ${PAD_X}px 0` }}>
+    <div style={band(KINARI)}>
+      <Img slot={r.photo} style={{ width: "100%", height: 240 }} />
+      <div style={below}>
         <Heading kicker={r.kicker} text={r.heading} size={22} />
         <div style={{ display: "flex", gap: 10, marginTop: 12 }}>
           {r.stats.map((s) => (
@@ -423,13 +450,12 @@ function SlideReasons() {
 }
 
 /** 05 マンツーマンだからできること。 */
-function SlidePersonal() {
+function SectionPersonal() {
   const p = config.personal;
   return (
-    <div style={{ ...SNOW_BAND, height: "100%", background: "#FFFFFF" }}>
-      <SnowScatter flakes={flakesBelow(205)} color={SAKURA} />
-      <Img slot={p.photo} style={{ width: "100%", height: 205 }} />
-      <div style={{ padding: `22px ${PAD_X}px 0` }}>
+    <div style={band("#FFFFFF")}>
+      <Img slot={p.photo} style={{ width: "100%", height: 260 }} />
+      <div style={below}>
         <Heading kicker={p.kicker} text={p.heading} />
         <div style={{ marginTop: 14 }}>
           {p.items.map((item) => (
@@ -448,14 +474,13 @@ function SlidePersonal() {
 }
 
 /** 06 積み上げる仕組み（記録・引き継ぎ・振り返り）。3つを縦の線でつなぐ。 */
-function SlideSystem() {
+function SectionSystem() {
   const s = config.system;
   return (
     <div style={pad(KINARI)}>
-      <SnowScatter flakes={FLAKES_SIDE} color={SAKURA} />
       <Heading kicker={s.kicker} text={s.heading} />
       <p style={{ margin: "10px 0 0", fontSize: 13, lineHeight: 1.75, color: BODY }}>{nl(s.lead)}</p>
-      <Img slot={s.photo} radius={6} style={{ marginTop: 14, width: "100%", height: 142 }} />
+      <Img slot={s.photo} radius={6} style={{ marginTop: 16, width: "100%", height: 200 }} />
       <div style={{ position: "relative", marginTop: 16 }}>
         <span
           aria-hidden
@@ -497,13 +522,12 @@ function SlideSystem() {
 }
 
 /** 07 女性専用・完全個室。 */
-function SlidePrivacy() {
+function SectionPrivacy() {
   const p = config.privacy;
   return (
-    <div style={{ ...SNOW_BAND, height: "100%", background: "#FFFFFF" }}>
-      <SnowScatter flakes={flakesBelow(290)} color={SAKURA} />
+    <div style={band("#FFFFFF")}>
       <Img slot={p.photo} style={{ width: "100%", height: 290 }} />
-      <div style={{ padding: `22px ${PAD_X}px 0` }}>
+      <div style={below}>
         <Heading kicker={p.kicker} text={p.heading} size={24} />
         <p style={{ margin: "12px 0 0", fontSize: 13.5, lineHeight: 1.8, color: BODY }}>{nl(p.lead)}</p>
         <div style={{ display: "flex", gap: 6, marginTop: 14 }}>
@@ -529,7 +553,7 @@ function SlidePrivacy() {
 }
 
 /** 08 料金・キャンペーン。体験の特典 → 月額プラン → CTA。 */
-function SlidePrice() {
+function SectionPrice() {
   const p = config.price;
   const row = (label: string, was: string, now: string) => (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
@@ -542,17 +566,7 @@ function SlidePrice() {
     </div>
   );
   return (
-    <div style={pad(KINARI, 22)}>
-      <SnowScatter flakes={FLAKES_SIDE} color={SAKURA} />
-      {/* 見出しの右の余白にツリーとプレゼント */}
-      <div
-        aria-hidden
-        style={{ position: "absolute", top: 18, right: PAD_X, display: "flex", alignItems: "flex-end", gap: 4, lineHeight: 0 }}
-      >
-        <GiftBox size={26} box={XMAS_RED} />
-        <ChristmasTree size={40} />
-        <GiftBox size={20} box="#FFFFFF" ribbon={XMAS_GREEN} />
-      </div>
+    <div style={pad(KINARI)}>
       <Heading kicker={p.kicker} text={p.heading} size={22} />
       <div
         style={{
@@ -578,9 +592,7 @@ function SlidePrice() {
             gap: 8,
           }}
         >
-          <Snowflake size={12} opacity={0.85} />
           {p.deadline}
-          <Snowflake size={12} opacity={0.85} />
         </div>
         <div style={{ padding: "10px 14px 12px", display: "grid", gap: 6 }}>
           {row(p.trial.label, p.trial.was, p.trial.now)}
@@ -636,11 +648,10 @@ function SlidePrice() {
 }
 
 /** 09 体験の流れ・よくある質問。 */
-function SlideFlow() {
+function SectionFlow() {
   const f = config.flow;
   return (
     <div style={pad("#FFFFFF")}>
-      <SnowScatter flakes={FLAKES_SIDE} color={SAKURA} />
       <Heading kicker={f.kicker} text={f.heading} size={22} />
       <div style={{ marginTop: 12 }}>
         {f.steps.map((step, i) => (
@@ -700,32 +711,12 @@ function SlideFlow() {
 }
 
 /** 10 予約のご案内。写真＋締めの一言＋CTA＋店舗一覧。 */
-function SlideClosing() {
+function SectionClosing() {
   const c = config.closing;
   return (
-    <div style={{ ...SNOW_BAND, height: "100%", background: KINARI }}>
-      <SnowScatter flakes={flakesBelow(136)} color={SAKURA} />
-      <div style={{ position: "relative" }}>
-        <Img slot={c.photo} style={{ width: "100%", height: 136 }} />
-        <Garland z={1} accent={SAKURA} />
-        {/* 写真の下端の左右にツリーとプレゼント（人物は中央なので端に寄せる） */}
-        <div
-          aria-hidden
-          style={{ position: "absolute", left: 10, bottom: -6, display: "flex", alignItems: "flex-end", gap: 2, lineHeight: 0 }}
-        >
-          <ChristmasTree size={36} />
-          <GiftBox size={22} box={XMAS_RED} />
-        </div>
-        <div
-          aria-hidden
-          style={{ position: "absolute", right: 10, bottom: -6, display: "flex", alignItems: "flex-end", gap: 2, lineHeight: 0 }}
-        >
-          <Ornament size={14} color={XMAS_GREEN} />
-          <GiftBox size={22} box="#FFFFFF" ribbon={XMAS_RED} />
-          <ChristmasTree size={40} />
-        </div>
-      </div>
-      <div style={{ padding: `18px ${PAD_X}px 0` }}>
+    <div style={band(KINARI)}>
+      <Img slot={c.photo} style={{ width: "100%", height: 230 }} />
+      <div style={below}>
         <Heading kicker={c.kicker} text={c.heading} size={20} />
         <p style={{ margin: "8px 0 0", fontSize: 13, lineHeight: 1.7, color: BODY }}>{nl(c.lead)}</p>
         <div style={{ display: "flex", gap: 6, margin: "12px 0 14px" }}>
@@ -761,17 +752,18 @@ function SlideClosing() {
 
 export default function Page() {
   const c = config;
-  const slides = [
-    <SlideFv key="fv" />,
-    <SlideLesson key="lesson" />,
-    <SlideWorry key="worry" />,
-    <SlideReasons key="reasons" />,
-    <SlidePersonal key="personal" />,
-    <SlideSystem key="system" />,
-    <SlidePrivacy key="privacy" />,
-    <SlidePrice key="price" />,
-    <SlideFlow key="flow" />,
-    <SlideClosing key="closing" />,
+  const sections = [
+    <SectionFv key="fv" />,
+    <SectionOffer key="offer" />,
+    <SectionLesson key="lesson" />,
+    <SectionWorry key="worry" />,
+    <SectionReasons key="reasons" />,
+    <SectionPersonal key="personal" />,
+    <SectionSystem key="system" />,
+    <SectionPrivacy key="privacy" />,
+    <SectionPrice key="price" />,
+    <SectionFlow key="flow" />,
+    <SectionClosing key="closing" />,
   ];
 
   return (
@@ -787,13 +779,18 @@ export default function Page() {
         }}
       >
         <LPCanvas style={{ background: KINARI }} boxShadow="0 0 60px rgba(43,38,39,0.12)">
+          {/* ヘッダーは上に追従させ、どこまで読んでも「体験予約」に手が届くようにする。 */}
           <header
             style={{
+              position: "sticky",
+              top: 0,
+              zIndex: 10,
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
               padding: "9px 14px 8px",
               background: "#FFFFFF",
+              borderBottom: `1px solid ${LINE}`,
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -835,15 +832,11 @@ export default function Page() {
             </a>
           </header>
 
-          <SwipeDeck
-            slides={slides}
-            labels={c.navLabels}
-            height={SLIDE_H}
-            ink={SUMI}
-            accent={SAKURA_DEEP}
-            line={LINE}
-            hint={c.fv.swipeHint}
-          />
+          {sections.map((node, i) => (
+            <section key={i} aria-label={c.sectionLabels[i]}>
+              {node}
+            </section>
+          ))}
 
           <footer style={{ padding: "18px 0 22px", textAlign: "center", background: KINARI }}>
             <p style={{ margin: 0, fontSize: 10.5, color: MUTED }}>

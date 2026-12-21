@@ -83,7 +83,7 @@ const FORM_EXEMPT = new Set<string>([
   // （2026-10-15、顧客判断）。config の `form` はデータごと残してあるので、
   // フォームに戻すときはこの行を消すこと。
   "ism-azabujuban",
-  // sakura-tokyo のスワイプ版（ABテスト用、2026-11-02）。CTAは通常版と同じ
+  // sakura-tokyo のABテスト用の別LP（2026-11-02。12-21 にスワイプから縦長の1枚LPへ）。CTAは通常版と同じ
   // 予約サイト（reserve.commitad.com）へ遷移し、ページ内フォームを持たない。
   "sakura-tokyo2",
   // Swan蒲郡店（新規オープン）のMeta広告用LP。CTAはすべて hacomono の予約ページへ遷移。
