@@ -49,44 +49,43 @@
 - **固定CTA**: 共通の `StickyFooterCTA` はピル型ボタン＋光るアニメーションのため、同じ役割の `StickyReserve.tsx` を角のあるボタンで持った
 - **計測**: `ReserveTracker.tsx` で予約リンクのクリックを `reserve_click`（dataLayer）／`ReserveClick`（fbq trackCustom）として送る。Pixel・GTM本体はLPShellがダッシュボード設定から注入（LP側に直書きなし）。UTMと fbclid は遷移先URLに付けて渡す
 
-## 4. 配色と書体（2026-12-21 デザイン修正指示書 §3④の推奨値に変更）
+## 4. 配色と書体（2026-12-21 再修正: 参考LPの役割のまま色だけ置換）
 
-| 定数 | 値 | 用途 |
+`page.tsx` は studio-ivy-fujisawa の複製。定数名と使いどころは参考LPと同じで、値だけブラウン系に差し替えた。
+
+| 定数 | 値 | 用途（参考LPと同じ） |
 |---|---|---|
-| IVORY | `#F7F3ED` | 基本の地 |
-| BEIGE | `#E8DFD2` | お悩み・通いやすさの地 |
-| BROWN | `#884B35` | CTA・価格・強調、体験料金セクションの地 |
-| DARK | `#49372E` | POINT03の帯・料金表の見出し・フッター |
-| WHITE | `#FFFFFF` | 区切りの地 |
-| TEXT | `#333333` | 本文 |
-| DIM | `#6B5F57` | 補足・注記 |
+| MAIN | `#49372E` | 見出し・濃色の帯・フッター |
+| ACCENT | `#884B35` | 価格・強調・ボタンの濃い側 |
+| ACCENT_SOFT | `#A9735C` | ボタンの明るい側・細い線 |
+| TINT | `#EFE5D6` | 濃い帯の上の文字・写真枠の地 |
+| PALE | `#F7F3ED` | 交互に敷く淡い地 |
+| CREAM | `#FBF9F5` | 料金・FAQの地 |
+| GOLD | `#B08A63` | 英字の小見出し（装飾だけ） |
+| INK / DIM / LINE | `#333333` / `#6B5F57` / `#E6DCCF` | 本文・補足・罫線 |
+| PAGE_BG | `#EEE7DD` | PC表示時のキャンバス外 |
 
-書体は見出し Noto Serif JP、本文 Noto Sans JP、数字と英字 Cormorant Garamond（`lining-nums` で数字の高さを揃える）。
-角丸はボタンだけ 3px。カード・影・ピル型・装飾のグラデーションは使わない（写真に文字を載せる2か所の暗幕だけ例外）。
+書体も参考LPと同じ（見出し Shippori Mincho、強調 Zen Kaku Gothic New、本文 Noto Sans JP、英字・数字 Playfair Display イタリック）。
+いずれも layout.tsx で全LP共通に読み込み済みで、LP側の独自フォント読み込みはない。
 
 ## 5. 写真の割り当て（すべて顧客の撮影素材。1枚につき1か所）
 
-| 枠 | ファイル | 元ファイル（public/clients/estudio/） |
-|---|---|---|
-| FV | hero.webp | hero.jpg |
-| お悩み | worry.webp | worry-3.jpg |
-| POINT01 | method.webp | reason-2.jpg |
-| POINT02 | form-check.webp | worry-1.jpg |
-| POINT03 | private.webp | about.jpg |
-| マシン（全景） | studio.webp | store.jpg |
-| マシン（リフォーマー） | reformer.webp | reason-1.jpg を切り出し |
-| マシン（キャデラック） | cadillac.webp | scene-2.jpg |
-| マシン（チェア） | custom.webp | reason-3.jpg |
-| 通いやすさ | access-walk.webp | scene-1.jpg |
-| インストラクター | instructor.webp | trainer.jpg |
-| 体験料金 | trial-counseling.webp | offer-counseling.jpg |
-| 最終CTA | final.webp | scene-3.jpg |
-| OGP | ogp.jpg（1200×628） | hero.jpg を切り出し |
+| 枠 | ファイル |
+|---|---|
+| FV | hero.webp |
+| 体験（左・右） | trial-counseling.webp / form-check.webp |
+| メソッド | method.webp |
+| 理由01 完全個室 | private.webp |
+| 理由02 女性インストラクター | worry.webp |
+| 理由03 マシンとエクササイズ | final.webp |
+| 理由04 オーダーメイド | custom.webp |
+| 理由05 駅徒歩1分・手ぶら | access-walk.webp |
+| スタジオのご案内 | studio.webp |
+| OGP | ogp.jpg |
 
-旧版の trial-lesson.webp（offer-machine.jpg）と machines.webp（reason-1.jpg の全体）は、
-リフォーマーの切り出しと重なるため削除した。
+cadillac.webp / instructor.webp / reformer.webp は今回の構成では使っていない（残してあるので差し替えに使える）。
 
-## 6. デザイン修正（2026-12-21・修正指示書「AI感をなくす」）
+## 6. デザイン修正（2026-12-21・修正指示書「AI感をなくす」）※ §7 の再修正で置き換え済み
 
 構成・素材・機能（予約URL・計測・固定CTA）はそのままに、レイアウト・文字組み・写真の置き方を組み直した。
 
@@ -102,3 +101,25 @@
 - **お客様の声**: 1件目を大きな引用見出しにし、残り2件は罫線で区切った。内容は変えていない
 - **2回目体験**: 条件と導線が未確認のため載せていない（CONFIRM.md C-6）
 - **検収**: 375／390／430／1440px で、はみ出し0件・テキスト213要素の改行が完全一致
+
+## 7. 再修正（2026-12-21・「参考LPに合わせた再修正指示書」）
+
+§6 の独自デザインをやめ、studio-ivy-fujisawa（STUDIO IVY藤沢店）の実装をそのまま使う形に作り直した。
+
+- **方法**: 参考LPの `page.tsx` と `FaqAccordion.tsx` を複製し、色・文言・写真だけを差し替えた。
+  `config.ts` も参考LPの型（IvyConfig）と同じ並び。固定CTAは参考LPと同じ共通の `StickyFooterCTA`（旧 `StickyReserve.tsx` は削除）
+- **セクション順（参考LPと同じ）**: ヘッダー → オファー帯 → FV → お悩み → 体験レッスン（TRIAL LESSON）→ 月額料金
+  → メソッド（METHOD）→ 選ばれる5つの理由（REASON）→ 口コミ（VOICE）→ 体験の流れ（FLOW）→ FAQ → アクセス → 予約（RESERVATION）
+- **参考LPからの差分（5点だけ）**
+  1. ロゴ画像がないため、ヘッダーとフッターの店名を明朝の文字で組んだ（「E」だけブラウン）
+  2. 通常価格の打ち消し（指示書の「通常2,980円」）は出典が確認できないため出していない（CONFIRM.md A-5）。入会特典も出していない
+  3. メソッドの「向き合うお悩み」3枚は外し、指示書の訴求3点を下のリストに入れた
+  4. アクセスに Googleマップを足した（指示書 ⑪）
+  5. 予約リンクへの utm_* / fbclid の引き継ぎ（estudio2 の `ReserveTracker.tsx`）はそのまま
+- **外したもの**: 独立していた「専用マシン」「通いやすさ」「インストラクター」「グループとの違い」。
+  資格は理由02に1文、グループとの違いは理由01に1文で統合した
+- **料金の「1回あたり」**: 指示書どおり「月額÷回数」を載せ、計算方法を注記した（CONFIRM.md A-3）
+- **2回目体験**: 指示書でも「条件・予約方法を確認したうえで掲載」のため、料金ブロックとFAQの両方に載せていない（CONFIRM.md C-6）
+- **検収**: 375／390／430／1440px で、はみ出し0件・テキスト200要素の改行が完全一致。
+  見出しの文字サイズ（h1 22px・h2 22〜23px）とCTAの高さ（58px）は参考LPと同じ
+
