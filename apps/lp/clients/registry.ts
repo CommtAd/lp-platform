@@ -65,6 +65,7 @@ export const clientRegistry: Record<
   "swan-kariya-nisio": () => import("./swan-kariya-nisio/page"),
   "swan-sakuramachi": () => import("./swan-sakuramachi/page"),
   "eaglebase-gym": () => import("./eaglebase-gym/page"),
+  "estudio2": () => import("./estudio2/page"),
 };
 
 export const clientSlugs = Object.keys(clientRegistry);
@@ -173,4 +174,5 @@ export const clientMetaRegistry: Record<
   "swan-kariya-nisio": () => import("./swan-kariya-nisio/config"),
   "swan-sakuramachi": () => import("./swan-sakuramachi/config"),
   "eaglebase-gym": () => import("./eaglebase-gym/config"),
+  "estudio2": () => import("./estudio2/config"),
 };
