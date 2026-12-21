@@ -167,9 +167,9 @@ const config: SwanSakuramachiConfig = {
   status: "draft",
   ctaUrl: CTA_URL,
   meta: {
-    title: "Swan 桜町店｜女性専用・少人数マシンピラティス 60分体験0円",
+    title: "Swan 桜町店｜少人数マシンピラティス 60分体験0円",
     description:
-      "西尾市・桜町前駅徒歩5分、駐車場完備。女性専用の少人数セミパーソナルで、見た目痩せを目指すマシンピラティス。姿勢診断つき60分体験レッスンが通常2,200円→0円。1月31日まで新春キャンペーン実施中。",
+      "西尾市・桜町前駅徒歩5分、駐車場完備。少人数セミパーソナルで、見た目痩せを目指すマシンピラティス。姿勢診断つき60分体験レッスンが通常2,200円→0円。1月31日まで新春キャンペーン実施中。",
   },
 
   header: {
@@ -187,8 +187,8 @@ const config: SwanSakuramachiConfig = {
   },
 
   fv: {
-    catchTop: "桜町前駅 徒歩5分｜女性専用スタジオ",
-    catchLines: ["大人女性の見た目痩せを目指す", "少人数マシンピラティス"],
+    catchTop: "西尾市・桜町前駅 徒歩5分",
+    catchLines: ["大人の見た目痩せを目指す", "少人数マシンピラティス"],
     lead: "6名までのセミパーソナルレッスンで、\nトレーナーが姿勢やフォームを見ながら進めます。",
     hero: { placeholder: "少人数マシンピラティスのレッスン写真（全面）", src: `${ASSET}/hero.jpg`, position: "center 30%" },
     trial: {
@@ -205,7 +205,7 @@ const config: SwanSakuramachiConfig = {
       price: "9,900円",
       condition: "1年契約の場合",
     },
-    tags: ["女性専用", "6名までの少人数", "駐車場完備"],
+    tags: ["6名までの少人数", "更衣室完備", "駐車場完備"],
     notes: [
       TRIAL_NOTE,
       PLAN_NOTE,
@@ -216,7 +216,7 @@ const config: SwanSakuramachiConfig = {
   },
 
   stats: {
-    heading: "大人女性のためのピラティススタジオ",
+    heading: "大人のためのピラティススタジオ",
     items: [
       { pre: "Googleクチコミ評価", num: "4.8", unit: "点" },
       { pre: "Swanグループ全国", num: "24", unit: "店舗" },
@@ -308,7 +308,7 @@ const config: SwanSakuramachiConfig = {
     eyebrow: "METHOD",
     heading: "体重よりも、見た目。\n見た目痩せのピラティス",
     img: { placeholder: "リフォーマーでのレッスン写真（全身）", src: `${ASSET}/method.jpg`, height: 440, position: "center 60%" },
-    body: "生活習慣による背骨や骨盤の歪みは、見た目の崩れにつながります。Swanでは、マシンピラティスで背骨や骨盤の正しい使い方を覚え、筋肉や骨のバランスを整えながら、女性らしいきれいなボディラインを目指します。",
+    body: "生活習慣による背骨や骨盤の歪みは、見た目の崩れにつながります。Swanでは、マシンピラティスで背骨や骨盤の正しい使い方を覚え、筋肉や骨のバランスを整えながら、きれいなボディラインを目指します。",
     focusHeading: "こんなお悩みの方に",
     focus: [
       { title: "下腹ぽっこり", area: "お腹まわり" },
@@ -367,7 +367,7 @@ const config: SwanSakuramachiConfig = {
       {
         num: "05",
         img: { placeholder: "マシンが並ぶ広いスタジオの写真", src: `${ASSET}/reason-5.jpg`, position: "center 45%" },
-        title: "女性専用の開放的な空間\n駅からも車でも通いやすい",
+        title: "ゆとりのある開放的な空間\n駅からも車でも通いやすい",
         body: "マシンの間隔にゆとりがあり、自分の動きに集中しやすいスタジオです。更衣室も完備。桜町前駅から徒歩5分、駐車場もあります。",
       },
     ],
@@ -439,7 +439,7 @@ const config: SwanSakuramachiConfig = {
       },
       {
         q: "年齢制限はありますか？",
-        a: "ピラティスは年齢に関係なく行えるエクササイズです。どなたでもレッスンを受けていただけます（桜町店は女性専用です）。",
+        a: "ピラティスは年齢に関係なく行えるエクササイズです。どなたでもレッスンを受けていただけます。",
       },
       {
         q: "体験の持ち物を教えてください。",
