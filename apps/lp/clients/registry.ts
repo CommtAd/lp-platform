@@ -66,6 +66,8 @@ export const clientRegistry: Record<
   "swan-sakuramachi": () => import("./swan-sakuramachi/page"),
   "eaglebase-gym": () => import("./eaglebase-gym/page"),
   "estudio2": () => import("./estudio2/page"),
+  "masterpiece-rest": () => import("./masterpiece-rest/page"),
+  "masterpiece-rest-shindan": () => import("./masterpiece-rest-shindan/page"),
 };
 
 export const clientSlugs = Object.keys(clientRegistry);
@@ -100,6 +102,8 @@ export const clientThanksRegistry: Partial<
   "sakura-shinjuku-sanchome2": () => import("./sakura-shinjuku-sanchome2/thanks"),
   "sakura-shinjuku-sanchome3": () => import("./sakura-shinjuku-sanchome3/thanks"),
   "sakura-shinjuku-sanchome4": () => import("./sakura-shinjuku-sanchome4/thanks"),
+  "masterpiece-rest": () => import("./masterpiece-rest/thanks"),
+  "masterpiece-rest-shindan": () => import("./masterpiece-rest-shindan/thanks"),
 };
 
 interface ClientMeta {
@@ -175,4 +179,6 @@ export const clientMetaRegistry: Record<
   "swan-sakuramachi": () => import("./swan-sakuramachi/config"),
   "eaglebase-gym": () => import("./eaglebase-gym/config"),
   "estudio2": () => import("./estudio2/config"),
+  "masterpiece-rest": () => import("./masterpiece-rest/config"),
+  "masterpiece-rest-shindan": () => import("./masterpiece-rest-shindan/config"),
 };
