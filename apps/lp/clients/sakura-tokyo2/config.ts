@@ -37,6 +37,9 @@ import type { ClientStatus } from "@shared/index";
  *   - 横スワイプ（10枚）から縦長の1枚LPに作り替え。
  *   - クリスマス装飾を撤去。
  *   - MV直下に特典ブロック（offer）を追加。金額は料金セクションと同じ TRIAL / JOIN を参照する。
+ *   - 「東京22店舗の相互利用」を FV・選ばれる理由・店舗一覧・FAQ に追加（顧客からの修正依頼の文言どおり）。
+ *     公式サイト（top・/faq/・/price/・/terms/）には相互利用の記載も条件（対象プラン・回数・追加料金）も
+ *     無いため、条件は書き足していない。**条件があると判明したら、STORES_SHARED と FAQ の答えに足すこと。**
  */
 
 /** 画像・動画スロット。`src` が空ならプレースホルダが出る。 */
@@ -64,6 +67,8 @@ export interface SakuraSwipeConfig {
     kicker: string;
     catchLines: string[];
     lead: string;
+    /** 店舗の相互利用（チップ行の上に白地で強調して出す）。 */
+    stores: string;
     chips: string[];
     hero: Slot;
   };
@@ -160,6 +165,8 @@ export interface SakuraSwipeConfig {
     ctaText: string;
     ctaSub: string;
     studiosLabel: string;
+    /** 店舗一覧の見出し下に出す一言（相互利用の案内）。 */
+    studiosNote: string;
     studios: string;
     /** 近日オープンの店舗。無いときは省略すると行ごと出さない。 */
     upcoming?: string;
@@ -198,6 +205,12 @@ const TRIAL = { label: "体験レッスン60分", was: "5,500円", now: "0円" }
 const JOIN = { label: "体験後のご入会で 入会金", was: "33,000円", now: "0円" };
 const SOCKS = "＋ SAKURA専用ソックスをプレゼント";
 
+/**
+ * 店舗の相互利用（2026-12-21 の修正依頼）。依頼文の表記「東京22店舗 相互利用可能」をそのまま使う。
+ * 店舗数は TOKYO_STUDIOS と揃えること。
+ */
+const STORES_SHARED = "東京22店舗 相互利用可能";
+
 const config: SakuraSwipeConfig = {
   slug: "sakura-tokyo2",
   status: "draft",
@@ -234,7 +247,8 @@ const config: SakuraSwipeConfig = {
     kicker: "PERSONAL MACHINE PILATES",
     catchLines: ["姿勢が変わると、", "鏡を見るのが", "楽しみになる。"],
     lead: "あなたの身体だけを見る、\n女性専用・完全マンツーマンの60分。",
-    chips: ["東京都内22店舗", "女性専用", "完全マンツーマン"],
+    stores: STORES_SHARED,
+    chips: ["女性専用", "完全マンツーマン"],
     hero: { placeholder: "マンツーマンレッスン風景", src: `${IMG}/hero.jpg`, position: "44% center" },
   },
 
@@ -288,6 +302,11 @@ const config: SakuraSwipeConfig = {
     items: [
       { title: "理学療法士監修のメソッド", body: "ボディメイクの視点を加えた独自メソッド。" },
       { title: "結果を出すことに特化", body: "他スタジオで効果を感じなかった方からも高い評価。" },
+      /* 相互利用（2026-12-21 の修正依頼）。「通いやすい＝続けられる」として予約の取りやすさの前に置く。 */
+      {
+        title: "東京22店舗、どの店舗でも通える",
+        body: "自宅の近くでも、職場の近くでも。\n予定に合わせて選べるから、無理なく続く。",
+      },
       { title: "予約が取りやすい", body: "常に3週間先まで予約を開放。計画的に通えます。" },
     ],
     note: "※数値は公式サイト掲載の実績値です。",
@@ -364,6 +383,8 @@ const config: SakuraSwipeConfig = {
       { q: "運動経験がなくても大丈夫？", a: "会員様の80%が未経験から。丁寧にサポートします。" },
       { q: "持ち物は？", a: "体験時はウェア・靴下を無料貸出。手ぶらでOK。" },
       { q: "時間はどのくらい？", a: "お着替え・プランのご説明を含めて60分です。" },
+      /* 2026-12-21 の修正依頼の文言どおり。 */
+      { q: "入会した店舗以外でもレッスンを受けられますか？", a: "東京エリアの22店舗を相互利用いただけます。" },
     ],
   },
 
@@ -376,6 +397,7 @@ const config: SakuraSwipeConfig = {
     ctaText: "体験レッスンを予約する",
     ctaSub: "SAKURA公式の予約サイトへ移動します",
     studiosLabel: "東京都内の22店舗",
+    studiosNote: "下記22店舗を相互利用いただけます。\nライフスタイルに合わせて、通う店舗を自由に選べます。",
     studios: TOKYO_STUDIOS.join("／"),
   },
 
