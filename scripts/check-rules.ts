@@ -111,6 +111,9 @@ const FORM_EXEMPT = new Set<string>([
   // EAGLE BASE（複数店舗共用）のMeta広告用LP。予約は外部の予約ページで受ける想定で、ページ内フォームは持たない。
   // 予約URLは未定のため、config の ctaUrl は空（2026-12-21、ご依頼の記入欄「いったんCTAボタンのリンクは空きで」）。
   "eaglebase-gym",
+  // Pilates E-studio（参宮橋・女性専用）のMeta広告用LP。CTAはすべてSTORES予約の体験メニュー（980円）へ遷移（2026-12-21）。
+  // 予約URLは config の `ctaUrl` 1か所で管理。既存の `estudio`（パターンA・2回体験）とは別LP。
+  "estudio2",
 ]);
 
 function clientSlugs(): string[] {
