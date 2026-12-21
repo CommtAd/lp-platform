@@ -1,14 +1,17 @@
 import type { ClientStatus } from "@shared/index";
 
 /**
- * パーソナルマシンピラティス SAKURA — 東京エリアの広告集客LP（スワイプ版）。
+ * パーソナルマシンピラティス SAKURA — 東京エリアの広告集客LP（縦長の1枚LP）。
  *
- * 通常版 `sakura-tokyo/` とのABテスト用に、同じ内容・素材を「横スワイプで1枚ずつ読む」
- * 10枚のスライドに組み直したもの。予約導線（SAKURA公式の予約サイト）は通常版と同一。
+ * 通常版 `sakura-tokyo/` とのABテスト用に、同じ内容・素材を10のメッセージに絞って
+ * 組み直したもの。予約導線（SAKURA公式の予約サイト）は通常版と同一。
+ * 2026-12-21 までは「横スワイプで1枚ずつ読む」10枚のスライドだった。同じ10枚を
+ * 縦に並べた1枚LPに作り替えている（中身・順序は変えていない）。
  *
- * 目的は予約件数だけでなく**来店率・入会率**。そのため「0円」を前に出すのは料金スライド（08）
+ * 目的は予約件数だけでなく**来店率・入会率**。そのため「0円」を前に出すのは料金セクション（08）
  * と最後（10）だけにして、01〜07 で SAKURA とパーソナルの価値を先に伝える順序にしている。
  * 「無料」で釣った予約は来店しない・入会しない、を避けるための構成。
+ * → 2026-12-21 に修正依頼でMV直下に特典ブロック（offer）を追加したため、0円はMV直下にも出る。
  *
  * 掲載事実は通常版と同じく公式サイト（sakura-pilates.jp）の記載に基づく。出典は各ブロックに残す。
  * 2026-11-02 に公式サイトを再確認し、通常版から次の点を更新している:
@@ -22,13 +25,18 @@ import type { ClientStatus } from "@shared/index";
  *   - 期限を 12月31日（木）に（クリスマス版と同じ）。
  *   - 予約導線を reserve.commitad.com のSAKURA予約ページに（クリスマス版・通常版と同じ遷移先）。
  *   - 店舗一覧をクリスマス版と同じ東京都の22店舗に。近日オープンの行は全店開業済みのため削除。
- *   - 見た目にクリスマス装飾（雪・リボン・オーナメント・ツリー・プレゼント）を追加。
+ *   - 見た目にクリスマス装飾（雪・リボン・オーナメント・ツリー・プレゼント）を追加（12-21 に撤去）。
  *
  * 2026-12-17: 修正依頼を反映。
  *   - 06 を「記録 → 引き継ぎ → 3か月ごとの振り返り」に差し替え（SAKURAが一番大事にしている部分）。
  *   - 03 の先頭に「腰痛・肩こり」を追加（30代後半〜40代が自分のことだと感じる言葉で）。
  *   - 期限の表記を「〇月〇日までのご予約限定」から「年内のご予約で」に（煽り感を抑える）。
- *     期限は12/31のまま。**年明けに配信を続けるなら、この3箇所（meta・price・closing）を差し替えること。**
+ *     期限は12/31のまま。**年明けに配信を続けるなら、この4箇所（meta・offer・price・closing）を差し替えること。**
+ *
+ * 2026-12-21: 修正依頼を反映。
+ *   - 横スワイプ（10枚）から縦長の1枚LPに作り替え。
+ *   - クリスマス装飾を撤去。
+ *   - MV直下に特典ブロック（offer）を追加。金額は料金セクションと同じ TRIAL / JOIN を参照する。
  */
 
 /** 画像・動画スロット。`src` が空ならプレースホルダが出る。 */
@@ -48,8 +56,8 @@ export interface SakuraSwipeConfig {
 
   header: { brand: string; brandSub: string; ctaText: string };
 
-  /** スライド下部のナビに出す短い見出し。並び順はスライドと一致させること。 */
-  navLabels: string[];
+  /** 各セクションの短い見出し（読み上げ用の aria-label）。並び順はセクションと一致させること。 */
+  sectionLabels: string[];
 
   /** 01 ファーストビュー */
   fv: {
@@ -58,7 +66,16 @@ export interface SakuraSwipeConfig {
     lead: string;
     chips: string[];
     hero: Slot;
-    swipeHint: string;
+  };
+
+  /** MV直下の特典ブロック。金額は料金セクションと共通（TRIAL / JOIN）。 */
+  offer: {
+    /** 期限の一言（帯の上に出す）。 */
+    deadline: string;
+    heading: string;
+    items: { label: string; was: string; now: string }[];
+    extra: string;
+    ctaText: string;
   };
 
   /** 02 レッスン風景（動画） */
@@ -173,6 +190,14 @@ const TOKYO_STUDIOS = [
   "町屋", "亀戸", "練馬", "大泉学園", "成増", "成増ANNEX", "経堂", "三鷹", "白金高輪",
 ];
 
+/**
+ * 体験・入会金の特典。MV直下の特典ブロックと料金セクションの両方で使うため1か所に置く。
+ * 出典は price のコメントを参照。
+ */
+const TRIAL = { label: "体験レッスン60分", was: "5,500円", now: "0円" };
+const JOIN = { label: "体験後のご入会で 入会金", was: "33,000円", now: "0円" };
+const SOCKS = "＋ SAKURA専用ソックスをプレゼント";
+
 const config: SakuraSwipeConfig = {
   slug: "sakura-tokyo2",
   status: "draft",
@@ -190,8 +215,9 @@ const config: SakuraSwipeConfig = {
     ctaText: "体験予約",
   },
 
-  navLabels: [
+  sectionLabels: [
     "SAKURAについて",
+    "体験キャンペーン",
     "レッスン風景",
     "こんなお悩みに",
     "選ばれる理由",
@@ -210,7 +236,14 @@ const config: SakuraSwipeConfig = {
     lead: "あなたの身体だけを見る、\n女性専用・完全マンツーマンの60分。",
     chips: ["東京都内22店舗", "女性専用", "完全マンツーマン"],
     hero: { placeholder: "マンツーマンレッスン風景", src: `${IMG}/hero.jpg`, position: "44% center" },
-    swipeHint: "スワイプして読む",
+  },
+
+  offer: {
+    deadline: "年内のご予約で",
+    heading: "体験レッスンと入会金が0円",
+    items: [TRIAL, JOIN],
+    extra: SOCKS,
+    ctaText: "体験レッスンを予約する",
   },
 
   lesson: {
@@ -306,8 +339,8 @@ const config: SakuraSwipeConfig = {
     kicker: "PRICE",
     heading: "料金・キャンペーン",
     deadline: "年内のご予約で、どちらも0円",
-    trial: { label: "体験レッスン60分", was: "5,500円", now: "0円" },
-    join: { label: "体験後のご入会で 入会金", was: "33,000円", now: "0円", extra: "＋ SAKURA専用ソックスをプレゼント" },
+    trial: TRIAL,
+    join: { ...JOIN, extra: SOCKS },
     plans: [
       { name: "月4回コース", amount: "33,000", unit: "円/月", per: "1回 8,250円", badge: "人気" },
       { name: "月8回コース", amount: "63,800", unit: "円/月", per: "1回 7,975円" },
