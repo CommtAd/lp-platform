@@ -32,6 +32,7 @@ import {
   stickyProps,
 } from "./parts";
 import Diagnosis from "./Diagnosis";
+import DiagnosisGate from "./DiagnosisGate";
 import ReserveForm from "./ReserveForm";
 import config from "./config";
 
@@ -45,6 +46,7 @@ import config from "./config";
  * 診断結果のCTAは A→#form、B→#features、C→#choice。B・Cは予約を急がせず、説明を読んでから
  * 下の体験・フォームへ進む流れにしている。
  *
+ * 診断の結果が出るまで、診断より下（おすすめ〜フォーム）とスティッキーCTAは DiagnosisGate で隠す。
  * フォーム（LPForm）は ReserveForm.tsx が置く（診断結果を送信データに添えるため client component）。
  * セクション部品は `parts.tsx`、診断以外の文言は `content.ts`。
  */
@@ -110,36 +112,41 @@ export default function MasterpieceRestShindanPage() {
 
           <Diagnosis />
 
-          <RecommendSection />
-          <FeaturesSection />
-          <CompareSection />
-          <ChoiceSection />
-          <TrialSection ctaPosition="trial" />
-          <FormatSection />
-          <StudioSection slug={config.slug} />
+          {/* 診断の結果が出るまで、ここから下（フォームまで）は隠す。 */}
+          <DiagnosisGate>
+            <RecommendSection />
+            <FeaturesSection />
+            <CompareSection />
+            <ChoiceSection />
+            <TrialSection ctaPosition="trial" />
+            <FormatSection />
+            <StudioSection slug={config.slug} />
 
-          <ClosingHead>
-            <a
-              href="#diagnosis"
-              style={{ display: "block", marginTop: 18, textAlign: "center", fontSize: 13.5, color: WHITE, textDecoration: "underline", textUnderlineOffset: 3 }}
-            >
-              診断結果をもう一度見る
-            </a>
-          </ClosingHead>
-          <FormFrame slug={config.slug}>
-            <ReserveForm
-              clientSlug={config.slug}
-              fields={config.form.fields}
-              thanksHref={`/${config.slug}/thanks`}
-              {...formProps}
-            />
-          </FormFrame>
+            <ClosingHead>
+              <a
+                href="#diagnosis"
+                style={{ display: "block", marginTop: 18, textAlign: "center", fontSize: 13.5, color: WHITE, textDecoration: "underline", textUnderlineOffset: 3 }}
+              >
+                診断結果をもう一度見る
+              </a>
+            </ClosingHead>
+            <FormFrame slug={config.slug}>
+              <ReserveForm
+                clientSlug={config.slug}
+                fields={config.form.fields}
+                thanksHref={`/${config.slug}/thanks`}
+                {...formProps}
+              />
+            </FormFrame>
+          </DiagnosisGate>
 
           <Footer />
         </LPCanvas>
       </div>
 
-      <StickyFooterCTA {...stickyProps} showAfter={2200} offers={[<StickyOffer key="o" />]} />
+      <DiagnosisGate keepMounted={false}>
+        <StickyFooterCTA {...stickyProps} showAfter={2200} offers={[<StickyOffer key="o" />]} />
+      </DiagnosisGate>
     </LPShell>
   );
 }
