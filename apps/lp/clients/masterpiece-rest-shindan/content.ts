@@ -1,19 +1,12 @@
-import type { ClientStatus } from "@shared/index";
 import type { LPFormField } from "@/components/LPForm";
 
 /**
- * Masterpiece ReST（名古屋駅）— Meta広告用LP（既存LPのリニューアル版）。
+ * Masterpiece ReST アンケート型LP — 診断以外の訴求・店舗情報・フォーム項目。
+ * 診断の質問・結果・FVは `config.ts`。出典は brief.md、未確認は CONFIRM.md。
  *
- * 旧LP（画像スタック・別システム）: https://pilates.commitad.com/masterpiece-rest/01/
- * 旧LPは上書きしない。このLPは新しいURL（/masterpiece-rest）で並行して配信する。
- *
- * このファイルの `content` は、アンケート型LP（`masterpiece-rest-shindan`）と共有している。
- * 2本はMeta広告のABテスト用なので、診断以外の訴求・料金・店舗情報は同じでなければならない。
- * 文言を変えるときは両方のLPの見た目を確認すること。出典は brief.md、未確認は CONFIRM.md。
- *
- * 画像は `public/clients/masterpiece-rest/` に置き、2本のLPで共有する。
+ * 旧LP（画像スタック・別システム）: https://pilates.commitad.com/masterpiece-rest/01/ は上書きしない。
  */
-const ASSET = "/clients/masterpiece-rest";
+const ASSET = "/clients/masterpiece-rest-shindan";
 
 /** 旧LPの希望時間（9:00〜20:00 の1時間刻み）。営業時間 9:00〜21:00、最終レッスン枠 20:00〜。 */
 const hourOptions = [
@@ -39,7 +32,7 @@ export const formFields: LPFormField[] = [
   { name: "message", label: "ご質問・ご相談内容", type: "textarea", rows: 4, optionalTag: "任意", placeholder: "気になっている身体のこと、ご質問などがあればご記入ください。" },
 ];
 
-/** 2本のLPで共有する訴求・店舗情報。 */
+/** 診断以外のセクションの訴求・店舗情報。 */
 export const content = {
   asset: ASSET,
   logo: `${ASSET}/logo.png`,
@@ -84,19 +77,6 @@ export const content = {
       "少人数で丁寧に指導を受けたい",
       "運動が苦手でも身体を動かす習慣をつくりたい",
       "一時的ではなく、継続して身体を整えていきたい",
-    ],
-  },
-
-  /** 悩み（指示書 3. 主な悩み）。リニューアル版のFV直下で使う。 */
-  worries: {
-    heading: "こんなお悩みはありませんか？",
-    items: [
-      "猫背・巻き肩・反り腰など、姿勢が気になる",
-      "デスクワークで、身体が疲れやすく動かしづらい",
-      "身体が硬くなってきた、体力が落ちてきた",
-      "整体やマッサージに通っているが、身体の使い方も見直したい",
-      "自分に合った運動方法が分からない",
-      "大人数ではなく、少人数で丁寧に見てもらいたい",
     ],
   },
 
@@ -228,23 +208,3 @@ export const content = {
       "ご入力いただいた情報は、体験のご案内にのみ使用します。\n当スタジオは女性専用です。",
   },
 };
-
-const config = {
-  slug: "masterpiece-rest",
-  status: "draft" as ClientStatus,
-  meta: {
-    title: "Masterpiece ReST｜90分体験 1,000円｜名古屋駅の少人数ピラティス",
-    description:
-      "名古屋駅徒歩1分、女性専用・少人数×スクール制のピラティススタジオ。姿勢や身体の使い方を見直したい方へ。マンツーマン＋Posturemake®リカバリー整体の90分体験 1,000円（税込）。",
-    ogpImage: `${ASSET}/fv.jpg`,
-  },
-  fv: {
-    image: { src: `${ASSET}/fv.jpg`, alt: "インストラクターが姿勢を確認しながら指導する様子" },
-    kicker: "姿勢や身体の使い方を、見直したい方へ",
-    title: "身体の整え方を、\n一人ひとりに合わせて。",
-    body: "Masterpiece ReSTは、姿勢づくりに特化した独自メソッド「ポスチャーメイク®」と少人数×スクール制のレッスンで、身体を整える習慣づくりをサポートするピラティススタジオです。",
-  },
-  form: { fields: formFields },
-};
-
-export default config;

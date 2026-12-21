@@ -1,4 +1,4 @@
-/** Masterpiece ReST の2本のLPで共有する色・書体（client component からも読めるよう parts.tsx から分離）。 */
+/** Masterpiece ReST LPの色・書体（client component からも読めるよう parts.tsx から分離）。 */
 
 export const NAVY = "#0A0B36"; // ロゴの紺（白地で約17:1）
 export const NAVY_2 = "#1E2150"; // 紺の面の中の区切り

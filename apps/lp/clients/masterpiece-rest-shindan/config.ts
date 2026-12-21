@@ -1,12 +1,11 @@
 import type { ClientStatus } from "@shared/index";
-import { formFields } from "../masterpiece-rest/config";
+import { formFields } from "./content";
 
 /**
- * Masterpiece ReST — アンケート型LP（YES／NO診断・ABテストのB）。
+ * Masterpiece ReST — アンケート型LP（YES／NO診断）。
  *
- * 診断以外の訴求・店舗情報・フォーム項目は `masterpiece-rest/config.ts` の `content` と共有している
- * （ABテストで差を出すのは診断の有無だけにするため）。部品は `masterpiece-rest/parts.tsx`。
- * 画像も `public/clients/masterpiece-rest/` を共有する。
+ * このファイルは診断の質問・結果とFV。診断以外の訴求・店舗情報・フォーム項目は `content.ts`、
+ * セクション部品は `parts.tsx`。画像は `public/clients/masterpiece-rest-shindan/`。
  *
  * 導線: 診断開始 → 質問に回答 → 診断結果 → サービス説明 → 体験予約（指示書 10）。
  * 結果は3種類（A/B/C）で、どの回答でも「おすすめ」にはしない（指示書 5-B・7）。
@@ -95,12 +94,12 @@ const config = {
     title: "あなたに合ったスタジオ診断｜Masterpiece ReST（名古屋駅）",
     description:
       "その身体の悩み、どんな方法で整えますか？YES／NOで答えるだけのスタジオ診断（無料）。名古屋駅徒歩1分、女性専用・少人数×スクール制のピラティススタジオ Masterpiece ReST。90分体験 1,000円（税込）。",
-    ogpImage: "/clients/masterpiece-rest/fv.jpg",
+    ogpImage: "/clients/masterpiece-rest-shindan/fv.jpg",
   },
   fv: {
     title: "その身体の悩み、\nどんな方法で整えますか？",
     sub: "姿勢や身体の使い方を見直したい方へ。\nあなたに合った身体の整え方をチェック。",
-    image: { src: "/clients/masterpiece-rest/group-3.jpg", alt: "インストラクターと一緒にリフォーマーで身体を動かす様子" },
+    image: { src: "/clients/masterpiece-rest-shindan/group-3.jpg", alt: "インストラクターと一緒にリフォーマーで身体を動かす様子" },
     diagnosisTitle: "YES／NOでわかる！\nあなたに合ったスタジオ診断",
     button: "無料で相性をチェックする",
     freeNote: "※無料なのは診断です。90分体験の料金は1,000円（税込）です。",

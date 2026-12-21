@@ -6,11 +6,11 @@
 
 | slug | 役割 | URL（公開後） |
 |---|---|---|
-| `masterpiece-rest` | A. 既存LPのリニューアル版 | https://fitness-lp.commitad.com/masterpiece-rest |
-| `masterpiece-rest-shindan` | B. アンケート型LP（YES／NO診断） | https://fitness-lp.commitad.com/masterpiece-rest-shindan |
+| `masterpiece-rest-shindan` | アンケート型LP（YES／NO診断） | https://fitness-lp.commitad.com/masterpiece-rest-shindan |
 
 - 旧LP https://pilates.commitad.com/masterpiece-rest/01/ は別システム（画像スタック＋thanks.php）。**上書きしていない。**
-- 2本はMeta広告のABテスト用。診断以外の訴求・料金・店舗情報・フォームは共通（`config.ts` の `content`、`parts.tsx`）。
+- 指示書A（既存LPのリニューアル版 `masterpiece-rest`）は一旦見送り（2026-12-21 指示）。診断LPのみ制作。
+- 診断の質問・結果・FVは `config.ts`、それ以外の訴求・店舗情報・フォーム項目は `content.ts`、部品は `parts.tsx`。
 
 ## 文言・情報の出典
 

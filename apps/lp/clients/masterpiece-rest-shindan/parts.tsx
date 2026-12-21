@@ -1,11 +1,10 @@
 import type { CSSProperties, ReactNode } from "react";
 import ImageSlot from "@/components/ImageSlot";
 import TelLink from "./TelLink";
-import { content as c } from "./config";
+import { content as c } from "./content";
 
 /**
- * Masterpiece ReST の2本のLP（`masterpiece-rest` / `masterpiece-rest-shindan`）で共有する部品。
- * ABテストで「診断の有無」以外の差を出さないため、同じセクションを同じ部品で組む。
+ * Masterpiece ReST アンケート型LPのセクション部品（診断以外）。文言は `content.ts`。
  *
  * デザインの基準（指示書 9）:
  *   - 配色は公式HP・旧LPのネイビー × ゴールド × 白。ゴールドは線と小さな強調だけに使い、
@@ -141,21 +140,6 @@ export function TrialPrice({ size = "large" }: { size?: "large" | "small" }) {
   );
 }
 
-/** 紺地の体験オファー面（FV・最終CTAで使う）。 */
-export function OfferPanel({ cta, children }: { cta: string; children?: ReactNode }) {
-  return (
-    <div style={{ background: NAVY, padding: `26px ${PAD}px 28px`, color: WHITE, textAlign: "center" }}>
-      <TrialPrice />
-      <p style={{ margin: "12px 0 0", fontSize: 14.5, fontWeight: 700, letterSpacing: "0.02em" }}>{c.trial.detail}</p>
-      <CtaButton href="#form" label={c.cta} cta={cta} style={{ marginTop: 20 }} />
-      <p style={{ margin: "14px 0 0", fontSize: 12.5, lineHeight: 1.8, color: "rgba(255,255,255,0.82)", textAlign: "left" }}>
-        ※{c.trial.formatNote}
-      </p>
-      {children}
-    </div>
-  );
-}
-
 /* ── header / footer ─────────────────────────────────────────── */
 
 export function Header() {
@@ -251,20 +235,6 @@ function CheckList({ items, bg = WHITE }: { items: string[]; bg?: string }) {
         </li>
       ))}
     </ul>
-  );
-}
-
-export function WorriesSection() {
-  return (
-    <Section bg={IVORY}>
-      <Heading>{c.worries.heading}</Heading>
-      <CheckList items={c.worries.items} bg={IVORY} />
-      <Lead>
-        どれかひとつでも当てはまる方は、運動の量よりも先に、
-        <strong style={{ color: NAVY }}>姿勢や身体の使い方</strong>
-        から見直してみませんか。
-      </Lead>
-    </Section>
   );
 }
 

@@ -1,9 +1,9 @@
-# Masterpiece ReST LP（masterpiece-rest / masterpiece-rest-shindan）— 公開前の確認事項（2026-12-21）
+# Masterpiece ReST 診断LP（masterpiece-rest-shindan）— 公開前の確認事項（2026-12-21）
 
 ## A. 決まらないと公開できない
 
 1. **ダッシュボードの枠（slug）**
-   `masterpiece-rest` と `masterpiece-rest-shindan` の2枠が未登録。業種は `fitness`。
+   `masterpiece-rest-shindan` の枠が未登録。業種は `fitness`。
    登録時に Meta Pixel（旧LPは `750947227103508`）・GTM・通知先メールを設定する。
    枠が無いと、ページは表示されてもタグが注入されず、フォームの通知も届かない。
 2. **体験料金の条件**（指示書 4「正式情報を確認して反映」）
@@ -34,8 +34,8 @@
    体験セクションはマンツーマン指導の写真で代用した。整体の写真があれば差し替えたい。
 3. **動画素材（12本）** — マンツーマン指導の様子がある。ページ速度を優先して今回は使っていない。
 
-## D. 計測（ABテスト）
+## D. 計測
 
-- 予約完了（CV）は2本とも `Lead`（ダッシュボードの meta_cv_event）。診断完了は `DiagnosisComplete`（カスタムイベント）で別扱い。
+- 予約完了（CV）は `Lead`（ダッシュボードの meta_cv_event）。診断完了は `DiagnosisComplete`（カスタムイベント）で別扱い。
 - `fitness-lp.commitad.com` は多数のLPでドメインを共有しているため、`DiagnosisComplete` を最適化イベントに使うなら集約イベント測定の枠を確認する。
 - GTM側で `diagnosis_complete` / `trial_reservation_complete` をGA4へ送るトリガーが必要（未設定）。

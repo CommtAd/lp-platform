@@ -2,11 +2,11 @@ import LPShell from "@/components/LPShell";
 import LPCanvas from "@/components/LPCanvas";
 import type { ClientStatus } from "@shared/index";
 import ReservationTracker from "./ReservationTracker";
-import { content as c } from "./config";
+import { content as c } from "./content";
 import { BODY, Footer, GOTHIC, Header, INK, IVORY, LINE, MINCHO, NAVY, PAGE_BG, WHITE, nl } from "./parts";
 import TelLink from "./TelLink";
 
-/** 2本のLPで共有するサンクスページ。 */
+/** サンクスページ（体験予約完了）。 */
 export default function ThanksView({ slug, title, status }: { slug: string; title: string; status: ClientStatus }) {
   const s = c.studio;
   return (

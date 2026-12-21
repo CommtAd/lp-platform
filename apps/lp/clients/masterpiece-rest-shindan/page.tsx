@@ -2,7 +2,7 @@ import LPShell from "@/components/LPShell";
 import LPCanvas from "@/components/LPCanvas";
 import ImageSlot from "@/components/ImageSlot";
 import StickyFooterCTA from "@/components/StickyFooterCTA";
-import { content as c } from "../masterpiece-rest/config";
+import { content as c } from "./content";
 import {
   BODY,
   ChoiceSection,
@@ -30,13 +30,13 @@ import {
   formProps,
   nl,
   stickyProps,
-} from "../masterpiece-rest/parts";
+} from "./parts";
 import Diagnosis from "./Diagnosis";
 import ReserveForm from "./ReserveForm";
 import config from "./config";
 
 /**
- * Masterpiece ReST — アンケート型LP（YES／NO診断・ABテストのB）。
+ * Masterpiece ReST — アンケート型LP（YES／NO診断）。
  *
  * 「興味を持つ → 自分に合っているか判断する → サービス内容を理解する → 体験予約する」（指示書 13）。
  * 構成: FV（診断への誘導＋90分体験）→ 診断 → こんな方におすすめ → 特徴(#features)
@@ -46,7 +46,7 @@ import config from "./config";
  * 下の体験・フォームへ進む流れにしている。
  *
  * フォーム（LPForm）は ReserveForm.tsx が置く（診断結果を送信データに添えるため client component）。
- * セクション部品は `../masterpiece-rest/parts.tsx`（リニューアル版と共有）。
+ * セクション部品は `parts.tsx`、診断以外の文言は `content.ts`。
  */
 export default function MasterpieceRestShindanPage() {
   return (

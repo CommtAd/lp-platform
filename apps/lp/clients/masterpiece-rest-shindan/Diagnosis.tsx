@@ -13,7 +13,7 @@ import {
   NAVY,
   WHITE,
   BODY,
-} from "../masterpiece-rest/tokens";
+} from "./tokens";
 import {
   MAX_QUESTIONS,
   questions,

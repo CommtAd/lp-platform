@@ -1,4 +1,4 @@
-import ThanksView from "../masterpiece-rest/ThanksView";
+import ThanksView from "./ThanksView";
 import config from "./config";
 
 /** /masterpiece-rest-shindan/thanks — 体験予約完了（診断結果は ReservationTracker が添える）。 */
