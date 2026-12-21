@@ -16,7 +16,7 @@ interface FaqAccordionProps {
 
 /**
  * 罫線で区切るアコーディオン（studio-ivy-fujisawa の FaqAccordion をフラットにしたもの）。
- * カード・影・丸バッジは使わず、1px の罫線と明朝の「Q」だけで組む。最初の1問だけ開いておく。
+ * カード・影・丸バッジは使わず、1px の罫線とセリフ体の「Q」だけで組む。最初の1問だけ開いておく。
  */
 export default function FaqAccordion({ items, accent, ink, dim, line }: FaqAccordionProps) {
   const [open, setOpen] = useState<number>(0);
@@ -36,7 +36,7 @@ export default function FaqAccordion({ items, accent, ink, dim, line }: FaqAccor
                 display: "flex",
                 alignItems: "flex-start",
                 gap: 12,
-                padding: "17px 2px",
+                padding: "18px 2px",
                 background: "transparent",
                 border: "none",
                 cursor: "pointer",
@@ -46,10 +46,10 @@ export default function FaqAccordion({ items, accent, ink, dim, line }: FaqAccor
               <span
                 style={{
                   flexShrink: 0,
-                  fontFamily: "'Shippori Mincho', serif",
-                  fontSize: 17,
+                  fontFamily: "'Cormorant Garamond', 'Noto Serif JP', serif",
+                  fontSize: 22,
                   fontWeight: 600,
-                  lineHeight: 1.3,
+                  lineHeight: 1.1,
                   color: accent,
                 }}
               >
@@ -58,26 +58,26 @@ export default function FaqAccordion({ items, accent, ink, dim, line }: FaqAccor
               <span
                 style={{
                   flex: 1,
-                  fontFamily: "'Zen Kaku Gothic New', sans-serif",
-                  fontSize: 14,
+                  fontFamily: "'Noto Sans JP', sans-serif",
+                  fontSize: 15,
                   fontWeight: 700,
-                  lineHeight: 1.6,
+                  lineHeight: 1.7,
                   color: ink,
                 }}
               >
                 {item.q}
               </span>
-              <span style={{ flexShrink: 0, fontSize: 18, lineHeight: 1.2, color: accent }}>{isOpen ? "−" : "+"}</span>
+              <span aria-hidden style={{ flexShrink: 0, fontSize: 20, lineHeight: 1.2, color: accent }}>{isOpen ? "−" : "+"}</span>
             </button>
             {isOpen && (
               <div style={{ display: "flex", gap: 12, padding: "0 2px 18px" }}>
                 <span
                   style={{
                     flexShrink: 0,
-                    fontFamily: "'Shippori Mincho', serif",
-                    fontSize: 17,
+                    fontFamily: "'Cormorant Garamond', 'Noto Serif JP', serif",
+                    fontSize: 22,
                     fontWeight: 600,
-                    lineHeight: 1.3,
+                    lineHeight: 1.1,
                     color: dim,
                   }}
                 >
@@ -86,8 +86,8 @@ export default function FaqAccordion({ items, accent, ink, dim, line }: FaqAccor
                 <p
                   style={{
                     margin: 0,
-                    fontFamily: "'Zen Kaku Gothic New', sans-serif",
-                    fontSize: 13,
+                    fontFamily: "'Noto Sans JP', sans-serif",
+                    fontSize: 14.5,
                     lineHeight: 1.9,
                     color: dim,
                   }}

@@ -6,6 +6,8 @@ interface StickyReserveProps {
   href: string;
   label: string;
   value: string;
+  /** 価格の後ろに小さく付ける表記（税込など）。 */
+  sub?: string;
   buttonText: string;
   /** この位置(px)までスクロールしたら出す。 */
   showAfter: number;
@@ -19,7 +21,7 @@ interface StickyReserveProps {
  * 角の立ったボタンで統一しているこのLPでは、同じ役割の部品を1段の帯として持つ。
  * 計測は ReserveTracker が拾う（data-cta が無いリンクは "sticky" として送られる）。
  */
-export default function StickyReserve({ href, label, value, buttonText, showAfter, hideAt, colors }: StickyReserveProps) {
+export default function StickyReserve({ href, label, value, sub, buttonText, showAfter, hideAt, colors }: StickyReserveProps) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -36,7 +38,7 @@ export default function StickyReserve({ href, label, value, buttonText, showAfte
   // 帯の高さぶん、ページ末尾に余白を確保する。
   useEffect(() => {
     const prev = document.body.style.paddingBottom;
-    document.body.style.paddingBottom = "76px";
+    document.body.style.paddingBottom = "80px";
     return () => {
       document.body.style.paddingBottom = prev;
     };
@@ -65,16 +67,18 @@ export default function StickyReserve({ href, label, value, buttonText, showAfte
           maxWidth: 480,
           display: "flex",
           alignItems: "center",
-          gap: 12,
+          gap: 10,
           padding: "10px 12px calc(10px + env(safe-area-inset-bottom))",
           background: colors.bg,
           borderTop: `1px solid ${colors.line}`,
-          boxShadow: "0 -4px 14px rgba(34,27,29,0.08)",
         }}
       >
         <div style={{ flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center", lineHeight: 1.2 }}>
           <span style={{ fontSize: 10.5, color: colors.dim, whiteSpace: "nowrap" }}>{label}</span>
-          <span style={{ fontFamily: "'Shippori Mincho', serif", fontSize: 21, fontWeight: 600, color: colors.accent, whiteSpace: "nowrap" }}>{value}</span>
+          <span style={{ display: "flex", alignItems: "baseline", whiteSpace: "nowrap" }}>
+            <span style={{ fontFamily: "'Cormorant Garamond', 'Noto Serif JP', serif", fontSize: 26, fontWeight: 600, lineHeight: 1, color: colors.accent, fontVariantNumeric: "lining-nums" }}>{value}</span>
+            {sub && <span style={{ fontSize: 9.5, color: colors.dim, marginLeft: 1 }}>{sub}</span>}
+          </span>
         </div>
         <a
           href={href}
@@ -87,15 +91,15 @@ export default function StickyReserve({ href, label, value, buttonText, showAfte
             alignItems: "center",
             justifyContent: "center",
             gap: 8,
-            height: 52,
+            height: 56,
             background: colors.button,
             color: colors.buttonText,
             textDecoration: "none",
-            fontFamily: "'Zen Kaku Gothic New', sans-serif",
-            fontSize: 15,
+            fontFamily: "'Noto Sans JP', sans-serif",
+            fontSize: 14.5,
             fontWeight: 700,
-            letterSpacing: "0.06em",
-            borderRadius: 2,
+            letterSpacing: "0.04em",
+            borderRadius: 3,
             whiteSpace: "nowrap",
           }}
         >
