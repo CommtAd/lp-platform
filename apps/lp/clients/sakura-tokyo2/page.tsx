@@ -225,7 +225,23 @@ function SectionFv() {
         <p style={{ margin: "14px 0 0", fontSize: 14, lineHeight: 1.75, letterSpacing: "0.04em" }}>
           {nl(f.lead)}
         </p>
-        <div style={{ display: "flex", gap: 6, marginTop: 16 }}>
+        {/* 店舗の相互利用。チップより一段強く見せるため白地・墨文字で1行に置く。 */}
+        <div
+          style={{
+            display: "inline-block",
+            marginTop: 16,
+            padding: "6px 12px",
+            background: "#FFFFFF",
+            borderRadius: 4,
+            color: SUMI,
+            fontSize: 13.5,
+            fontWeight: 700,
+            letterSpacing: "0.06em",
+          }}
+        >
+          {f.stores}
+        </div>
+        <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
           {f.chips.map((chip) => (
             <span
               key={chip}
@@ -438,7 +454,7 @@ function SectionReasons() {
               </span>
               <div>
                 <div style={{ fontSize: 14.5, fontWeight: 700, color: SUMI, lineHeight: 1.45 }}>{item.title}</div>
-                <div style={{ marginTop: 2, fontSize: 12, color: BODY, lineHeight: 1.6 }}>{item.body}</div>
+                <div style={{ marginTop: 2, fontSize: 12, color: BODY, lineHeight: 1.6 }}>{nl(item.body)}</div>
               </div>
             </li>
           ))}
@@ -740,6 +756,9 @@ function SectionClosing() {
         <Cta text={c.ctaText} sub={c.ctaSub} height={56} />
         <div style={{ marginTop: 12, padding: "9px 12px", background: KINARI_DEEP, borderRadius: 6 }}>
           <div style={{ fontSize: 11, fontWeight: 700, color: SUMI }}>{c.studiosLabel}</div>
+          <p style={{ margin: "3px 0 0", fontSize: 11, fontWeight: 700, lineHeight: 1.6, color: SAKURA_DEEP }}>
+            {nl(c.studiosNote)}
+          </p>
           <p style={{ margin: "3px 0 0", fontSize: 10.5, lineHeight: 1.6, color: BODY }}>{c.studios}</p>
           {c.upcoming && (
             <p style={{ margin: "3px 0 0", fontSize: 10, lineHeight: 1.5, color: MUTED }}>{c.upcoming}</p>
