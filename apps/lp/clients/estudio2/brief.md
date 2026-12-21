@@ -49,30 +49,56 @@
 - **固定CTA**: 共通の `StickyFooterCTA` はピル型ボタン＋光るアニメーションのため、同じ役割の `StickyReserve.tsx` を角のあるボタンで持った
 - **計測**: `ReserveTracker.tsx` で予約リンクのクリックを `reserve_click`（dataLayer）／`ReserveClick`（fbq trackCustom）として送る。Pixel・GTM本体はLPShellがダッシュボード設定から注入（LP側に直書きなし）。UTMと fbclid は遷移先URLに付けて渡す
 
-## 4. 配色（公式HPの実測値から）
+## 4. 配色と書体（2026-12-21 デザイン修正指示書 §3④の推奨値に変更）
 
-| 定数 | 値 | 元にしたHPの色 | 用途 |
-|---|---|---|---|
-| IVORY | `#F6F1EA` | 地色そのまま | 地 |
-| SAND | `#EFE7DC` | 淡い面そのまま | 体験・料金の地 |
-| DARK | `#221B1D` | 濃色の面そのまま | 帯・比較セクション・フッター |
-| BROWN | `#703F35` | ボタンの色そのまま | CTA・価格・強調（白地で約9:1） |
-| ROSE | `#B98B7D` | 英字・アクセントそのまま | 番号・装飾（小さい文字には使わない） |
-| ROSE_TX | `#946656` | ROSEを濃く | 小さな英字・ラベル |
-| BLUSH | `#E4CFC5` | 淡いローズそのまま | 比較表の見出し |
+| 定数 | 値 | 用途 |
+|---|---|---|
+| IVORY | `#F7F3ED` | 基本の地 |
+| BEIGE | `#E8DFD2` | お悩み・通いやすさの地 |
+| BROWN | `#884B35` | CTA・価格・強調、体験料金セクションの地 |
+| DARK | `#49372E` | POINT03の帯・料金表の見出し・フッター |
+| WHITE | `#FFFFFF` | 区切りの地 |
+| TEXT | `#333333` | 本文 |
+| DIM | `#6B5F57` | 補足・注記 |
 
-書体は公式HPと同じ Shippori Mincho（見出し）＋ Zen Kaku Gothic New（本文）。角丸はHPのボタンと同じ 2px。
+書体は見出し Noto Serif JP、本文 Noto Sans JP、数字と英字 Cormorant Garamond（`lining-nums` で数字の高さを揃える）。
+角丸はボタンだけ 3px。カード・影・ピル型・装飾のグラデーションは使わない（写真に文字を載せる2か所の暗幕だけ例外）。
 
-## 5. 写真の割り当て（すべて顧客の撮影素材。既存 `estudio` で使用中の写真をWebP化）
+## 5. 写真の割り当て（すべて顧客の撮影素材。1枚につき1か所）
 
 | 枠 | ファイル | 元ファイル（public/clients/estudio/） |
 |---|---|---|
 | FV | hero.webp | hero.jpg |
 | お悩み | worry.webp | worry-3.jpg |
-| 体験 | trial-counseling.webp / trial-lesson.webp | offer-counseling.jpg / offer-machine.jpg |
-| マシンピラティス | method.webp | reason-2.jpg |
-| 理由01〜05 | private / instructor / custom / machines / access-walk.webp | about / trainer / reason-3 / reason-1 / scene-1.jpg |
-| グループとの違い | form-check.webp | worry-1.jpg |
-| アクセス | studio.webp | store.jpg |
+| POINT01 | method.webp | reason-2.jpg |
+| POINT02 | form-check.webp | worry-1.jpg |
+| POINT03 | private.webp | about.jpg |
+| マシン（全景） | studio.webp | store.jpg |
+| マシン（リフォーマー） | reformer.webp | reason-1.jpg を切り出し |
+| マシン（キャデラック） | cadillac.webp | scene-2.jpg |
+| マシン（チェア） | custom.webp | reason-3.jpg |
+| 通いやすさ | access-walk.webp | scene-1.jpg |
+| インストラクター | instructor.webp | trainer.jpg |
+| 体験料金 | trial-counseling.webp | offer-counseling.jpg |
 | 最終CTA | final.webp | scene-3.jpg |
 | OGP | ogp.jpg（1200×628） | hero.jpg を切り出し |
+
+旧版の trial-lesson.webp（offer-machine.jpg）と machines.webp（reason-1.jpg の全体）は、
+リフォーマーの切り出しと重なるため削除した。
+
+## 6. デザイン修正（2026-12-21・修正指示書「AI感をなくす」）
+
+構成・素材・機能（予約URL・計測・固定CTA）はそのままに、レイアウト・文字組み・写真の置き方を組み直した。
+
+- **セクション順**: ヘッダー → FV（写真＋キャッチ → 体験料金とCTA → サブコピーと訴求4点）→ お悩み → 3つの特長
+  → 専用マシン → 通いやすさ → インストラクター → グループとの違い → 体験料金（ブラウン地）→ お客様の声
+  → 料金表 → FAQ → スタジオ案内 → 最終CTA。指示書で独立させた「マシン」「通いやすさ」を新設し、旧「5つの理由」は3つの特長に統合
+- **写真の置き方をセクションごとに変えた**: 全面（POINT01・マシン全景）／右寄せ（お悩み・POINT02）／左寄せ（通いやすさ）／
+  文字を重ねる（FV・POINT02・最終CTA）／縦組みの名前と組む（インストラクター）
+- **FV**: 375px幅の初期表示に「何のサービスか（キャッチと前置き）」「場所（ヘッダーの参宮橋駅徒歩1分）」「料金（980円）」とCTAが入る
+- **マシン名**: 写真から判断した（リフォーマー・キャデラック・チェア）。4種類目は写真がないため名前を出さず「このほかの専用マシンも」と書いた（CONFIRM.md B-11）
+- **インストラクター**: 公式HPの紹介文をそのまま使用。インタビュー風のコメントは作っていない
+- **グループとの違い**: 指導方法・レッスン内容・フォームの確認の3項目に絞った
+- **お客様の声**: 1件目を大きな引用見出しにし、残り2件は罫線で区切った。内容は変えていない
+- **2回目体験**: 条件と導線が未確認のため載せていない（CONFIRM.md C-6）
+- **検収**: 375／390／430／1440px で、はみ出し0件・テキスト213要素の改行が完全一致
