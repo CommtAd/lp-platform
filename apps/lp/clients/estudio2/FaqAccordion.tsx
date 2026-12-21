@@ -4,29 +4,32 @@ import { useState } from "react";
 
 interface FaqAccordionProps {
   items: { q: string; a: string }[];
-  /** Q の文字・開閉記号の色。 */
+  /** Qバッジ・開閉記号・質問文の色。 */
   accent: string;
-  /** 質問文の色。 */
-  ink: string;
   /** 回答文の色。 */
   dim: string;
-  /** 区切り線の色。 */
+  /** カードの枠線の色。 */
   line: string;
 }
 
-/**
- * 罫線で区切るアコーディオン（studio-ivy-fujisawa の FaqAccordion をフラットにしたもの）。
- * カード・影・丸バッジは使わず、1px の罫線とセリフ体の「Q」だけで組む。最初の1問だけ開いておく。
- */
-export default function FaqAccordion({ items, accent, ink, dim, line }: FaqAccordionProps) {
+/** 淡い地に置く白いアコーディオン。最初の1問だけ開いておく。 */
+export default function FaqAccordion({ items, accent, dim, line }: FaqAccordionProps) {
   const [open, setOpen] = useState<number>(0);
 
   return (
-    <div style={{ borderTop: `1px solid ${line}` }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
       {items.map((item, i) => {
         const isOpen = open === i;
         return (
-          <div key={item.q} style={{ borderBottom: `1px solid ${line}` }}>
+          <div
+            key={item.q}
+            style={{
+              background: "#FFFFFF",
+              borderRadius: 12,
+              overflow: "hidden",
+              border: `1px solid ${line}`,
+            }}
+          >
             <button
               type="button"
               onClick={() => setOpen(isOpen ? -1 : i)}
@@ -34,9 +37,9 @@ export default function FaqAccordion({ items, accent, ink, dim, line }: FaqAccor
               style={{
                 width: "100%",
                 display: "flex",
-                alignItems: "flex-start",
-                gap: 12,
-                padding: "18px 2px",
+                alignItems: "center",
+                gap: 11,
+                padding: "15px 16px",
                 background: "transparent",
                 border: "none",
                 cursor: "pointer",
@@ -46,11 +49,17 @@ export default function FaqAccordion({ items, accent, ink, dim, line }: FaqAccor
               <span
                 style={{
                   flexShrink: 0,
-                  fontFamily: "'Cormorant Garamond', 'Noto Serif JP', serif",
-                  fontSize: 22,
-                  fontWeight: 600,
-                  lineHeight: 1.1,
-                  color: accent,
+                  width: 24,
+                  height: 24,
+                  borderRadius: "50%",
+                  background: accent,
+                  color: "#FFFFFF",
+                  fontFamily: "'Playfair Display', serif",
+                  fontStyle: "italic",
+                  fontSize: 13,
+                  fontWeight: 700,
+                  lineHeight: "24px",
+                  textAlign: "center",
                 }}
               >
                 Q
@@ -58,43 +67,30 @@ export default function FaqAccordion({ items, accent, ink, dim, line }: FaqAccor
               <span
                 style={{
                   flex: 1,
-                  fontFamily: "'Noto Sans JP', sans-serif",
-                  fontSize: 15,
+                  fontFamily: "'Zen Kaku Gothic New', sans-serif",
+                  fontSize: 13.5,
                   fontWeight: 700,
-                  lineHeight: 1.7,
-                  color: ink,
+                  color: accent,
+                  lineHeight: 1.55,
                 }}
               >
                 {item.q}
               </span>
-              <span aria-hidden style={{ flexShrink: 0, fontSize: 20, lineHeight: 1.2, color: accent }}>{isOpen ? "−" : "+"}</span>
+              <span style={{ flexShrink: 0, fontSize: 18, color: accent, lineHeight: 1 }}>{isOpen ? "−" : "+"}</span>
             </button>
             {isOpen && (
-              <div style={{ display: "flex", gap: 12, padding: "0 2px 18px" }}>
-                <span
-                  style={{
-                    flexShrink: 0,
-                    fontFamily: "'Cormorant Garamond', 'Noto Serif JP', serif",
-                    fontSize: 22,
-                    fontWeight: 600,
-                    lineHeight: 1.1,
-                    color: dim,
-                  }}
-                >
-                  A
-                </span>
-                <p
-                  style={{
-                    margin: 0,
-                    fontFamily: "'Noto Sans JP', sans-serif",
-                    fontSize: 14.5,
-                    lineHeight: 1.9,
-                    color: dim,
-                  }}
-                >
-                  {item.a}
-                </p>
-              </div>
+              <p
+                style={{
+                  margin: 0,
+                  padding: "0 18px 16px 51px",
+                  fontFamily: "'Noto Sans JP', sans-serif",
+                  fontSize: 12.5,
+                  lineHeight: 1.9,
+                  color: dim,
+                }}
+              >
+                {item.a}
+              </p>
             )}
           </div>
         );
