@@ -42,7 +42,7 @@ export interface EagleBaseConfig {
     lead: string;
     hero: Slot;
     /** `was`（打ち消しの通常価格）は根拠のある金額が決まるまで省略する。 */
-    trial: { label: string; sub: string; was?: string; price: string; unit: string; tax?: string };
+    trial: { label: string; sub: string; parts?: { name: string; count: string }[]; was?: string; price: string; unit: string; tax?: string };
     tags: string[];
     notes: string[];
     ctaText: string;
@@ -178,13 +178,17 @@ const config: EagleBaseConfig = {
     lead: "厳選されたトレーナーが、目的に合わせて\nトレーニングとピラティスをご提案します。",
     hero: { placeholder: "マシンピラティスの指導シーン（全面）", src: `${ASSET}/hero.jpg`, position: "center 45%" },
     trial: {
-      label: "体験2回",
+      label: "計2回",
       sub: "パーソナル＋ピラティス",
+      parts: [
+        { name: "パーソナル\nトレーニング", count: "1回" },
+        { name: "マシン\nピラティス", count: "1回" },
+      ],
       price: "1,000",
       unit: "円",
       tax: "税込",
     },
-    tags: ["完全個室", "担当制", "子連れOK"],
+    tags: ["完全個室", "マンツーマン", "子連れOK"],
     notes: [
       "※体験料金1,000円（税込）で、パーソナルトレーニング体験1回とピラティス体験1回の計2回を受けられます。",
       "※体験は東京・神奈川の11店舗で実施しています。実施店舗は、下の店舗一覧をご確認ください。",
@@ -318,7 +322,7 @@ const config: EagleBaseConfig = {
     items: [
       {
         num: "01",
-        img: { placeholder: "トレーナーの写真", src: `${ASSET}/reason-trainers.jpg`, position: "center 30%" },
+        img: { placeholder: "トレーナーの写真", src: `${ASSET}/reason-trainers.jpg`, position: "center", height: 311 },
         title: "採用倍率5%以下の\n厳選トレーナー",
         body: "お客さまに寄り添える人間性を重視して採用し、徹底した社内研修カリキュラムに合格したトレーナーが指導します。定期研修・店舗巡回・お客さまアンケートで、指導の質を保っています。",
         note: "※採用倍率は運営会社の公表値です（公式サイト記載）。",
@@ -326,8 +330,8 @@ const config: EagleBaseConfig = {
       {
         num: "02",
         img: { placeholder: "担当トレーナーの指導シーン", src: `${ASSET}/reason-charge.jpg`, position: "center 25%" },
-        title: "担当制だから、\n進捗をしっかり共有",
-        body: "メイン担当制で、担当トレーナーが進捗を把握。代わりのトレーナーが担当する場合も、社内で進捗を共有します。相性が合わないときは、担当の変更もご相談いただけます。",
+        title: "担当制だから、\n一貫した指導内容",
+        body: "メイン担当制で、担当トレーナーが進捗を把握したうえで指導します。代わりのトレーナーが担当する場合も、社内で進捗を共有します。相性が合わないときは、担当の変更もご相談いただけます。",
       },
       {
         num: "03",

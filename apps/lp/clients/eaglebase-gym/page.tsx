@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import LPShell from "@/components/LPShell";
 import LPCanvas from "@/components/LPCanvas";
 import ImageSlot from "@/components/ImageSlot";
@@ -237,11 +237,28 @@ export default function Page() {
 
               {/* 体験価格カード */}
               <div style={{ marginTop: 16, background: "#FFFFFF", border: `1.5px solid ${ROSE_SOFT}77`, borderRadius: 16, boxShadow: "0 8px 22px rgba(17,17,17,0.10)", padding: "16px 18px 14px" }}>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-                  <span style={{ padding: "4px 12px", borderRadius: 999, background: PALE, color: MAIN, fontSize: 12, fontWeight: 700 }}>{c.fv.trial.label}</span>
-                  <span style={{ padding: "4px 12px", borderRadius: 999, background: `${MAUVE}22`, color: MAIN, fontSize: 12, fontWeight: 700 }}>{c.fv.trial.sub}</span>
-                </div>
+                {c.fv.trial.parts ? (
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+                    {c.fv.trial.parts.map((pt, i) => (
+                      <Fragment key={pt.name}>
+                        {i > 0 && <span style={{ fontSize: 22, fontWeight: 700, color: ROSE, lineHeight: 1 }}>＋</span>}
+                        <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "8px 6px", borderRadius: 10, background: PALE }}>
+                          <span style={{ fontSize: 11.5, fontWeight: 700, lineHeight: 1.35, color: MAIN, textAlign: "center" }}>{nl(pt.name)}</span>
+                          <span style={{ fontFamily: fontMincho, fontSize: 22, fontWeight: 700, color: ROSE, lineHeight: 1 }}>{pt.count}</span>
+                        </div>
+                      </Fragment>
+                    ))}
+                  </div>
+                ) : (
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+                    <span style={{ padding: "4px 12px", borderRadius: 999, background: PALE, color: MAIN, fontSize: 12, fontWeight: 700 }}>{c.fv.trial.label}</span>
+                    <span style={{ padding: "4px 12px", borderRadius: 999, background: `${MAUVE}22`, color: MAIN, fontSize: 12, fontWeight: 700 }}>{c.fv.trial.sub}</span>
+                  </div>
+                )}
                 <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "center", gap: 10, marginTop: 8 }}>
+                  {c.fv.trial.parts && (
+                    <span style={{ marginBottom: 12, padding: "5px 12px", borderRadius: 6, background: MAIN, color: "#FFFFFF", fontSize: 15, fontWeight: 700, letterSpacing: "0.06em", lineHeight: 1.2 }}>{c.fv.trial.label}</span>
+                  )}
                   {c.fv.trial.was && (
                     <span style={{ marginBottom: 14 }}>
                       <Was text={c.fv.trial.was} fontSize={13} />
