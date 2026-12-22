@@ -12,7 +12,7 @@
 | 住所・最寄り駅・営業時間 | 複数店舗共用LPのためHP参考 |
 | 素材ドライブ | https://drive.google.com/drive/folders/1r7jptVMZQ7VzWpSQvtBx7RQtoiMEqkqH |
 | 既存HP | https://gym.eaglebase-gym.com/ |
-| 予約方法 | いったんCTAボタンのリンクは空きで（外部予約ページ想定・URL未定） |
+| 予約方法 | いったんCTAボタンのリンクは空きで（外部予約ページ想定・URL未定）→ 2026-12-22「予約フォームでいい」でページ内フォーム（LPForm）に変更 |
 | オファー〜訴求の各欄 | 空欄（ヒアリング原稿を参照） |
 | 既存HPの写真を使ってよいか | 空欄 → HPの写真は使っていない |
 
@@ -28,6 +28,8 @@
 事実・写真・色だけを入れ替えた。セクション順・余白・文字サイズ・角丸・書体・カードの形は変えていない。
 外部予約のため、クリック計測に michelle-pilates-shijonawate の ReserveTracker.tsx をコピーして置いた
 （ctaUrl が空の間は計測も無効）。
+2026-12-22 に予約はページ内フォームへ変更。予約セクションを LPForm に差し替え、サンクスページ（thanks.tsx）を追加し、
+check-rules の FORM_EXEMPT から外した。ctaUrl を入れれば外部予約のボタンに戻る作りは残している。
 
 | セクション | 扱い | 理由 |
 |---|---|---|

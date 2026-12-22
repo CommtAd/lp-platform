@@ -98,6 +98,7 @@ export const clientThanksRegistry: Partial<
   "sakura-yoyogiuehara": () => import("./sakura-yoyogiuehara/thanks"),
   "sakura-shinjuku-sanchome": () => import("./sakura-shinjuku-sanchome/thanks"),
   "ism-azabujuban": () => import("./ism-azabujuban/thanks"),
+  "eaglebase-gym": () => import("./eaglebase-gym/thanks"),
   "sakura-shinjuku-sanchome2": () => import("./sakura-shinjuku-sanchome2/thanks"),
   "sakura-shinjuku-sanchome3": () => import("./sakura-shinjuku-sanchome3/thanks"),
   "sakura-shinjuku-sanchome4": () => import("./sakura-shinjuku-sanchome4/thanks"),
