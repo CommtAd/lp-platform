@@ -271,6 +271,22 @@ export default function Page() {
                     <span style={{ fontFamily: fontMincho, fontSize: 26, fontWeight: 600, color: MAIN, lineHeight: 1.2 }}>{c.fv.trial.unit}</span>
                   </span>
                 </div>
+                {c.fv.bonus && (
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 10, paddingTop: 10, borderTop: `1px dashed ${LINE}` }}>
+                    <span style={{ padding: "3px 9px", borderRadius: 4, background: ROSE, color: "#FFFFFF", fontSize: 11, fontWeight: 700, letterSpacing: "0.04em", lineHeight: 1.3 }}>{c.fv.bonus.badge}</span>
+                    <span style={{ fontSize: 14, fontWeight: 700, color: MAIN }}>{c.fv.bonus.label}</span>
+                    {c.fv.bonus.was && (
+                      <span>
+                        <Was text={c.fv.bonus.was} fontSize={13} />
+                        <span style={{ fontSize: 12, color: ROSE, marginLeft: 5 }}>▶</span>
+                      </span>
+                    )}
+                    <span style={{ display: "inline-flex", alignItems: "baseline" }}>
+                      <span style={{ fontFamily: fontGothic, fontSize: 28, fontWeight: 800, color: ROSE, lineHeight: 1 }}>{c.fv.bonus.price}</span>
+                      <span style={{ fontSize: 15, fontWeight: 700, color: ROSE, marginLeft: 1 }}>{c.fv.bonus.unit}</span>
+                    </span>
+                  </div>
+                )}
               </div>
 
               {/* tags */}
@@ -382,7 +398,7 @@ export default function Page() {
             <CtaButton text={c.trial.ctaText} position="trial" />
           </section>
 
-          {/* ── 料金（入会特典は顧客と相談中のため、料金表のみ） ── */}
+          {/* ── 料金（入会金はキャンペーンで0円） ── */}
           <section style={{ padding: "0 0 46px", background: CREAM }}>
             <div style={{ background: MAIN, textAlign: "center", padding: "16px 20px 14px" }}>
               <div style={{ fontFamily: fontDisplay, fontStyle: "italic", fontWeight: 700, fontSize: 26, color: BLUSH, lineHeight: 1.1 }}>{c.price.ribbonEn}</div>
@@ -445,9 +461,20 @@ export default function Page() {
                 <span style={{ flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", width: 56, height: 56, borderRadius: "50%", background: PALE, color: MAIN, fontFamily: fontMincho, fontSize: 14, fontWeight: 600 }}>
                   {c.price.entry.label}
                 </span>
-                <div style={{ display: "flex", alignItems: "baseline", gap: 4 }}>
-                  <span style={{ fontFamily: fontGothic, fontSize: 22, fontWeight: 800, color: MAIN, lineHeight: 1.1 }}>{c.price.entry.value}</span>
-                  <span style={{ fontSize: 11, color: DIM }}>{c.price.entry.note}</span>
+                <div>
+                  {c.price.entry.badge && (
+                    <span style={{ display: "inline-block", padding: "2px 8px", borderRadius: 4, background: ROSE, color: "#FFFFFF", fontSize: 10.5, fontWeight: 700, letterSpacing: "0.04em", lineHeight: 1.35 }}>{c.price.entry.badge}</span>
+                  )}
+                  <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginTop: c.price.entry.badge ? 4 : 0 }}>
+                    {c.price.entry.was && (
+                      <span>
+                        <Was text={c.price.entry.was} fontSize={13} />
+                        <span style={{ fontSize: 12, color: ROSE, marginLeft: 5 }}>▶</span>
+                      </span>
+                    )}
+                    <span style={{ fontFamily: fontGothic, fontSize: 26, fontWeight: 800, color: c.price.entry.was ? ROSE : MAIN, lineHeight: 1.1 }}>{c.price.entry.value}</span>
+                    <span style={{ fontSize: 11, color: DIM }}>{c.price.entry.note}</span>
+                  </div>
                 </div>
               </div>
 
