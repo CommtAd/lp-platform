@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { clientMetaRegistry, clientRegistry, clientSlugs } from "@/clients/registry";
 
@@ -31,6 +31,23 @@ export async function generateMetadata({
       images: meta.ogpImage ? [meta.ogpImage] : undefined,
     },
   };
+}
+
+/**
+ * config に `viewportFit: "cover"` があるLPだけ viewport-fit=cover を付ける。
+ * これが無いと iOS で env(safe-area-inset-bottom) が 0 になり、画面下部の固定バーが
+ * ホームインジケーターに重なる。未指定のLPは従来どおり（Next.js の既定の viewport）。
+ */
+export async function generateViewport({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Viewport> {
+  const { slug } = await params;
+  const entry = clientMetaRegistry[slug];
+  if (!entry) return {};
+  const { viewportFit } = (await entry()).default;
+  return viewportFit ? { viewportFit } : {};
 }
 
 export default async function SlugPage({

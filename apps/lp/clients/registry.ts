@@ -117,7 +117,7 @@ interface ClientMeta {
  */
 export const clientMetaRegistry: Record<
   string,
-  () => Promise<{ default: { meta: ClientMeta } }>
+  () => Promise<{ default: { meta: ClientMeta; viewportFit?: "cover" } }>
 > = {
   "_base-a": () => import("./_base-a/config"),
   "_base-b": () => import("./_base-b/config"),
