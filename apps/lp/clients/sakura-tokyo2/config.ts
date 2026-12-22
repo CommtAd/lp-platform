@@ -31,7 +31,7 @@ import type { ClientStatus } from "@shared/index";
  *   - 06 を「記録 → 引き継ぎ → 3か月ごとの振り返り」に差し替え（SAKURAが一番大事にしている部分）。
  *   - 03 の先頭に「腰痛・肩こり」を追加（30代後半〜40代が自分のことだと感じる言葉で）。
  *   - 期限の表記を「〇月〇日までのご予約限定」から「年内のご予約で」に（煽り感を抑える）。
- *     期限は12/31のまま。**年明けに配信を続けるなら、この4箇所（meta・offer・price・closing）を差し替えること。**
+ *     （12-22 に「1月31日まで」へ変更。下記）
  *
  * 2026-12-21: 修正依頼を反映。
  *   - 横スワイプ（10枚）から縦長の1枚LPに作り替え。
@@ -40,6 +40,12 @@ import type { ClientStatus } from "@shared/index";
  *   - 「東京22店舗の相互利用」を FV・選ばれる理由・店舗一覧・FAQ に追加（顧客からの修正依頼の文言どおり）。
  *     公式サイト（top・/faq/・/price/・/terms/）には相互利用の記載も条件（対象プラン・回数・追加料金）も
  *     無いため、条件は書き足していない。**条件があると判明したら、STORES_SHARED と FAQ の答えに足すこと。**
+ *
+ * 2026-12-22: 修正依頼を反映（広告からの導線と計測）。
+ *   - 期限を「年内」から「1月31日まで」に。表記は DEADLINE の1か所にまとめた。
+ *     **延長・終了するときは DEADLINE を直せば全箇所に反映される。**
+ *   - FVに代表店舗（FEATURED_STUDIOS）と、店舗一覧へのリンクを追加。
+ *   - 価格見出しの直下と、スマホの画面下部に予約CTAを追加。クリックは CtaTracker で計測。
  */
 
 /** 画像・動画スロット。`src` が空ならプレースホルダが出る。 */
@@ -56,6 +62,8 @@ export interface SakuraSwipeConfig {
   slug: string;
   status?: ClientStatus;
   meta: { title: string; description: string; ogpImage?: string };
+  /** 画面下部の固定バーで env(safe-area-inset-bottom) を効かせるための指定（app/[slug]/page.tsx が読む）。 */
+  viewportFit?: "cover";
 
   header: { brand: string; brandSub: string; ctaText: string };
 
@@ -67,9 +75,12 @@ export interface SakuraSwipeConfig {
     kicker: string;
     catchLines: string[];
     lead: string;
-    /** 店舗の相互利用（チップ行の上に白地で強調して出す）。 */
+    /** 店舗の相互利用（白地で強調して出す）。 */
     stores: string;
-    chips: string[];
+    /** 代表店舗の例示。店舗名は TOKYO_STUDIOS から選ぶ。 */
+    areas: string;
+    /** ページ内の店舗一覧へのリンク。 */
+    storesLinkText: string;
     hero: Slot;
   };
 
@@ -82,6 +93,9 @@ export interface SakuraSwipeConfig {
     extra: string;
     ctaText: string;
   };
+
+  /** スマホの画面下部に固定する予約バー。 */
+  sticky: { text: string };
 
   /** 02 レッスン風景（動画） */
   lesson: { kicker: string; heading: string; video: Slot; caption: string };
@@ -195,7 +209,13 @@ const TOKYO_STUDIOS = [
   "麻布十番", "五反田", "恵比寿", "学芸大学", "旗の台", "大井町", "勝どき",
   "代々木上原", "四谷三丁目", "新宿三丁目", "茗荷谷", "池袋", "高田馬場・西早稲田",
   "町屋", "亀戸", "練馬", "大泉学園", "成増", "成増ANNEX", "経堂", "三鷹", "白金高輪",
-];
+] as const;
+
+/** FVに例示する代表店舗。TOKYO_STUDIOS に無い名前を書くと型エラーになる。 */
+const FEATURED_STUDIOS: (typeof TOKYO_STUDIOS)[number][] = ["麻布十番", "恵比寿", "五反田"];
+
+/** キャンペーンの期限。LP内の期限表記はすべてここを参照する。 */
+const DEADLINE = "1月31日まで";
 
 /**
  * 体験・入会金の特典。MV直下の特典ブロックと料金セクションの両方で使うため1か所に置く。
@@ -217,10 +237,13 @@ const config: SakuraSwipeConfig = {
   meta: {
     title: "女性専用パーソナルマシンピラティス SAKURA｜東京都内22店舗・体験レッスン受付中",
     description:
-      "姿勢が変わると、鏡を見るのが楽しみになる。東京都内22店舗、女性専用・完全マンツーマンのマシンピラティスSAKURA。会員様の80%がピラティス未経験、継続率94%。年内のご予約で体験レッスン＆入会金が0円。",
+      "姿勢が変わると、鏡を見るのが楽しみになる。東京都内22店舗、女性専用・完全マンツーマンのマシンピラティスSAKURA。会員様の80%がピラティス未経験、継続率94%。" +
+      `${DEADLINE}のご予約で体験レッスン＆入会金が0円。`,
     // 相対パスだと metadataBase が別ドメインに解決されるため絶対URLで固定する。
     ogpImage: "https://fitness-lp.commitad.com/clients/sakura-tokyo2/ogp.jpg",
   },
+
+  viewportFit: "cover",
 
   header: {
     brand: "SAKURA",
@@ -248,17 +271,20 @@ const config: SakuraSwipeConfig = {
     catchLines: ["姿勢が変わると、", "鏡を見るのが", "楽しみになる。"],
     lead: "あなたの身体だけを見る、\n女性専用・完全マンツーマンの60分。",
     stores: STORES_SHARED,
-    chips: ["女性専用", "完全マンツーマン"],
+    areas: `${FEATURED_STUDIOS.join("／")} ほか東京${TOKYO_STUDIOS.length}店舗`,
+    storesLinkText: "お近くの店舗を探す",
     hero: { placeholder: "マンツーマンレッスン風景", src: `${IMG}/hero.jpg`, position: "44% center" },
   },
 
   offer: {
-    deadline: "年内のご予約で",
+    deadline: `${DEADLINE}のご予約で`,
     heading: "体験レッスンと入会金が0円",
     items: [TRIAL, JOIN],
     extra: SOCKS,
     ctaText: "体験レッスンを予約する",
   },
+
+  sticky: { text: `${DEADLINE}体験0円｜予約する` },
 
   lesson: {
     kicker: "LESSON",
@@ -357,7 +383,7 @@ const config: SakuraSwipeConfig = {
   price: {
     kicker: "PRICE",
     heading: "料金・キャンペーン",
-    deadline: "年内のご予約で、どちらも0円",
+    deadline: `${DEADLINE}のご予約で、どちらも0円`,
     trial: TRIAL,
     join: { ...JOIN, extra: SOCKS },
     plans: [
@@ -393,7 +419,7 @@ const config: SakuraSwipeConfig = {
     heading: "鏡を見るのが楽しみになる毎日を、\nここから。",
     photo: { placeholder: "ご来店", src: `${IMG}/welcome.jpg`, position: "center 30%" },
     lead: "まずは60分、あなたの身体を知るところから。\nお近くの店舗でお待ちしています。",
-    chips: ["体験レッスン0円", "入会金0円", "年内のご予約で"],
+    chips: ["体験レッスン0円", "入会金0円", `${DEADLINE}のご予約で`],
     ctaText: "体験レッスンを予約する",
     ctaSub: "SAKURA公式の予約サイトへ移動します",
     studiosLabel: "東京都内の22店舗",

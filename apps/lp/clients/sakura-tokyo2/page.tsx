@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import LPShell from "@/components/LPShell";
 import LPCanvas from "@/components/LPCanvas";
 import ImageSlot from "@/components/ImageSlot";
+import CtaTracker from "./CtaTracker";
 import config from "./config";
 import type { Slot } from "./config";
 
@@ -15,15 +16,17 @@ import type { Slot } from "./config";
  *
  * 画面の組み立て（上から）:
  *   ヘッダー（ブランド＋体験予約・上に追従）→ FV → 特典 → 9セクション → フッター
+ *   ＋ スマホ（768px以下）だけ画面下部に固定の予約バー
  *
  * セクション順（1セクション1メッセージ）:
  *   01 FV →（特典ブロック・CTA）→ 02 レッスン動画 → 03 お悩み → 04 選ばれる理由 → 05 マンツーマン
  *   → 06 積み上げる仕組み → 07 女性専用・完全個室 → 08 料金・キャンペーン（CTA）
  *   → 09 体験の流れ・FAQ → 10 予約のご案内（CTA）
  * 「0円」は当初 08 と 10 にだけ出していた（来店率・入会率のため。理由は config.ts 冒頭）。
- * 2026-12-21 の修正依頼でMV直下にも特典ブロックを置いた。追従フッターCTAは付けていない。
+ * 2026-12-21 の修正依頼でMV直下にも特典ブロックを置いた。
  *
- * CTAは 特典・08・10 ＋ ヘッダーの4箇所。すべてSAKURA公式の予約サイトへ外部遷移する
+ * CTAは 価格見出しの直下・特典・08・10・ヘッダー・固定バーの6箇所。すべて `data-cta` を持ち、
+ * クリックを CtaTracker が計測する（CTAを足すときは必ず付けること）。すべてSAKURA公式の予約サイトへ外部遷移する
  * （config.reserve.url。通常版と同じ遷移先）。ページ内フォームは持たない
  * （check-rules の FORM_EXEMPT に登録済み）。
  *
@@ -50,8 +53,15 @@ const LINE = "#E5DAD3";
 const MINCHO = "'Shippori Mincho', 'Hiragino Mincho ProN', serif";
 const GOTHIC = "'Zen Kaku Gothic New', 'Noto Sans JP', sans-serif";
 
-/** FV（写真全面）の高さ（設計px）。 */
-const FV_H = 620;
+/**
+ * FV（写真全面）の高さ（設計px）。直下の価格見出しとCTAまでが、固定バーに隠れずに
+ * iPhoneの最初の画面（390×664）へ収まる高さにしている。**伸ばすとCTAが画面外に落ちる。**
+ */
+const FV_H = 412;
+/** スマホの固定予約バーの高さ（設計px）。キャンバス下端の余白と必ず揃える。 */
+const STICKY_H = 60;
+/** 店舗一覧のアンカー。FVの「お近くの店舗を探す」から飛ぶ。 */
+const STUDIOS_ID = "studios";
 /** セクションの上下余白（設計px）。 */
 const SEC_TOP = 44;
 const SEC_BOTTOM = 52;
@@ -142,12 +152,30 @@ function Heading({
   );
 }
 
+/** 計測用のCTAの位置。Metaには cta_location として送る（CtaTracker）。 */
+type CtaLocation = "fv" | "header" | "sticky" | "body";
+
 /** 予約CTA。すべてSAKURA公式の予約サイトへ送る。 */
-function Cta({ text, sub, height = 54 }: { text: string; sub?: string; height?: number }) {
+function Cta({
+  text,
+  sub,
+  height = 54,
+  location,
+  section,
+}: {
+  text: string;
+  sub?: string;
+  height?: number;
+  location: CtaLocation;
+  /** body のCTAが複数あるので、どのセクションかを添える。 */
+  section?: string;
+}) {
   return (
     <div>
       <a
         href={config.reserve.url}
+        data-cta={location}
+        data-cta-section={section}
         target="_blank"
         rel="noopener noreferrer"
         style={{
@@ -194,25 +222,29 @@ const below: CSSProperties = { padding: `26px ${PAD_X}px ${SEC_BOTTOM}px` };
 function SectionFv() {
   const f = config.fv;
   return (
-    <div style={{ position: "relative", height: FV_H }}>
-      <Img slot={f.hero} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
+    <div style={{ position: "relative", height: FV_H, overflow: "clip" }}>
+      {/* 写真の上側（何もない壁）を56px切り、2人の顔をキャッチより上に出す。 */}
+      <Img
+        slot={f.hero}
+        style={{ position: "absolute", left: 0, top: -56, width: "100%", height: FV_H + 56 }}
+      />
       <div
         style={{
           position: "absolute",
           inset: 0,
           background:
-            "linear-gradient(180deg, rgba(43,38,39,0) 38%, rgba(43,38,39,0.55) 62%, rgba(43,38,39,0.88) 100%)",
+            "linear-gradient(180deg, rgba(43,38,39,0) 26%, rgba(43,38,39,0.6) 56%, rgba(43,38,39,0.9) 100%)",
         }}
       />
-      <div style={{ position: "absolute", left: PAD_X, right: PAD_X, bottom: 28, color: "#FFFFFF" }}>
+      <div style={{ position: "absolute", left: PAD_X, right: PAD_X, bottom: 14, color: "#FFFFFF" }}>
         <div style={{ fontSize: 10.5, letterSpacing: "0.24em", opacity: 0.85 }}>{f.kicker}</div>
         <h1
           style={{
-            margin: "10px 0 0",
+            margin: "6px 0 0",
             fontFamily: MINCHO,
-            fontSize: 32,
+            fontSize: 28,
             fontWeight: 600,
-            lineHeight: 1.45,
+            lineHeight: 1.4,
             letterSpacing: "0.06em",
           }}
         >
@@ -222,41 +254,38 @@ function SectionFv() {
             </span>
           ))}
         </h1>
-        <p style={{ margin: "14px 0 0", fontSize: 14, lineHeight: 1.75, letterSpacing: "0.04em" }}>
+        <p style={{ margin: "8px 0 0", fontSize: 13.5, lineHeight: 1.6, letterSpacing: "0.04em" }}>
           {nl(f.lead)}
         </p>
-        {/* 店舗の相互利用。チップより一段強く見せるため白地・墨文字で1行に置く。 */}
-        <div
-          style={{
-            display: "inline-block",
-            marginTop: 16,
-            padding: "6px 12px",
-            background: "#FFFFFF",
-            borderRadius: 4,
-            color: SUMI,
-            fontSize: 13.5,
-            fontWeight: 700,
-            letterSpacing: "0.06em",
-          }}
-        >
-          {f.stores}
+        {/* 店舗の案内。相互利用 ＋ 一覧へのリンク、その下に代表店舗。 */}
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 10 }}>
+          <span
+            style={{
+              padding: "5px 10px",
+              background: "#FFFFFF",
+              borderRadius: 4,
+              color: SUMI,
+              fontSize: 13,
+              fontWeight: 700,
+              letterSpacing: "0.04em",
+            }}
+          >
+            {f.stores}
+          </span>
+          <a
+            href={`#${STUDIOS_ID}`}
+            style={{
+              padding: "8px 0",
+              color: "#FFFFFF",
+              fontSize: 12.5,
+              textDecoration: "underline",
+              textUnderlineOffset: 3,
+            }}
+          >
+            {f.storesLinkText}
+          </a>
         </div>
-        <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
-          {f.chips.map((chip) => (
-            <span
-              key={chip}
-              style={{
-                padding: "5px 10px",
-                border: "1px solid rgba(255,255,255,0.7)",
-                borderRadius: 999,
-                fontSize: 11.5,
-                letterSpacing: "0.04em",
-              }}
-            >
-              {chip}
-            </span>
-          ))}
-        </div>
+        <p style={{ margin: "4px 0 0", fontSize: 13, fontWeight: 700, letterSpacing: "0.04em" }}>{f.areas}</p>
       </div>
     </div>
   );
@@ -270,7 +299,7 @@ function SectionOffer() {
   const o = config.offer;
   const rule = <span aria-hidden style={{ flex: 1, height: 1, background: SAKURA }} />;
   return (
-    <div style={{ background: "#FFFFFF", padding: `30px ${PAD_X}px 34px` }}>
+    <div style={{ background: "#FFFFFF", padding: `14px ${PAD_X}px 34px` }}>
       <div
         style={{
           display: "flex",
@@ -288,19 +317,20 @@ function SectionOffer() {
       </div>
       <h2
         style={{
-          margin: "10px 0 0",
+          margin: "2px 0 10px",
           textAlign: "center",
           fontFamily: MINCHO,
           fontSize: 23,
           fontWeight: 600,
-          lineHeight: 1.5,
+          lineHeight: 1.4,
           letterSpacing: "0.04em",
           color: SUMI,
         }}
       >
         {o.heading}
       </h2>
-      <div style={{ marginTop: 16, borderTop: `1px solid ${SUMI}`, borderBottom: `1px solid ${SUMI}` }}>
+      <Cta text={o.ctaText} height={52} location="fv" />
+      <div style={{ marginTop: 26, borderTop: `1px solid ${SUMI}`, borderBottom: `1px solid ${SUMI}` }}>
         {o.items.map((item, i) => (
           <div
             key={item.label}
@@ -329,7 +359,7 @@ function SectionOffer() {
       <p style={{ margin: "12px 0 18px", textAlign: "center", fontSize: 13, fontWeight: 700, color: SAKURA_DEEP }}>
         {o.extra}
       </p>
-      <Cta text={o.ctaText} height={54} />
+      <Cta text={o.ctaText} height={54} location="body" section="offer" />
     </div>
   );
 }
@@ -658,7 +688,7 @@ function SectionPrice() {
         ))}
       </div>
       <p style={{ margin: "8px 0 14px", fontSize: 10.5, lineHeight: 1.6, color: MUTED }}>{p.notes}</p>
-      <Cta text={p.ctaText} height={52} />
+      <Cta text={p.ctaText} height={52} location="body" section="price" />
     </div>
   );
 }
@@ -753,8 +783,18 @@ function SectionClosing() {
             </span>
           ))}
         </div>
-        <Cta text={c.ctaText} sub={c.ctaSub} height={56} />
-        <div style={{ marginTop: 12, padding: "9px 12px", background: KINARI_DEEP, borderRadius: 6 }}>
+        <Cta text={c.ctaText} sub={c.ctaSub} height={56} location="body" section="closing" />
+        <div
+          id={STUDIOS_ID}
+          style={{
+            /* 追従ヘッダーの下に隠れない位置で止める。 */
+            scrollMarginTop: 72,
+            marginTop: 12,
+            padding: "9px 12px",
+            background: KINARI_DEEP,
+            borderRadius: 6,
+          }}
+        >
           <div style={{ fontSize: 11, fontWeight: 700, color: SUMI }}>{c.studiosLabel}</div>
           <p style={{ margin: "3px 0 0", fontSize: 11, fontWeight: 700, lineHeight: 1.6, color: SAKURA_DEEP }}>
             {nl(c.studiosNote)}
@@ -765,6 +805,51 @@ function SectionClosing() {
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * スマホ（768px以下）の画面下部に固定する予約バー。
+ * 表示の切り替えと、フッターを隠さないためのキャンバス下端の余白を同じ media query で持つ。
+ * 中身を LPCanvas で包むのは、幅と文字の拡大率を本体のキャンバスに揃えるため。
+ */
+const STICKY_CSS = `
+.sakura-sticky { display: none; }
+@media (max-width: 768px) {
+  .sakura-sticky { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; }
+  .sakura-canvas { padding-bottom: calc(${STICKY_H}px + env(safe-area-inset-bottom, 0px)); }
+}
+`;
+
+function StickyBar() {
+  return (
+    <div className="sakura-sticky">
+      <LPCanvas style={{ background: "#FFFFFF", borderTop: `1px solid ${LINE}`, boxSizing: "border-box" }}>
+        <div style={{ padding: "7px 12px calc(7px + env(safe-area-inset-bottom, 0px))" }}>
+          <a
+            href={config.reserve.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-cta="sticky"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              height: STICKY_H - 15,
+              background: SAKURA_DEEP,
+              borderRadius: 6,
+              color: "#FFFFFF",
+              fontSize: 16,
+              fontWeight: 700,
+              letterSpacing: "0.04em",
+              textDecoration: "none",
+            }}
+          >
+            {config.sticky.text}
+          </a>
+        </div>
+      </LPCanvas>
     </div>
   );
 }
@@ -797,7 +882,9 @@ export default function Page() {
           lineBreak: "strict",
         }}
       >
-        <LPCanvas style={{ background: KINARI }} boxShadow="0 0 60px rgba(43,38,39,0.12)">
+        <style>{STICKY_CSS}</style>
+        <CtaTracker />
+        <LPCanvas className="sakura-canvas" style={{ background: KINARI }} boxShadow="0 0 60px rgba(43,38,39,0.12)">
           {/* ヘッダーは上に追従させ、どこまで読んでも「体験予約」に手が届くようにする。 */}
           <header
             style={{
@@ -831,6 +918,7 @@ export default function Page() {
             </div>
             <a
               href={c.reserve.url}
+              data-cta="header"
               target="_blank"
               rel="noopener noreferrer"
               style={{
@@ -863,6 +951,7 @@ export default function Page() {
             </p>
           </footer>
         </LPCanvas>
+        <StickyBar />
       </div>
     </LPShell>
   );
