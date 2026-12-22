@@ -1,13 +1,12 @@
 import type { ClientStatus } from "@shared/index";
+import type { LPFormField } from "@/components/LPForm";
 
 const ASSET = "/clients/eaglebase-gym";
 
 /**
- * 全CTAの共通遷移先（外部の予約ページ）。
- * 予約URLは未定のため空（2026-12-21、ご依頼の記入欄「いったんCTAボタンのリンクは空きで」）。
- * 空の間はリンクなしのボタンとして表示し、追従フッターだけ末尾の予約セクション（#reserve）へ送る。
- * URLを入れると全ボタンが別タブで開き、クリック計測（ReserveTracker）も有効になる。
- * ページ内フォームは持たないため `scripts/check-rules.ts` の FORM_EXEMPT に登録している。
+ * 予約はページ内の予約フォーム（LPForm）で受ける（2026-12-22、ご依頼「CTAボタンは予約フォームでいい」）。
+ * 空の間は全CTAが末尾の予約フォーム（#reserve）へスクロールする。
+ * 外部の予約ページに切り替えるときだけURLを入れる（全ボタンが別タブで開き、ReserveTracker の計測が有効になる）。
  */
 const CTA_URL = "";
 
@@ -23,7 +22,7 @@ export interface Slot {
 export interface EagleBaseConfig {
   slug: string;
   status?: ClientStatus;
-  /** 全CTAの共通遷移先（外部の予約ページ）。空の間はリンクなしのボタン。 */
+  /** 外部の予約ページURL。空なら全CTAがページ内の予約フォーム（#reserve）へ。 */
   ctaUrl: string;
   meta: { title: string; description: string; ogpImage?: string };
 
@@ -132,12 +131,20 @@ export interface EagleBaseConfig {
     notes: string[];
   };
 
-  /** 末尾の予約導線（予約ページへの誘導CTA）。 */
+  /** 末尾の予約フォーム。 */
   reserve: {
     heading: string;
     lead: string;
+    /** ctaUrl を入れて外部予約に切り替えたときのボタン文言 */
     ctaText: string;
     note: string;
+    form: {
+      fields: LPFormField[];
+      submitLabel: string;
+      microcopy: string;
+      disclaimer: string;
+      errorMessage: string;
+    };
   };
 
   sticky: {
@@ -147,6 +154,32 @@ export interface EagleBaseConfig {
 
   footer: { lines: string[] };
 }
+
+/** 体験の実施店舗（店舗一覧と予約フォームの店舗選択で共用） */
+const STORE_AREAS: { area: string; stores: { name: string; route: string; badge?: string }[] }[] = [
+  {
+    area: "東京",
+    stores: [
+      { name: "武蔵小山ANNEX店", route: "東急目黒線「武蔵小山駅」徒歩3分" },
+      { name: "石川台店", route: "東急池上線「石川台駅」徒歩1分" },
+      { name: "大山店", route: "東武東上線「大山駅」徒歩30秒" },
+      { name: "大塚店", route: "JR山手線「大塚駅」徒歩5分" },
+    ],
+  },
+  {
+    area: "神奈川",
+    stores: [
+      { name: "日吉店", route: "東急東横線・目黒線「日吉駅」徒歩3分" },
+      { name: "星川店", route: "相鉄線「星川駅」徒歩2分" },
+      { name: "センター北店", route: "横浜市営地下鉄「センター北駅」徒歩5分" },
+      { name: "天王町店", route: "相鉄線「天王町駅」徒歩1分" },
+      { name: "金沢八景店", route: "京急本線「金沢八景駅」徒歩5分" },
+      { name: "都筑ふれあいの丘店", route: "横浜市営地下鉄グリーンライン「都筑ふれあいの丘駅」徒歩3分" },
+      // 公式サイト未掲載の新店。アクセスの詳細は未確認（CONFIRM.md）
+      { name: "鷺沼店", route: "東急田園都市線「鷺沼駅」（詳細は開業時にご案内）", badge: "2027年1月OPEN予定" },
+    ],
+  },
+];
 
 const TRIAL_SUMMARY = "パーソナル＋ピラティス 体験2回 1,000円（税込）";
 /** 入会金キャンペーン（通常の入会金は公式サイトの料金ページ記載の33,000円・税込） */
@@ -442,30 +475,7 @@ const config: EagleBaseConfig = {
     lead: "東京・神奈川の11店舗で\n体験を実施しています。",
     hours: "営業時間 平日10:00〜23:00／土日9:00〜20:00",
     holiday: "定休日は店舗により異なります",
-    areas: [
-      {
-        area: "東京",
-        stores: [
-          { name: "武蔵小山ANNEX店", route: "東急目黒線「武蔵小山駅」徒歩3分" },
-          { name: "石川台店", route: "東急池上線「石川台駅」徒歩1分" },
-          { name: "大山店", route: "東武東上線「大山駅」徒歩30秒" },
-          { name: "大塚店", route: "JR山手線「大塚駅」徒歩5分" },
-        ],
-      },
-      {
-        area: "神奈川",
-        stores: [
-          { name: "日吉店", route: "東急東横線・目黒線「日吉駅」徒歩3分" },
-          { name: "星川店", route: "相鉄線「星川駅」徒歩2分" },
-          { name: "センター北店", route: "横浜市営地下鉄「センター北駅」徒歩5分" },
-          { name: "天王町店", route: "相鉄線「天王町駅」徒歩1分" },
-          { name: "金沢八景店", route: "京急本線「金沢八景駅」徒歩5分" },
-          { name: "都筑ふれあいの丘店", route: "横浜市営地下鉄グリーンライン「都筑ふれあいの丘駅」徒歩3分" },
-          // 公式サイト未掲載の新店。アクセスの詳細は未確認（CONFIRM.md）
-          { name: "鷺沼店", route: "東急田園都市線「鷺沼駅」（詳細は開業時にご案内）", badge: "2027年1月OPEN予定" },
-        ],
-      },
-    ],
+    areas: STORE_AREAS,
     notes: [
       "※上記以外の店舗では、今回の体験は実施していません。",
       "※鷺沼店は2027年1月オープン予定です。",
@@ -475,9 +485,69 @@ const config: EagleBaseConfig = {
 
   reserve: {
     heading: "体験のご予約",
-    lead: "ご希望の店舗・日時を選んで、\nお気軽にお申し込みください。",
+    lead: "ご希望の店舗・日時を選んで、\nお気軽にお申し込みください。\n担当より順次ご連絡いたします。",
     ctaText: "体験を予約する",
     note: TRIAL_SUMMARY,
+    form: {
+      fields: [
+        { type: "text", name: "name", label: "お名前", required: true, placeholder: "山田 花子" },
+        { type: "tel", name: "tel", label: "電話番号", required: true, placeholder: "090-0000-0000" },
+        { type: "email", name: "email", label: "メールアドレス", optionalTag: "任意", placeholder: "example@mail.com" },
+        {
+          type: "select",
+          name: "store",
+          label: "ご希望の店舗",
+          required: true,
+          placeholder: "店舗を選択してください",
+          groups: STORE_AREAS.map((a) => ({
+            label: a.area,
+            options: a.stores.map((s) => ({ value: s.name, label: s.badge ? `${s.name}（${s.badge}）` : s.name })),
+          })),
+        },
+        { type: "date", name: "date1", label: "ご希望日（第1希望）", required: true },
+        { type: "date", name: "date2", label: "ご希望日（第2希望）", optionalTag: "任意" },
+        {
+          type: "toggle",
+          name: "time",
+          label: "ご希望の時間帯",
+          optionalTag: "任意",
+          hint: "営業時間は平日10:00〜23:00、土日9:00〜20:00です（店舗により異なります）。",
+          options: [
+            { value: "午前（〜12時）", label: "午前" },
+            { value: "午後（12〜17時）", label: "午後" },
+            { value: "夕方以降（17時〜）", label: "夕方以降" },
+          ],
+          columns: 3,
+        },
+        {
+          type: "checkboxGroup",
+          name: "goals",
+          label: "体験で相談したいこと",
+          optionalTag: "複数選択可",
+          options: [
+            { value: "ボディメイク", label: "ボディメイク" },
+            { value: "筋力アップ", label: "筋力アップ" },
+            { value: "姿勢改善", label: "姿勢改善" },
+            { value: "体幹強化", label: "体幹強化" },
+            { value: "運動習慣をつけたい", label: "運動習慣をつけたい" },
+            { value: "肩こり・腰痛", label: "肩こり・腰痛" },
+          ],
+          columns: 2,
+        },
+        {
+          type: "textarea",
+          name: "note",
+          label: "ご質問・ご要望",
+          optionalTag: "任意",
+          placeholder: "ご質問など、お気軽にどうぞ。",
+          rows: 4,
+        },
+      ],
+      submitLabel: "この内容で体験を予約する",
+      microcopy: "体験2回 1,000円（税込）＋ 入会金0円",
+      disclaimer: "ご入力いただいた内容は、体験のご予約の対応にのみ利用します。",
+      errorMessage: "お名前・電話番号・ご希望の店舗・ご希望日（第1希望）は必須項目です。",
+    },
   },
 
   sticky: {

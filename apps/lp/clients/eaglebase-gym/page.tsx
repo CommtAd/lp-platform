@@ -3,6 +3,7 @@ import LPShell from "@/components/LPShell";
 import LPCanvas from "@/components/LPCanvas";
 import ImageSlot from "@/components/ImageSlot";
 import StickyFooterCTA from "@/components/StickyFooterCTA";
+import LPForm from "@/components/LPForm";
 import FaqAccordion from "./FaqAccordion";
 import ReserveTracker from "./ReserveTracker";
 import config from "./config";
@@ -132,7 +133,8 @@ function Notes({ items, align = "left", color = DIM }: { items: string[]; align?
 }
 
 /** 遷移先が未定（`ctaUrl` が空）の間は href を付けない。URLを入れると別タブで開くリンクになる。 */
-const ctaLink = config.ctaUrl ? { href: config.ctaUrl, target: "_blank", rel: "noopener noreferrer" } : {};
+/** 全CTAの遷移先。ctaUrl が空ならページ内の予約フォームへ。 */
+const ctaLink = config.ctaUrl ? { href: config.ctaUrl, target: "_blank", rel: "noopener noreferrer" } : { href: "#reserve" };
 
 /** `position` は計測用の設置場所（ReserveTracker が cta_position として送る）。 */
 function CtaButton({ text, sub, position }: { text: string; sub?: string; position: string }) {
@@ -633,8 +635,8 @@ export default function Page() {
             </div>
           </section>
 
-          {/* ── 予約導線（CTAはすべて config の ctaUrl へ。ページ内フォームは持たない） ── */}
-          <section id="reserve" style={{ padding: "44px 22px 50px", background: "#FFFFFF" }}>
+          {/* ── 予約フォーム（全CTAの遷移先。ctaUrl を入れたときだけ外部予約のボタンに切り替わる） ── */}
+          <section id="reserve" style={{ padding: "44px 22px 50px", background: "#FFFFFF", scrollMarginTop: 8 }}>
             <Eyebrow text="RESERVATION" />
             <SectionHeading text={c.reserve.heading} />
             <p style={{ textAlign: "center", fontSize: 12.5, lineHeight: 2, color: DIM, margin: "16px 0 0" }}>{nl(c.reserve.lead)}</p>
@@ -646,7 +648,23 @@ export default function Page() {
                 </span>
               ))}
             </div>
-            <CtaButton text={c.reserve.ctaText} sub={c.reserve.note} position="reserve" />
+            {c.ctaUrl ? (
+              <CtaButton text={c.reserve.ctaText} sub={c.reserve.note} position="reserve" />
+            ) : (
+              <div>
+                <LPForm
+                  clientSlug={c.slug}
+                  accent={ROSE}
+                  fields={c.reserve.form.fields}
+                  submitLabel={c.reserve.form.submitLabel}
+                  submitStyle={{ background: CTA_GRAD, boxShadow: `0 10px 22px ${CTA_SHADOW}` }}
+                  microcopy={c.reserve.form.microcopy}
+                  disclaimer={c.reserve.form.disclaimer}
+                  errorMessage={c.reserve.form.errorMessage}
+                  thanksHref={`/${c.slug}/thanks`}
+                />
+              </div>
+            )}
           </section>
 
           {/* ── footer ── */}
@@ -672,6 +690,7 @@ export default function Page() {
 
       <StickyFooterCTA
         href={c.ctaUrl || "#reserve"}
+        anchor={c.ctaUrl ? undefined : "#reserve"}
         buttonText={c.sticky.buttonText}
         showAfter={560}
         buttonGradient={CTA_GRAD}
