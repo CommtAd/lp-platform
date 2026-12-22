@@ -43,6 +43,8 @@ export interface EagleBaseConfig {
     hero: Slot;
     /** `was`（打ち消しの通常価格）は根拠のある金額が決まるまで省略する。 */
     trial: { label: string; sub: string; parts?: { name: string; count: string }[]; was?: string; price: string; unit: string; tax?: string };
+    /** 体験価格カードの下に添える入会金キャンペーン */
+    bonus?: { badge: string; label: string; was?: string; price: string; unit: string };
     tags: string[];
     notes: string[];
     ctaText: string;
@@ -75,12 +77,12 @@ export interface EagleBaseConfig {
     ctaText: string;
   };
 
-  /** 料金（入会特典は顧客と相談中のため載せない。料金表のみ） */
+  /** 料金（入会金はキャンペーンで0円。`was` は公式サイト記載の通常の入会金） */
   price: {
     ribbonEn: string;
     ribbonJa: string;
     heading: string;
-    entry: { label: string; value: string; note: string };
+    entry: { label: string; value: string; note: string; was?: string; badge?: string };
     plansHeading: string;
     plans: { name: string; count: string; price: string; badge?: string }[];
     perLesson: { label: string; formula: string; price: string; unit: string; note: string };
@@ -147,15 +149,18 @@ export interface EagleBaseConfig {
 }
 
 const TRIAL_SUMMARY = "パーソナル＋ピラティス 体験2回 1,000円（税込）";
+/** 入会金キャンペーン（通常の入会金は公式サイトの料金ページ記載の33,000円・税込） */
+const ENTRY_FEE_WAS = "33,000円";
+const ENTRY_NOTE = "※入会金0円はキャンペーン特典です。通常の入会金は33,000円（税込）です。";
 
 const config: EagleBaseConfig = {
   slug: "eaglebase-gym",
   status: "draft",
   ctaUrl: CTA_URL,
   meta: {
-    title: "EAGLE BASE｜パーソナルトレーニング＆マシンピラティス 体験2回1,000円",
+    title: "EAGLE BASE｜パーソナルトレーニング＆マシンピラティス 体験2回1,000円・入会金0円",
     description:
-      "東京・神奈川の11店舗で、パーソナルトレーニング体験とマシンピラティス体験の2回が1,000円（税込）。採用倍率5%以下のトレーナーが担当制で指導する、駅から徒歩圏内の完全個室パーソナルジム。",
+      "東京・神奈川の11店舗で、パーソナルトレーニング体験とマシンピラティス体験の2回が1,000円（税込）。キャンペーンで入会金も0円。採用倍率5%以下のトレーナーが担当制で指導する、駅から徒歩圏内の完全個室パーソナルジム。",
   },
 
   header: {
@@ -168,7 +173,7 @@ const config: EagleBaseConfig = {
   },
 
   offerBar: {
-    text: "＼ 体験2回 1,000円（税込）実施中 ／",
+    text: "＼ 体験2回 1,000円（税込）＋ 入会金0円 ／",
     sub: "パーソナル1回＋ピラティス1回｜対象11店舗",
   },
 
@@ -188,9 +193,11 @@ const config: EagleBaseConfig = {
       unit: "円",
       tax: "税込",
     },
+    bonus: { badge: "キャンペーン", label: "入会金", was: ENTRY_FEE_WAS, price: "0", unit: "円" },
     tags: ["完全個室", "マンツーマン", "子連れOK"],
     notes: [
       "※体験料金1,000円（税込）で、パーソナルトレーニング体験1回とピラティス体験1回の計2回を受けられます。",
+      ENTRY_NOTE,
       "※体験は東京・神奈川の11店舗で実施しています。実施店舗は、下の店舗一覧をご確認ください。",
     ],
     ctaText: "体験を予約する",
@@ -260,7 +267,7 @@ const config: EagleBaseConfig = {
     ribbonEn: "Price Plan",
     ribbonJa: "料金・コース",
     heading: "目的と通い方に合わせて\n選べる料金プラン",
-    entry: { label: "入会金", value: "33,000円", note: "（税込）" },
+    entry: { label: "入会金", was: ENTRY_FEE_WAS, value: "0円", note: "（税込）", badge: "キャンペーン中" },
     plansHeading: "パーソナルトレーニングの料金",
     plans: [
       { name: "月4回プラン", count: "60分×月4回", price: "31,900円〜", badge: "1回あたり最安" },
@@ -276,6 +283,7 @@ const config: EagleBaseConfig = {
     },
     notes: [
       "※料金はすべて税込です（公式サイト記載の料金）。",
+      ENTRY_NOTE,
       "※1回あたり7,975円は、月4回プラン31,900円（税込）を4回で割った金額です。",
       "※有効期限はプランにより1年間または2年間です。",
       "※上記のほかにも、回数や通い方に合わせたプランがあります。ペアでのご利用（通常料金の1.5倍）もご相談いただけます。",
@@ -473,7 +481,10 @@ const config: EagleBaseConfig = {
   },
 
   sticky: {
-    offers: [{ label: "体験2回", value: "¥1,000" }],
+    offers: [
+      { label: "体験2回", value: "¥1,000" },
+      { label: "入会金", value: "¥0" },
+    ],
     buttonText: "体験を予約する",
   },
 
