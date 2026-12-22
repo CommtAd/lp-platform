@@ -574,8 +574,8 @@ export default function Page() {
                         <div key={s.name} style={{ padding: "8px 0", borderBottom: `1px solid ${LINE}` }}>
                           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                             <span style={{ fontFamily: fontGothic, fontSize: 13, fontWeight: 700, color: MAIN }}>{s.name}</span>
-                            {s.pilates && (
-                              <span style={{ padding: "1px 7px", borderRadius: 999, border: `1px solid ${ROSE_SOFT}`, color: ROSE, fontSize: 9.5, fontWeight: 700, whiteSpace: "nowrap" }}>{c.access.pilatesLabel}</span>
+                            {s.badge && (
+                              <span style={{ padding: "1px 7px", borderRadius: 999, border: `1px solid ${ROSE_SOFT}`, color: ROSE, fontSize: 9.5, fontWeight: 700, whiteSpace: "nowrap" }}>{s.badge}</span>
                             )}
                           </div>
                           <p style={{ fontSize: 11.5, lineHeight: 1.6, color: DIM, margin: "2px 0 0" }}>{s.route}</p>
