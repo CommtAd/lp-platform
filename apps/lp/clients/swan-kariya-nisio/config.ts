@@ -221,7 +221,7 @@ const config: SwanJointConfig = {
     hook: {
       icon: "gift",
       label: "新春くじ引き",
-      text: "ハズレなし！XEXYMIX商品が\n最大20%OFFになる割引券",
+      text: "ハズレなし！XEXYMIX商品が\n最大30%OFFになる割引券",
     },
     tags: ["女性専用", "マンツーマン", "駐車場あり"],
     notes: [
@@ -297,7 +297,7 @@ const config: SwanJointConfig = {
     period: `${PERIOD}のご予約が対象`,
     offers: [
       { label: "体験", was: "通常5,500円", main: "0円", chip: "45分・姿勢診断つき" },
-      { label: "くじ引き", lead: "XEXYMIX商品の割引券", main: "最大20%OFF", chip: "ハズレなし" },
+      { label: "くじ引き", lead: "XEXYMIX商品の割引券", main: "最大30%OFF", chip: "ハズレなし" },
       { label: "月4回", was: "通常27,500円", main: "22,000円", chip: "2ヶ月間" },
     ],
     plansHeading: "ご入会後の料金（税込）",
@@ -477,7 +477,7 @@ const config: SwanJointConfig = {
   sticky: {
     offers: [
       { label: "45分体験", value: "¥0" },
-      { label: "くじ引き", value: "最大20%OFF" },
+      { label: "くじ引き", value: "最大30%OFF" },
     ],
   },
 
