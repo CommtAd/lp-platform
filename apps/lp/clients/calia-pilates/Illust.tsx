@@ -181,3 +181,29 @@ export function FeatureIcon({ name, size = 48, line, fill }: { name: FeatureIcon
     </svg>
   );
 }
+
+/** 桜の花（5枚の花弁の先に切れ込み）。新春キャンペーンの帯の両端に置く。 */
+export function Sakura({ size = 28 }: { size?: number }) {
+  const petal = "M0 -2 C -5.5 -6 -6 -13 -2.6 -17 L 0 -14.6 L 2.6 -17 C 6 -13 5.5 -6 0 -2 Z";
+  return (
+    <svg aria-hidden width={size} height={size} viewBox="-20 -20 40 40" style={{ display: "block" }}>
+      <defs>
+        <radialGradient id="sakura-petal" cx="0" cy="0" r="18" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#F2B8C2" />
+          <stop offset="0.55" stopColor="#F9D9DE" />
+          <stop offset="1" stopColor="#FCEAEC" />
+        </radialGradient>
+      </defs>
+      {[0, 72, 144, 216, 288].map((a) => (
+        <path key={a} d={petal} transform={`rotate(${a})`} fill="url(#sakura-petal)" stroke="#E7A6B1" strokeWidth={0.6} />
+      ))}
+      {[0, 72, 144, 216, 288].map((a) => (
+        <g key={`s${a}`} transform={`rotate(${a + 36})`}>
+          <line x1={0} y1={0} x2={0} y2={-6.5} stroke="#D9707F" strokeWidth={0.8} />
+          <circle cx={0} cy={-7} r={1.1} fill="#E9B24F" />
+        </g>
+      ))}
+      <circle r={2.2} fill="#E98A98" />
+    </svg>
+  );
+}
