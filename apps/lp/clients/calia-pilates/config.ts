@@ -121,7 +121,7 @@ export interface CaliaConfig {
   solution: {
     heading: string;
     lead: string[];
-    items: { illust: BodyIllustName; title: string; text: string }[];
+    items: { illust: BodyIllustName; title: string; text: string; /** 円形に切り抜いて表示する写真。 */ photo: string }[];
   };
 
   medical: {
@@ -319,16 +319,19 @@ const config: CaliaConfig = {
     items: [
       {
         illust: "shoulder",
+        photo: "/clients/calia-pilates/approach-shoulder.jpg",
         title: "肩こりが気になる方へ",
         text: "前に出た肩や縮こまった胸まわりを、マシンのサポートでやさしく動かし、肩に負担のかかりにくい姿勢を目指します。",
       },
       {
         illust: "nekoze",
+        photo: "/clients/calia-pilates/approach-nekoze.jpg",
         title: "猫背が気になる方へ",
         text: "背骨を一つずつ動かすエクササイズと、姿勢を支える背中の筋肉へのアプローチで、自然に背筋が伸びる身体へ。",
       },
       {
         illust: "waist",
+        photo: "/clients/calia-pilates/approach-waist.jpg",
         title: "腰の負担が気になる方へ",
         text: "骨盤まわりと体幹を安定させる動きを身につけ、家事や仕事で腰にかかる負担を減らしていきます。",
       },
@@ -393,7 +396,7 @@ const config: CaliaConfig = {
     ],
   },
 
-  midCta: { heading: "新しい年、新しい身体習慣。" },
+  midCta: { heading: "新しい年、新しい身体習慣" },
 
   future: {
     heading: "これからも、軽やかに。\n私らしく過ごせる身体へ。",

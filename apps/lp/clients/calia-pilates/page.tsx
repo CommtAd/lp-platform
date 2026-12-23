@@ -8,7 +8,7 @@ import ReserveTracker from "./ReserveTracker";
 import TrackedLink from "./TrackedLink";
 import MvVideo from "./MvVideo";
 import LessonCarousel from "./LessonCarousel";
-import { BodyIllust, FeatureIcon, Mizuhiki, Sakura, Ticket, Ume } from "./Illust";
+import { FeatureIcon, Mizuhiki, Sakura, Ticket, Ume } from "./Illust";
 import config, { type Slot } from "./config";
 
 /**
@@ -656,7 +656,9 @@ export default function Page() {
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <div>
-                    <p style={{ margin: "2px 0 0", fontWeight: 700, fontSize: 15.5, lineHeight: 1.5, color: SAGE_DEEP }}>{pt.title}</p>
+                    <p style={{ margin: "2px 0 0", fontWeight: 700, fontSize: 15.5, lineHeight: 1.5, color: SAGE_DEEP }}>
+                      <span style={{ textDecoration: "underline", textDecorationColor: SAGE, textDecorationThickness: 1, textUnderlineOffset: 5 }}>{pt.title}</span>
+                    </p>
                     <p style={{ margin: "6px 0 0", fontSize: 12.5, lineHeight: 1.8, color: SOFT }}>{hl(pt.text, ORANGE_TEXT)}</p>
                   </div>
                 </li>
@@ -731,9 +733,7 @@ export default function Page() {
             <div style={{ marginTop: 26, display: "grid", gap: 14 }}>
               {c.solution.items.map((it) => (
                 <div key={it.title} style={{ display: "flex", gap: 14, alignItems: "center", background: IVORY, borderRadius: R, padding: "16px 14px" }}>
-                  <div style={{ flex: "none", width: 92, height: 92, borderRadius: "50%", background: WHITE, display: "flex", alignItems: "center", justifyContent: "center", border: `1px solid ${LINE}` }}>
-                    <BodyIllust name={it.illust} size={80} line={SAGE_DEEP} accent={ORANGE} />
-                  </div>
+                  <Photo slot={{ placeholder: it.title, src: it.photo }} radius={46} style={{ flex: "none", width: 92, height: 92 }} />
                   <div>
                     <p style={{ margin: 0, display: "inline-block", background: WHITE, borderRadius: 4, padding: "4px 10px", whiteSpace: "nowrap", fontFamily: MINCHO, fontWeight: 700, fontSize: 16.5, color: SAGE_DEEP }}>{it.title}</p>
                     <p style={{ margin: "6px 0 0", fontSize: 12.5, lineHeight: 1.75, color: SOFT }}>{it.text}</p>
@@ -807,7 +807,11 @@ export default function Page() {
 
           {/* ── ⑦ 中間CTA ── */}
           <section style={{ ...sec(SAGE_PALE, `48px ${PAD}px 48px`), position: "relative" }}>
-            <p style={{ margin: 0, textAlign: "center", fontFamily: MINCHO, fontWeight: 700, fontSize: 22, color: SAGE_DEEP, letterSpacing: "0.04em" }}>{c.midCta.heading}</p>
+            <p style={{ margin: 0, textAlign: "center", fontFamily: MINCHO, fontWeight: 700, fontSize: 21, color: SAGE_DEEP, letterSpacing: "0.04em", whiteSpace: "nowrap" }}>
+              <span aria-hidden style={{ color: GOLD, fontWeight: 600, marginRight: 8 }}>＼</span>
+              {c.midCta.heading}
+              <span aria-hidden style={{ color: GOLD, fontWeight: 600, marginLeft: 8 }}>／</span>
+            </p>
             <div style={{ marginTop: 18 }}>
               <OfferPanel phase={phase} />
             </div>
