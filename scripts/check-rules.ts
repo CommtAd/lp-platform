@@ -111,6 +111,9 @@ const FORM_EXEMPT = new Set<string>([
   // Pilates E-studio（参宮橋・女性専用）のMeta広告用LP。CTAはすべてSTORES予約の体験メニュー（980円）へ遷移（2026-12-21）。
   // 予約URLは config の `ctaUrl` 1か所で管理。既存の `estudio`（パターンA・2回体験）とは別LP。
   "estudio2",
+  // Calia（カリア）阪急洛西口の新春キャンペーンLP。CTAはすべて公式サイトと同じ hacomono の
+  // スケジュールページ（grid.hacomono.jp）へ遷移する（2026-12-22）。予約URLは config の `reserve.url` 1か所。
+  "calia-pilates",
 ]);
 
 function clientSlugs(): string[] {

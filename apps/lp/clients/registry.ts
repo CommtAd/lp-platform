@@ -67,6 +67,7 @@ export const clientRegistry: Record<
   "eaglebase-gym": () => import("./eaglebase-gym/page"),
   "estudio2": () => import("./estudio2/page"),
   "masterpiece-rest-shindan": () => import("./masterpiece-rest-shindan/page"),
+  "calia-pilates": () => import("./calia-pilates/page"),
 };
 
 export const clientSlugs = Object.keys(clientRegistry);
@@ -179,4 +180,5 @@ export const clientMetaRegistry: Record<
   "eaglebase-gym": () => import("./eaglebase-gym/config"),
   "estudio2": () => import("./estudio2/config"),
   "masterpiece-rest-shindan": () => import("./masterpiece-rest-shindan/config"),
+  "calia-pilates": () => import("./calia-pilates/config"),
 };
