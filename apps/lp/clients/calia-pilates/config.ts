@@ -64,6 +64,8 @@ export interface CaliaConfig {
     closing: string;
     /** 要約（MV・中間CTA・最終CTA・追従CTA）。 */
     short: { label: string; num: string; unit: string; suffix: string };
+    /** オファー枠のチケットに添える注釈。 */
+    ticketNote: string;
     notes: string[];
   };
 
@@ -95,7 +97,16 @@ export interface CaliaConfig {
     notes: string[];
   };
 
-  trial: { name: string; price: string; taxNote: string };
+  trial: { name: string; price: string; taxNote: string; /** 価格の下に添える体験時間。 */ time: string };
+
+  /** 医療専門職監修による安心感（キャンペーン詳細とお悩み共感の間）。 */
+  safety: {
+    badge: string;
+    heading: string;
+    lead: string;
+    points: { title: string; text: string }[];
+    forYou: { heading: string; items: string[] };
+  };
 
   worry: {
     /** 見出し：lead（小）／ em（大）＋ tail（中）の2行。 */
@@ -170,7 +181,7 @@ export interface CaliaConfig {
     photo: Slot;
   };
 
-  closing: { heading: string; lead: string; photo: Slot };
+  closing: { heading: string; lead: string };
 
   /** 予約CTA。全CTAがこの1つのURLを参照する。 */
   reserve: { url: string; label: string; note: string };
@@ -213,7 +224,7 @@ const config: CaliaConfig = {
     headline: "2027年、身体を整えることから始めよう。",
     kicker: "2027年、健やかな私へ。",
     name: "新春キャンペーン",
-    period: "2027.1.1（金）〜1.31（日）",
+    period: "2027年1月1日(金)〜1月31日(日)",
     lead: "新しい年の始まりに、\n自分の身体と向き合う時間を。",
     tableLead: "いつもの月額プランにプラスして、\nレッスンチケットをプレゼント！",
     rows: [
@@ -224,6 +235,7 @@ const config: CaliaConfig = {
     ],
     closing: "新年の身体づくりを、カリアが応援します。",
     short: { label: "レッスンチケット", num: "最大5枚", unit: "", suffix: "プレゼント！" },
+    ticketNote: "※チケット1枚 2,500円相当",
     notes: ["※キャンペーン期間中に月額プランへご入会の方が対象です。"],
   },
 
@@ -258,7 +270,31 @@ const config: CaliaConfig = {
     notes: ["※10ヶ月目以降は通常の契約条件に準じます。"],
   },
 
-  trial: { name: "初回体験", price: "2,200", taxNote: "" },
+  trial: { name: "初回体験", price: "2,200", taxNote: "", time: "体験時間はトータル約1時間（レッスン30分）" },
+
+  safety: {
+    badge: "作業療法士・看護師監修",
+    heading: "運動に不安があっても\n始めやすい理由",
+    lead: "カリアのレッスンは、身体の専門家である{作業療法士・看護師が監修}。身体の状態や体調に配慮したプログラムだから、運動が久しぶりの方も{安心して始められます}。",
+    points: [
+      {
+        title: "専門家の視点で、身体の使い方を",
+        text: "作業療法士の視点を取り入れ、姿勢や動作のクセに合わせた{無理のない動き方}をお伝えします。",
+      },
+      {
+        title: "体調面にも配慮したプログラム",
+        text: "看護師監修のもと、{体調や身体の不安に配慮}したレッスンづくり。気になることは気軽にご相談ください。",
+      },
+      {
+        title: "マシンのサポートで、無理なく",
+        text: "マシンが動きを支えるので、身体が硬い方や体力に自信がない方も、{自分のペースで始められます}。",
+      },
+    ],
+    forYou: {
+      heading: "こんな方にもおすすめです",
+      items: ["運動が久しぶり", "身体が硬い", "体力に自信がない", "肩や腰の負担が気になる"],
+    },
+  },
 
   worry: {
     heading: { lead: "今年こそ、自分の身体を", em: "大切に", tail: "しませんか？" },
@@ -332,15 +368,15 @@ const config: CaliaConfig = {
     items: [
       {
         num: "01",
-        title: "自分の身体のクセがわかる姿勢分析",
-        text: "レッスン前に姿勢をチェック。自分では気づきにくい身体のクセを知ることから始めます。",
-        img: { placeholder: "インストラクターが姿勢を見ながら指導する様子", src: "/clients/calia-pilates/reason-posture.jpg", position: "center 16%" },
+        title: "作業療法士・看護師が監修\n安心のレッスン",
+        text: "身体の専門家が監修したプログラムだから、運動が久しぶりの方も安心。姿勢や動作のクセに合わせて、無理なく進めます。",
+        img: { placeholder: "リフォーマーでのレッスン風景", src: "/clients/calia-pilates/reason-reformer.jpg", position: "center 45%" },
       },
       {
         num: "02",
-        title: "運動初心者でも始めやすい\nマシンピラティス",
-        text: "マシンが動きをサポートするので、身体が硬い方や運動が久しぶりの方でも正しい動きを無理なく行えます。",
-        img: { placeholder: "リフォーマーでのレッスン風景", src: "/clients/calia-pilates/reason-reformer.jpg", position: "center 45%" },
+        title: "アプリを使った姿勢分析で\n身体のクセが見える",
+        text: "専用アプリで姿勢を撮影・分析。自分では気づきにくい身体のクセや、通う中での変化が目で見てわかるので、目的を持って続けられます。",
+        img: { placeholder: "タブレットのアプリで姿勢分析の結果を確認する様子", src: "/clients/calia-pilates/reason-app.jpg", position: "center 50%" },
       },
       {
         num: "03",
@@ -350,8 +386,8 @@ const config: CaliaConfig = {
       },
       {
         num: "04",
-        title: "心地よく通える\n女性専用の清潔な空間",
-        text: "明るく清潔なスタジオと更衣室。女性だけの空間なので、周りの目を気にせず自分のペースで通えます。",
+        title: "新しくきれいな\nスタジオで心地よく",
+        text: "新しいスタジオは、明るく清潔な空間。更衣室もきれいに整っていて、女性専用なので周りの目を気にせず自分のペースで通えます。",
         img: { placeholder: "スタジオ内観", src: "/clients/calia-pilates/reason-studio.jpg", position: "center 60%" },
       },
     ],
@@ -472,7 +508,6 @@ const config: CaliaConfig = {
   closing: {
     heading: "来年も、その先も、\n健やかに過ごせる私へ。",
     lead: "今の自分にできることから、\n少しずつ始めてみませんか？",
-    photo: { placeholder: "スタジオで穏やかに微笑むスタッフ", src: "/clients/calia-pilates/closing.jpg", position: "center 25%" },
   },
 
   reserve: {

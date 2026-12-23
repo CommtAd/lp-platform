@@ -8,7 +8,7 @@ import ReserveTracker from "./ReserveTracker";
 import TrackedLink from "./TrackedLink";
 import MvVideo from "./MvVideo";
 import LessonCarousel from "./LessonCarousel";
-import { BodyIllust, FeatureIcon, Mizuhiki, Ticket, Ume } from "./Illust";
+import { BodyIllust, FeatureIcon, Mizuhiki, Sakura, Ticket, Ume } from "./Illust";
 import config, { type Slot } from "./config";
 
 /**
@@ -21,7 +21,7 @@ import config, { type Slot } from "./config";
  *
  * 前半で伝えきる3点（ユーザー指示）:
  *   身体の悩み … MVの「肩こり・猫背・腰痛が気になるあなたへ」→ お悩み共感 → 解決の提案
- *   医療専門職監修 … MVの監修シール＋1行 → 医療専門職監修セクション
+ *   医療専門職監修 … MVの監修シール＋1行 → 安心セクション（キャンペーン直後）→ 医療専門職監修セクション
  *   初心者でも安心 … MVの「運動初心者歓迎」→ 解決の提案の「無理なく」→ 理由02
  *
  * デザインの決めごと:
@@ -58,6 +58,19 @@ function campaignPhase(now: Date = previewNow()): Phase {
   const sp = c.spring;
   if (t >= new Date(sp.startsAt).getTime() && (!sp.endsAt || t <= new Date(sp.endsAt).getTime())) return "spring";
   return null;
+}
+
+/** 「{…}」で囲んだ部分を強調色にする（安心セクション用）。 */
+function hl(text: string, color: string): ReactNode {
+  return text.split(/[{}]/).map((part, i) =>
+    i % 2 === 1 ? (
+      <span key={i} style={{ color, fontWeight: 700 }}>
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
 }
 
 function nl(text: string): ReactNode {
@@ -250,14 +263,12 @@ function OfferPanel({ phase, bg = WHITE }: { phase: Phase; bg?: string }) {
     <div style={{ background: bg, border: `1px solid ${GOLD}`, outline: `1px solid ${GOLD}`, outlineOffset: -5, borderRadius: R, padding: "20px 16px 18px", textAlign: "center", position: "relative" }}>
       {active && (
         <>
-          <span style={{ position: "absolute", left: 10, top: 10 }}>
-            <Ume size={20} color={UME} center={GOLD} />
-          </span>
-          <span style={{ position: "absolute", right: 10, top: 10 }}>
-            <Ume size={16} color={UME} center={GOLD} />
-          </span>
-          <p style={{ margin: 0, fontFamily: MINCHO, fontWeight: 700, fontSize: 17, color: SAGE_DEEP, letterSpacing: "0.06em" }}>{c.campaign.name}開催中</p>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, marginTop: 10 }}>
+          <div style={{ margin: "-15px -11px 0", background: "#D6EDCB", borderRadius: `${R - 4}px ${R - 4}px 0 0`, padding: "9px 8px", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+            <Sakura size={26} />
+            <p style={{ margin: 0, fontFamily: MINCHO, fontWeight: 700, fontSize: 19, color: INK, letterSpacing: "0.06em", whiteSpace: "nowrap" }}>{c.campaign.name}開催中！</p>
+            <Sakura size={26} />
+          </div>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, marginTop: 14 }}>
             <Ticket bg={GOLD_PALE} line={GOLD_TEXT} width={132}>
               <span style={{ fontSize: 11, fontWeight: 700, color: GOLD_TEXT, lineHeight: 1.3, textAlign: "center" }}>
                 LESSON
@@ -271,11 +282,19 @@ function OfferPanel({ phase, bg = WHITE }: { phase: Phase; bg?: string }) {
               <p style={{ margin: 0, fontWeight: 700, fontSize: 15, color: INK }}>{s.suffix}</p>
             </div>
           </div>
-          <div style={{ borderTop: `1px dashed ${GOLD}`, margin: "14px 0 12px" }} />
+          <p style={{ margin: "8px 0 0", fontSize: 11.5, color: SOFT }}>{c.campaign.ticketNote}</p>
+          <div style={{ borderTop: `1px dashed ${GOLD}`, margin: "12px 0 12px" }} />
         </>
       )}
       {phase === "spring" && <SpringOffer />}
       <TrialPrice />
+      <p style={{ margin: "8px 0 0", display: "inline-flex", alignItems: "center", gap: 5, background: SAGE_PALE, borderRadius: 999, padding: "4px 14px", fontWeight: 700, fontSize: 12.5, color: SAGE_DEEP }}>
+        <svg aria-hidden width={13} height={13} viewBox="0 0 14 14">
+          <circle cx={7} cy={7} r={6} fill="none" stroke={SAGE_DEEP} strokeWidth={1.4} />
+          <path d="M7 3.8V7L9.2 8.4" fill="none" stroke={SAGE_DEEP} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        {c.trial.time}
+      </p>
     </div>
   );
 }
@@ -461,37 +480,48 @@ export default function Page() {
               </div>
 
               <div style={{ marginTop: 18, display: "grid", gap: 10 }}>
-                <div style={{ display: "grid", gridTemplateColumns: "78px 1fr 64px", fontSize: 11.5, fontWeight: 700, color: SOFT, textAlign: "center", padding: "0 4px" }}>
-                  <span>ご契約プラン</span>
-                  <span>プレゼント</span>
-                  <span>合計回数</span>
-                </div>
-                {camp.rows.map((r) => (
-                  <div
-                    key={r.plan}
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "78px 1fr 64px",
-                      alignItems: "center",
-                      background: r.popular ? GOLD_PALE : IVORY,
-                      border: `1px solid ${r.popular ? GOLD : LINE}`,
-                      borderRadius: R,
-                      padding: "8px 4px",
-                      position: "relative",
-                    }}
-                  >
-                    {r.popular && (
-                      <span style={{ position: "absolute", left: 8, top: -9, background: ORANGE, color: WHITE, fontSize: 10.5, fontWeight: 700, padding: "1px 8px", borderRadius: 999 }}>人気</span>
-                    )}
-                    <span style={{ textAlign: "center", fontWeight: 700, fontSize: 16 }}>{r.plan}</span>
-                    <span style={{ display: "flex", justifyContent: "center" }}>
-                      <Ticket bg={WHITE} line={GOLD_TEXT} width={150}>
-                        <span style={{ fontFamily: MINCHO, fontWeight: 700, fontSize: 26, color: ORANGE_TEXT }}>{r.gift}</span>
-                      </Ticket>
+                <div style={{ display: "grid", gridTemplateColumns: "62px 1fr 88px", gap: 6, fontSize: 12, fontWeight: 700, color: GOLD_TEXT, textAlign: "center", padding: "0 6px" }}>
+                  {["プラン", "月会費", "プレゼント"].map((h) => (
+                    <span key={h} style={{ border: `1px solid ${GOLD}`, background: WHITE, borderRadius: 4, padding: "3px 0", letterSpacing: "0.06em" }}>
+                      {h}
                     </span>
-                    <span style={{ textAlign: "center", fontWeight: 700, fontSize: 20, color: SAGE_DEEP }}>{r.total}</span>
-                  </div>
-                ))}
+                  ))}
+                </div>
+                {camp.rows.map((r) => {
+                  const fee = c.price.plans.find((p) => p.name === r.plan)?.price;
+                  return (
+                    <div
+                      key={r.plan}
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "62px 1fr 88px",
+                        columnGap: 6,
+                        alignItems: "center",
+                        background: r.popular ? GOLD_PALE : IVORY,
+                        border: `1px solid ${r.popular ? GOLD : LINE}`,
+                        borderRadius: R,
+                        padding: "12px 6px",
+                        position: "relative",
+                      }}
+                    >
+                      {r.popular && (
+                        <span style={{ position: "absolute", left: 8, top: -9, background: ORANGE, color: WHITE, fontSize: 10.5, fontWeight: 700, padding: "1px 8px", borderRadius: 999 }}>人気</span>
+                      )}
+                      <span style={{ textAlign: "center", fontWeight: 700, fontSize: 16, color: INK }}>{r.plan}</span>
+                      <span style={{ textAlign: "center", whiteSpace: "nowrap", alignSelf: "stretch", display: "flex", alignItems: "center", justifyContent: "center", borderLeft: `1px solid ${r.popular ? GOLD : LINE}`, borderRight: `1px solid ${r.popular ? GOLD : LINE}`, margin: "-4px 0" }}>
+                        <span>
+                          <span style={{ fontFamily: MINCHO, fontWeight: 700, fontSize: 30, lineHeight: 1, color: ORANGE_TEXT }}>{fee}</span>
+                          <span style={{ marginLeft: 2, fontWeight: 700, fontSize: 13, color: ORANGE_TEXT }}>円</span>
+                          <span style={{ fontSize: 11, color: SOFT }}>/月</span>
+                        </span>
+                      </span>
+                      <span style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
+                        <span style={{ background: WHITE, border: `1px solid ${GOLD}`, borderRadius: 999, padding: "1px 8px", fontWeight: 700, fontSize: 11.5, color: GOLD_TEXT, whiteSpace: "nowrap" }}>チケット{r.gift}</span>
+                        <span style={{ fontSize: 10.5, color: SOFT, whiteSpace: "nowrap" }}>合計{r.total}</span>
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
               {camp.notes.map((n) => (
                 <p key={n} style={{ margin: "10px 0 0", fontSize: 11, color: SOFT }}>
@@ -606,6 +636,45 @@ export default function Page() {
             </section>
           )}
 
+          {/* ── ②' 医療専門職監修で安心（店舗の強み） ── */}
+          <section style={sec(IVORY)}>
+            <p style={{ margin: "0 auto", width: "fit-content", display: "flex", alignItems: "center", gap: 6, background: SAGE_DEEP, color: WHITE, fontWeight: 700, fontSize: 13, letterSpacing: "0.06em", padding: "5px 16px", borderRadius: 999 }}>
+              <svg aria-hidden width={14} height={16} viewBox="0 0 14 16">
+                <path d="M7 1L13 3.5V8C13 11.5 10.5 14 7 15C3.5 14 1 11.5 1 8V3.5Z" fill="none" stroke={WHITE} strokeWidth={1.5} strokeLinejoin="round" />
+                <path d="M4.5 8L6.3 9.8L9.8 6.2" fill="none" stroke={WHITE} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              {c.safety.badge}
+            </p>
+            <div style={{ marginTop: 14 }}>
+              <H2 kicker="SAFETY">{nl(c.safety.heading)}</H2>
+            </div>
+            <p style={{ margin: "18px 0 0", fontSize: 13.5, lineHeight: 1.9, color: INK }}>{hl(c.safety.lead, ORANGE_TEXT)}</p>
+            <ol style={{ listStyle: "none", margin: "22px 0 0", padding: 0, display: "grid", gap: 12 }}>
+              {c.safety.points.map((pt, i) => (
+                <li key={pt.title} style={{ display: "flex", gap: 14, alignItems: "flex-start", background: WHITE, borderRadius: R, padding: "16px 16px", border: `1px solid ${LINE}` }}>
+                  <span style={{ flex: "none", width: 38, height: 38, borderRadius: "50%", background: SAGE_PALE, border: `1px solid ${SAGE}`, color: SAGE_DEEP, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: MINCHO, fontWeight: 700, fontSize: 16 }}>
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <div>
+                    <p style={{ margin: "2px 0 0", fontWeight: 700, fontSize: 15.5, lineHeight: 1.5, color: SAGE_DEEP }}>{pt.title}</p>
+                    <p style={{ margin: "6px 0 0", fontSize: 12.5, lineHeight: 1.8, color: SOFT }}>{hl(pt.text, ORANGE_TEXT)}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <div style={{ marginTop: 22, background: WHITE, borderRadius: R, border: `1px solid ${GOLD}`, padding: "16px 14px 18px", textAlign: "center" }}>
+              <p style={{ margin: 0, fontFamily: MINCHO, fontWeight: 700, fontSize: 16, color: GOLD_TEXT, letterSpacing: "0.04em" }}>{c.safety.forYou.heading}</p>
+              <div style={{ marginTop: 12, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8 }}>
+                {c.safety.forYou.items.map((t) => (
+                  <span key={t} style={{ display: "inline-flex", alignItems: "center", gap: 5, background: SAGE_PALE, borderRadius: 999, padding: "6px 12px", fontWeight: 700, fontSize: 13, color: SAGE_DEEP, whiteSpace: "nowrap" }}>
+                    <Check size={14} color={SAGE_DEEP} />
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </section>
+
           {/* ── ③ お悩み共感 ── */}
           <section style={{ position: "relative", overflowX: "clip", padding: `62px ${PAD - 4}px 52px`, background: `linear-gradient(180deg, #DCE7DA 0%, ${SAGE_PALE} 55%, #E4ECE1 100%)` }}>
             {/* 背景写真（淡く） */}
@@ -702,7 +771,22 @@ export default function Page() {
 
           {/* ── ⑥ 選ばれる4つの理由 ── */}
           <section style={sec(IVORY)}>
-            <H2 kicker="REASON">{nl(c.reasons.heading)}</H2>
+            <H2 kicker="REASON">
+              {c.reasons.heading.split("\n").map((line, i) => (
+                <span key={i}>
+                  {i > 0 && <br />}
+                  {line.split(/(\d+)/).map((part, j) =>
+                    /^\d+$/.test(part) ? (
+                      <span key={j} style={{ fontSize: 34, lineHeight: 1, color: "#A9501A", margin: "0 1px" }}>
+                        {part}
+                      </span>
+                    ) : (
+                      part
+                    ),
+                  )}
+                </span>
+              ))}
+            </H2>
             <div style={{ marginTop: 40, marginInline: -(PAD - 11), display: "grid", gap: 40 }}>
               {c.reasons.items.map((r) => (
                 <div key={r.num} style={{ position: "relative", background: WHITE, borderRadius: 24, padding: "34px 24px 30px", boxShadow: "0 6px 20px rgba(77,107,87,0.08)", textAlign: "center" }}>
@@ -909,7 +993,7 @@ export default function Page() {
           <section id="studio" style={sec(SAGE_PALE)}>
             <H2 kicker="ACCESS">{c.store.heading}</H2>
             <Photo slot={c.store.photo} radius={R} style={{ width: "100%", height: 200, marginTop: 24 }} />
-            <p style={{ margin: "18px 0 0", fontFamily: MINCHO, fontWeight: 700, fontSize: 17.5, lineHeight: 1.5 }}>{c.store.name}</p>
+            <p style={{ margin: "18px 0 0", fontFamily: MINCHO, fontWeight: 700, fontSize: 16, lineHeight: 1.5, whiteSpace: "nowrap" }}>{c.store.name}</p>
             <table style={{ width: "100%", marginTop: 10, borderCollapse: "collapse", borderTop: `1px solid ${LINE}`, fontSize: 13 }}>
               <tbody>
                 {[
@@ -951,8 +1035,7 @@ export default function Page() {
 
           {/* ── ⑮ 最終CTA ── */}
           <section id="reserve" style={{ background: IVORY, paddingBottom: 56 }}>
-            <Photo slot={c.closing.photo} style={{ width: "100%", height: 250 }} />
-            <div style={{ padding: `32px ${PAD}px 0` }}>
+            <div style={{ padding: `52px ${PAD}px 0` }}>
               <H2 size={24}>{nl(c.closing.heading)}</H2>
               <p style={{ margin: "16px 0 0", textAlign: "center", fontSize: 14.5, lineHeight: 1.85, fontWeight: 700, color: SAGE_DEEP }}>{nl(c.closing.lead)}</p>
               <div style={{ marginTop: 22 }}>
