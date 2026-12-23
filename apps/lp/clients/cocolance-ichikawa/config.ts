@@ -552,11 +552,10 @@ const config: CocolanceConfig = {
 
   reserve: {
     /*
-       予約URL（全CTA共通）。hacomono の体験予約URLが決まったらここだけ差し替える。
-       例: "https://xxxx.hacomono.jp/reserve/..."（他店舗のURLは使わない）
-       空のあいだは最終CTA（#reserve）へのページ内リンクになる。
+       予約URL（全CTA共通・2026-12-23 顧客指定）。hacomono の体験予約ウィジェット。
+       studioId=73 が市川店。変えるときはここだけ差し替える（他店舗のURLは使わない）。
     */
-    url: "",
+    url: "https://reserve.cocolance.jp/widgets/12?studioId=73",
     label: "無料体験レッスンを予約する",
     note: "無理な勧誘はございません。",
   },
