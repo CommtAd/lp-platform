@@ -205,7 +205,7 @@ const config: CaliaConfig = {
 
   mv: {
     photo: { placeholder: "MV写真：35〜45歳の日本人女性がリフォーマーで自然に笑顔で身体を動かしている様子", position: "50% 40%" },
-    video: { src: "/clients/calia-pilates/mv.mp4", poster: "/clients/calia-pilates/mv-poster.jpg", position: "center 52%" },
+    video: { src: "/clients/calia-pilates/mv-2027.mp4", poster: "/clients/calia-pilates/mv-2027-poster.jpg", position: "center 50%" },
     texture: "/clients/calia-pilates/mv-texture.webp",
     supervised: "作業療法士・看護師監修",
     target: "肩こり・猫背・腰痛が気になるあなたへ",
@@ -418,19 +418,19 @@ const config: CaliaConfig = {
         name: "ベーシック",
         level: "初心者向け",
         text: "マシンの使い方や呼吸、姿勢など、ピラティスの基本の動きを丁寧に。はじめての方はまずここから。",
-        img: { placeholder: "ベーシックレッスンの様子", src: "/clients/calia-pilates/lesson-basic.jpg", position: "center 45%" },
+        img: { placeholder: "ベーシックレッスンの様子", src: "/clients/calia-pilates/lesson-basic-2.jpg", position: "center 40%" },
       },
       {
         name: "姿勢リセット",
         level: "猫背・肩こりが気になる方に",
         text: "背骨や肩まわりを中心に動かし、丸まりがちな姿勢をリセット。デスクワークや家事の合間の身体に。",
-        img: { placeholder: "姿勢リセットレッスンの様子", src: "/clients/calia-pilates/lesson-posture.jpg", position: "center 42%" },
+        img: { placeholder: "姿勢リセットレッスンの様子", src: "/clients/calia-pilates/lesson-posture-2.jpg", position: "center 40%" },
       },
       {
         name: "骨盤リセット",
         level: "腰まわりが気になる方に",
         text: "骨盤まわりと体幹をバランスよく動かし、腰に負担のかかりにくい身体の使い方を身につけます。",
-        img: { placeholder: "骨盤リセットレッスンの様子", src: "/clients/calia-pilates/lesson-pelvis.jpg", position: "center 52%" },
+        img: { placeholder: "骨盤リセットレッスンの様子", src: "/clients/calia-pilates/lesson-pelvis-2.jpg", position: "center 50%" },
       },
     ],
     note: "ほか全7種類のレッスンをご用意しています。",
