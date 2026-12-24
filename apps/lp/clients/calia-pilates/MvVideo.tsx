@@ -38,6 +38,7 @@ export default function MvVideo({ video, poster, alt, position = "center" }: { v
 
     v.defaultMuted = true;
     v.muted = true;
+    v.volume = 0;
     v.setAttribute("muted", "");
     v.setAttribute("webkit-playsinline", "");
 
