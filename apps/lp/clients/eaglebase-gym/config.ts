@@ -327,7 +327,7 @@ const config: EagleBaseConfig = {
   method: {
     eyebrow: "METHOD",
     heading: "筋トレも、ピラティスも。\n目的に合わせて選べる",
-    img: { placeholder: "マシンピラティスの全身写真", src: `${ASSET}/method.jpg`, height: 440, position: "center 40%" },
+    img: { placeholder: "マシンピラティスの指導シーン", src: `${ASSET}/method.jpg`, height: 260, position: "42% center" },
     body: "EAGLE BASEでは、本格的なウェイトトレーニングと、マシンピラティス（導入店舗のみ）のどちらも受けられます。筋トレ中心、ピラティス中心、あるいはその両方と、目的や体の状態に合わせてトレーナーがご案内。流行のメソッドではなく、続けられる本質的なトレーニングをお届けします。",
     focusHeading: "目的に合わせたトレーニング",
     focus: [
