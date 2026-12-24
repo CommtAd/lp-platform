@@ -114,8 +114,10 @@ const PAGE_BG = "#EEF1EA";
 const MINCHO = "'Shippori Mincho', serif";
 const SANS = "'Zen Maru Gothic', 'Noto Sans JP', sans-serif";
 const FONT_CSS =
-  "https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Shippori+Mincho:wght@600;700&display=swap";
+  "https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700&display=swap";
 const R = 10;
+/** 料金表の列の区切り（ごく薄い墨色。真っ黒は使わない）。 */
+const COL_RULE = "1px solid rgba(80,83,76,0.14)";
 const PAD = 22;
 
 /* ── 部品 ──────────────────────────────────────────────── */
@@ -288,7 +290,7 @@ function OfferPanel({ phase, bg = WHITE }: { phase: Phase; bg?: string }) {
       )}
       {phase === "spring" && <SpringOffer />}
       <TrialPrice />
-      <p style={{ margin: "8px 0 0", display: "inline-flex", alignItems: "center", gap: 5, background: SAGE_PALE, borderRadius: 999, padding: "4px 14px", fontWeight: 700, fontSize: 12.5, color: SAGE_DEEP }}>
+      <p style={{ margin: "8px 0 0", display: "inline-flex", alignItems: "center", gap: 5, background: SAGE_PALE, borderRadius: 999, padding: "5px 12px", fontWeight: 700, fontSize: 12, letterSpacing: "0.06em", whiteSpace: "nowrap", color: SAGE_DEEP }}>
         <svg aria-hidden width={13} height={13} viewBox="0 0 14 14">
           <circle cx={7} cy={7} r={6} fill="none" stroke={SAGE_DEEP} strokeWidth={1.4} />
           <path d="M7 3.8V7L9.2 8.4" fill="none" stroke={SAGE_DEEP} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" />
@@ -417,7 +419,10 @@ export default function Page() {
                   {c.mv.target}
                   <span aria-hidden style={{ width: 1.5, height: 20, background: GOLD, transform: "rotate(35deg)" }} />
                 </p>
-                <h1 style={{ margin: "14px 0 0", fontFamily: MINCHO, fontWeight: 700, fontSize: 50, lineHeight: 1.32, letterSpacing: "0.02em", paddingLeft: "0.02em", textAlign: "center", color: MV_GREEN, whiteSpace: "nowrap" }}>{nl(c.mv.catch)}</h1>
+                <h1 style={{ margin: "14px 0 0", fontFamily: MINCHO, fontWeight: 700, fontSize: 50, lineHeight: 1.32, letterSpacing: "0.02em", paddingLeft: "0.02em", textAlign: "center", color: MV_GREEN, whiteSpace: "nowrap" }}>
+                  {/* 控えめなグラデーション（深緑→少し明るい緑）。文字色だけに掛け、未対応環境では MV_GREEN の単色に落ちる。 */}
+                  <span style={{ display: "inline-block", backgroundImage: `linear-gradient(160deg, ${MV_GREEN} 20%, #4E7D5A 100%)`, WebkitBackgroundClip: "text", backgroundClip: "text", WebkitTextFillColor: "transparent" }}>{nl(c.mv.catch)}</span>
+                </h1>
                 <p style={{ margin: "14px 0 0", display: "flex", justifyContent: "center" }}>
                   <span style={{ display: "block", background: GOLD_BAND, color: GOLD_TEXT, padding: "6px 16px 6px calc(16px + 0.12em)", fontFamily: MINCHO, fontWeight: 700, fontSize: 17, letterSpacing: "0.12em", whiteSpace: "nowrap" }}>{c.mv.sub}</span>
                 </p>
@@ -440,7 +445,7 @@ export default function Page() {
                     }}
                   >
                     <FeatureIcon name={f.icon} size={58} line={MV_GREEN} fill={MV_GREEN_PALE} />
-                    <span style={{ fontWeight: 700, fontSize: f.label.includes("\n") ? 14 : 15, lineHeight: 1.3, textAlign: "center", color: MV_GREEN }}>{nl(f.label)}</span>
+                    <span style={{ fontWeight: 700, fontSize: f.label.includes("\n") ? 14 : 15, lineHeight: 1.3, textAlign: "center", color: MV_GREEN, marginTop: f.label.includes("\n") ? -5 : 0 }}>{nl(f.label)}</span>
                   </div>
                 ))}
               </div>
@@ -476,7 +481,19 @@ export default function Page() {
                 </div>
                 <p style={{ margin: "8px 0 0", display: "inline-block", border: `1px solid ${GOLD}`, padding: "5px 16px", fontWeight: 700, fontSize: 15, letterSpacing: "0.06em", color: INK }}>{camp.period}</p>
                 <p style={{ margin: "18px 0 0", fontFamily: MINCHO, fontWeight: 700, fontSize: 16, lineHeight: 1.8 }}>{nl(camp.lead)}</p>
-                <p style={{ margin: "16px 0 0", fontWeight: 700, fontSize: 14.5, lineHeight: 1.75, color: SAGE_DEEP }}>{nl(camp.tableLead)}</p>
+                <p style={{ margin: "16px 0 0", fontWeight: 700, fontSize: 14.5, lineHeight: 1.75, color: SAGE_DEEP }}>
+                  {camp.tableLead.split("\n").map((line, i, all) => (
+                    <span key={i}>
+                      {i > 0 && <br />}
+                      {/* 最終行（レッスンチケットをプレゼント！）に薄い黄色のマーカー下線 */}
+                      {i === all.length - 1 ? (
+                        <span style={{ background: "linear-gradient(transparent 68%, rgba(245,224,140,0.55) 68%)", padding: "0 2px" }}>{line}</span>
+                      ) : (
+                        line
+                      )}
+                    </span>
+                  ))}
+                </p>
               </div>
 
               <div style={{ marginTop: 18, display: "grid", gap: 10 }}>
@@ -746,7 +763,12 @@ export default function Page() {
           {/* ── ⑤ 医療専門職監修 ── */}
           <section style={sec(SAGE_DEEP)}>
             <H2 color={WHITE} kicker="SUPERVISION" size={21}>
-              {nl(c.medical.heading)}
+              {c.medical.heading.split("\n").map((line, i) => (
+                <span key={i}>
+                  {i > 0 && <br />}
+                  {hl(line, "#F3E2A6")}
+                </span>
+              ))}
             </H2>
             <p style={{ margin: "22px auto 0", width: "fit-content", border: `1px solid ${GOLD}`, outline: `1px solid ${GOLD}`, outlineOffset: 3, padding: "8px 18px", fontFamily: MINCHO, fontWeight: 700, fontSize: 19, letterSpacing: "0.06em", color: WHITE }}>
               {c.medical.badge}
@@ -842,7 +864,7 @@ export default function Page() {
           {/* ── ⑨ レッスン紹介 ── */}
           <section style={sec(IVORY)}>
             <H2 kicker="LESSON">{nl(c.lessons.heading)}</H2>
-            <p style={{ margin: "18px 0 0", textAlign: "center", fontSize: 14 }}>{c.lessons.lead}</p>
+            <p style={{ margin: "18px 0 0", textAlign: "center", fontSize: 13, letterSpacing: "0.02em", whiteSpace: "nowrap" }}>{c.lessons.lead}</p>
             <div style={{ marginTop: 22 }}>
               <LessonCarousel
                 cardWidth={290}
@@ -916,10 +938,10 @@ export default function Page() {
             <table style={{ width: "100%", marginTop: 26, borderCollapse: "separate", borderSpacing: 0, background: WHITE, borderRadius: R, overflow: "hidden", border: `1px solid ${LINE}` }}>
               <thead>
                 <tr style={{ background: SAGE_DEEP, color: WHITE, fontSize: 11.5 }}>
-                  <th style={{ padding: "8px 6px", fontWeight: 700 }}>プラン</th>
-                  <th style={{ padding: "8px 6px", fontWeight: 700, textAlign: "right" }}>月会費</th>
-                  {active && <th style={{ padding: "8px 6px", fontWeight: 700, background: GOLD_TEXT }}>新春特典</th>}
-                  {spring && <th style={{ padding: "8px 6px", fontWeight: 700, background: ORANGE_DEEP, whiteSpace: "nowrap" }}>最初の3ヶ月</th>}
+                  <th style={{ padding: "8px 6px", fontWeight: 700, background: "#A55A4C" }}>プラン</th>
+                  <th style={{ padding: "8px 6px", fontWeight: 700, background: "#6F8B76", borderLeft: `1px solid ${WHITE}` }}>月会費</th>
+                  {active && <th style={{ padding: "8px 6px", fontWeight: 700, background: GOLD_TEXT, borderLeft: `1px solid ${WHITE}` }}>新春特典</th>}
+                  {spring && <th style={{ padding: "8px 6px", fontWeight: 700, background: ORANGE_DEEP, whiteSpace: "nowrap", borderLeft: `1px solid ${WHITE}` }}>最初の3ヶ月</th>}
                 </tr>
               </thead>
               <tbody>
@@ -932,17 +954,17 @@ export default function Page() {
                       </span>
                       <span style={{ display: "block", fontSize: 11, color: SOFT, marginTop: 2 }}>{p.desc}</span>
                     </td>
-                    <td style={{ padding: "12px 8px", borderTop: `1px solid ${LINE}`, textAlign: "right", whiteSpace: "nowrap" }}>
+                    <td style={{ padding: "12px 8px", borderTop: `1px solid ${LINE}`, borderLeft: COL_RULE, textAlign: "right", whiteSpace: "nowrap" }}>
                       <span style={{ fontWeight: 700, fontSize: 19 }}>{p.price}</span>
                       <span style={{ fontSize: 11 }}>円</span>
                     </td>
                     {active && (
-                      <td style={{ padding: "12px 6px", borderTop: `1px solid ${LINE}`, textAlign: "center", whiteSpace: "nowrap" }}>
+                      <td style={{ padding: "12px 6px", borderTop: `1px solid ${LINE}`, borderLeft: COL_RULE, textAlign: "center", whiteSpace: "nowrap" }}>
                         <span style={{ fontFamily: MINCHO, fontWeight: 700, fontSize: 18, color: ORANGE_TEXT }}>{p.gift}</span>
                       </td>
                     )}
                     {spring && (
-                      <td style={{ padding: "12px 6px", borderTop: `1px solid ${LINE}`, textAlign: "center", whiteSpace: "nowrap", background: "rgba(196,98,30,0.06)" }}>
+                      <td style={{ padding: "12px 6px", borderTop: `1px solid ${LINE}`, borderLeft: COL_RULE, textAlign: "center", whiteSpace: "nowrap", background: "rgba(196,98,30,0.06)" }}>
                         <span style={{ display: "block", fontSize: 9.5, fontWeight: 700, color: ORANGE_TEXT }}>半額</span>
                         <span style={{ fontWeight: 700, fontSize: 17, color: ORANGE_TEXT }}>{p.half}</span>
                         <span style={{ fontSize: 10.5, color: ORANGE_TEXT }}>円</span>
@@ -1013,7 +1035,7 @@ export default function Page() {
               </tbody>
             </table>
             <iframe src={c.store.mapEmbedSrc} title={`${c.store.name}の地図`} loading="lazy" style={{ width: "100%", height: 220, border: 0, display: "block", marginTop: 14, borderRadius: R }} />
-            <a href={c.store.mapUrl} target="_blank" rel="noopener noreferrer" style={{ display: "block", marginTop: 8, fontSize: 13, fontWeight: 700, color: SAGE_DEEP }}>
+            <a href={c.store.mapUrl} target="_blank" rel="noopener noreferrer" style={{ display: "block", marginTop: 8, fontSize: 13, fontWeight: 700, color: SAGE_DEEP, textAlign: "right" }}>
               Googleマップで開く →
             </a>
             <div style={{ marginTop: 18, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
@@ -1049,15 +1071,8 @@ export default function Page() {
             </div>
           </section>
 
-          <footer style={{ background: SAGE_DEEP, padding: "26px 18px 28px", textAlign: "center" }}>
-            <p style={{ margin: 0, fontFamily: MINCHO, fontWeight: 700, fontSize: 26, letterSpacing: "0.08em", color: WHITE }}>{c.brand.name}</p>
-            <p style={{ margin: "2px 0 0", fontSize: 9, letterSpacing: "0.16em", color: GOLD }}>{c.brand.tagline}</p>
-            <p style={{ margin: "12px 0 0", fontSize: 11, lineHeight: 1.6, color: "rgba(255,255,255,0.8)" }}>
-              {c.store.zip} {c.store.address}
-              <br />
-              {c.store.building}
-            </p>
-            <p style={{ margin: "8px 0 0", fontSize: 10, color: "rgba(255,255,255,0.6)" }}>© Calia pilates studio</p>
+          <footer style={{ background: SAGE_DEEP, padding: "22px 18px", textAlign: "center" }}>
+            <p style={{ margin: 0, fontWeight: 400, fontSize: 11.5, letterSpacing: "0.12em", color: "rgba(255,255,255,0.6)" }}>© Calia pilates studio</p>
           </footer>
         </LPCanvas>
       </div>
