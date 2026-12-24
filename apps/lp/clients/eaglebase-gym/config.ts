@@ -370,7 +370,7 @@ const config: EagleBaseConfig = {
       },
       {
         num: "02",
-        img: { placeholder: "担当トレーナーの指導シーン", src: `${ASSET}/reason-charge.jpg`, position: "center 25%" },
+        img: { placeholder: "担当トレーナーの指導シーン", src: `${ASSET}/reason-charge.jpg`, position: "center 15%" },
         title: "担当制だから、\n一貫した指導内容",
         body: "メイン担当制で、担当トレーナーが進捗を把握したうえで指導します。代わりのトレーナーが担当する場合も、社内で進捗を共有します。相性が合わないときは、担当の変更もご相談いただけます。",
       },
