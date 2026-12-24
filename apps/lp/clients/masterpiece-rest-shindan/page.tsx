@@ -98,14 +98,14 @@ export default function MasterpieceRestShindanPage() {
                 <span aria-hidden>↓</span>
               </a>
               <p style={{ margin: "10px 0 0", fontSize: 12.5, lineHeight: 1.7, color: "rgba(255,255,255,0.85)", textAlign: "center" }}>
-                {config.fv.freeNote}
+                {nl(config.fv.freeNote)}
               </p>
               <div style={{ marginTop: 20, paddingTop: 18, borderTop: `1px solid rgba(217,190,122,0.45)` }}>
                 <p style={{ margin: "0 0 6px", textAlign: "center", fontSize: 13, fontWeight: 700, color: GOLD_ON_NAVY }}>
                   ただいまの体験キャンペーン
                 </p>
                 <TrialPrice size="small" />
-                <p style={{ margin: "8px 0 0", textAlign: "center", fontSize: 13.5, fontWeight: 700 }}>{c.trial.detail}</p>
+                <p style={{ margin: "8px 0 0", textAlign: "center", fontSize: 13.5, fontWeight: 700, lineHeight: 1.5 }}>{nl(c.trial.detail)}</p>
               </div>
             </div>
           </section>
