@@ -231,7 +231,7 @@ function CheckList({ items, bg = WHITE }: { items: string[]; bg?: string }) {
           >
             ✓
           </span>
-          <span>{t}</span>
+          <span>{nl(t)}</span>
         </li>
       ))}
     </ul>
@@ -287,7 +287,7 @@ export function TrialSection({ id = "trial", ctaPosition }: { id?: string; ctaPo
                 }}
               >
                 <span style={{ fontFamily: MINCHO, fontSize: 18, color: GOLD_TEXT, flexShrink: 0 }}>{i + 1}</span>
-                {t}
+                <span>{nl(t)}</span>
               </li>
             ))}
           </ol>
@@ -302,7 +302,7 @@ export function TrialSection({ id = "trial", ctaPosition }: { id?: string; ctaPo
         </ul>
         <div style={{ marginTop: 24, background: NAVY, padding: "22px 18px 22px" }}>
           <TrialPrice size="small" />
-          <p style={{ margin: "8px 0 0", textAlign: "center", fontSize: 13.5, fontWeight: 700, color: WHITE }}>{c.trial.detail}</p>
+          <p style={{ margin: "8px 0 0", textAlign: "center", fontSize: 13.5, fontWeight: 700, lineHeight: 1.5, color: WHITE }}>{nl(c.trial.detail)}</p>
           <CtaButton href="#form" label={c.cta} cta={ctaPosition} style={{ marginTop: 16 }} />
         </div>
         <p
@@ -342,6 +342,7 @@ export function FeaturesSection({ id = "features" }: { id?: string }) {
             </div>
             <p style={{ margin: "12px 0 0", fontSize: 15, lineHeight: 1.9, color: BODY }}>{f.body}</p>
             {f.note && <p style={{ margin: "8px 0 0", fontSize: 12.5, color: MUTED }}>※{f.note}</p>}
+            {f.planNote && <p style={{ margin: "8px 0 0", fontSize: 13.5, lineHeight: 1.75, color: INK }}>※{f.planNote}</p>}
           </div>
         </div>
       ))}
@@ -384,7 +385,7 @@ export function CompareSection() {
               >
                 {r.label}
               </th>
-              <td style={{ padding: "16px 12px", fontSize: 14.5, fontWeight: 700, lineHeight: 1.6, color: INK }}>{r.value}</td>
+              <td style={{ padding: "16px 12px", fontSize: 14.5, fontWeight: 700, lineHeight: 1.6, color: INK }}>{nl(r.value)}</td>
             </tr>
           ))}
         </tbody>
@@ -425,6 +426,7 @@ export function FormatSection() {
               <span style={{ fontSize: 12.5, fontWeight: 700, color: GOLD_TEXT, letterSpacing: "0.04em" }}>{s.tag}</span>
               <h3 style={{ margin: "2px 0 0", fontSize: 17, fontWeight: 700, lineHeight: 1.5, color: NAVY }}>{s.title}</h3>
               <p style={{ margin: "6px 0 0", fontSize: 14.5, lineHeight: 1.85, color: BODY }}>{s.body}</p>
+              {s.note && <p style={{ margin: "8px 0 0", fontSize: 13.5, lineHeight: 1.75, color: INK }}>※{s.note}</p>}
             </div>
           </li>
         ))}
@@ -517,7 +519,7 @@ export function ClosingHead({ children }: { children?: ReactNode }) {
       </h2>
       <div style={{ marginTop: 22, paddingTop: 22, borderTop: `1px solid rgba(217,190,122,0.45)` }}>
         <TrialPrice />
-        <p style={{ margin: "10px 0 0", textAlign: "center", fontSize: 14.5, fontWeight: 700 }}>{c.trial.detail}</p>
+        <p style={{ margin: "10px 0 0", textAlign: "center", fontSize: 14.5, fontWeight: 700, lineHeight: 1.5 }}>{nl(c.trial.detail)}</p>
       </div>
       {children}
     </div>

@@ -25,11 +25,11 @@ export interface Question {
 
 /** 指示書 6-② の分岐そのまま。どの経路でも最大3問で結果に着く。 */
 export const questions: Record<QuestionId, Question> = {
-  q1: { id: "q1", text: "姿勢や身体の使い方を見直したいと思っていますか？", yes: "q2", no: "q4" },
+  q1: { id: "q1", text: "姿勢やからだの使い方を見直したいと思っていますか？", yes: "q2", no: "q4" },
   q2: { id: "q2", text: "大人数よりも、少人数で丁寧に指導を受けたいですか？", yes: "q3", no: "q4" },
   q3: {
     id: "q3",
-    text: "一時的な変化だけでなく、継続して身体を整える習慣を身につけたいですか？",
+    text: "一時的な変化だけでなく、継続してからだを整える習慣を身につけたいですか？",
     yes: "A",
     no: "B",
   },
@@ -58,9 +58,9 @@ export const results: Record<ResultId, Result> = {
   A: {
     id: "A",
     label: "Masterpiece ReSTがおすすめの方",
-    heading: "あなたには、身体の使い方を大切にするピラティスが合っているかもしれません",
+    heading: "あなたには、からだの使い方を大切にするピラティスが合っているかもしれません",
     body: [
-      "姿勢や身体の使い方を見直し、少人数で丁寧に身体を整えていきたい方には、Masterpiece ReSTのレッスンスタイルがおすすめです。",
+      "姿勢やからだの使い方を見直し、少人数で丁寧にからだを整えていきたい方には、Masterpiece ReSTのレッスンスタイルがおすすめです。",
     ],
     cta: { label: "90分体験を申し込む", href: "#form" },
     sub: { label: "先にMasterpiece ReSTの特徴を見る", href: "#features" },
@@ -68,10 +68,10 @@ export const results: Record<ResultId, Result> = {
   B: {
     id: "B",
     label: "目的に合わせて検討したい方",
-    heading: "あなたが目指す身体の変化に合わせて、運動方法を選びましょう",
+    heading: "あなたが目指すからだの変化に合わせて、運動方法を選びましょう",
     body: [
       "運動の目的によって、自分に合ったレッスンは異なります。",
-      "Masterpiece ReSTでは、姿勢や身体の使い方を大切にしながら、少人数で継続的に身体を整えることを重視しています。",
+      "Masterpiece ReSTでは、姿勢やからだの使い方を大切にしながら、少人数で継続的にからだを整えることを重視しています。",
     ],
     cta: { label: "Masterpiece ReSTの特徴を見る", href: "#features" },
   },
@@ -81,7 +81,7 @@ export const results: Record<ResultId, Result> = {
     heading: "目的によっては、別のレッスンスタイルが合うかもしれません",
     body: [
       "短期間のダイエットや料金の安さ、大人数での楽しさを最優先にする場合は、別のスタイルが合う可能性もあります。",
-      "Masterpiece ReSTでは、姿勢や身体の使い方を理解しながら、継続的に身体を整えることを大切にしています。",
+      "Masterpiece ReSTでは、姿勢やからだの使い方を理解しながら、継続的にからだを整えることを大切にしています。",
     ],
     cta: { label: "Masterpiece ReSTの考え方を見る", href: "#choice" },
   },
@@ -93,16 +93,16 @@ const config = {
   meta: {
     title: "あなたに合ったスタジオ診断｜Masterpiece ReST（名古屋駅）",
     description:
-      "その身体の悩み、どんな方法で整えますか？YES／NOで答えるだけのスタジオ診断（無料）。名古屋駅徒歩1分、女性専用・少人数×スクール制のピラティススタジオ Masterpiece ReST。90分体験 1,000円（税込）。",
+      "そのからだの悩み、どんな方法で整えますか？YES／NOで答えるだけのスタジオ診断（無料）。名古屋駅徒歩1分、女性専用・少人数×スクール制のピラティススタジオ Masterpiece ReST。90分体験 1,000円（税込）。",
     ogpImage: "/clients/masterpiece-rest-shindan/fv.jpg",
   },
   fv: {
-    title: "その身体の悩み、\nどんな方法で整えますか？",
-    sub: "姿勢や身体の使い方を見直したい方へ。\nあなたに合った身体の整え方をチェック。",
-    image: { src: "/clients/masterpiece-rest-shindan/group-3.jpg", alt: "インストラクターと一緒にリフォーマーで身体を動かす様子" },
+    title: "そのからだの悩み、\nどんな方法で整えますか？",
+    sub: "姿勢やからだの使い方を見直したい方へ。\nあなたに合ったからだの整え方をチェック。",
+    image: { src: "/clients/masterpiece-rest-shindan/group-3.jpg", alt: "インストラクターと一緒にリフォーマーでからだを動かす様子" },
     diagnosisTitle: "YES／NOでわかる！\nあなたに合ったスタジオ診断",
     button: "無料で相性をチェックする",
-    freeNote: "※無料なのは診断です。90分体験の料金は1,000円（税込）です。",
+    freeNote: "※無料なのは診断です。\n90分体験の料金は1,000円（税込）です。",
   },
   form: { fields: formFields },
 };

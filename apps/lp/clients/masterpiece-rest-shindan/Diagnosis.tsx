@@ -22,6 +22,7 @@ import {
   type QuestionId,
   type ResultId,
 } from "./config";
+import { content } from "./content";
 
 type Answer = "yes" | "no";
 interface Step {
@@ -140,7 +141,9 @@ export default function Diagnosis() {
         YES／NO スタジオ診断（無料）
       </p>
       <h2 style={{ margin: "8px 0 0", fontFamily: MINCHO, fontSize: 23, fontWeight: 600, lineHeight: 1.5, color: NAVY }}>
-        あなたに合った身体の整え方は？
+        あなたに合った
+        <br />
+        からだの整え方は？
       </h2>
       <p style={{ margin: "10px 0 0", fontSize: 14, lineHeight: 1.8, color: BODY }}>
         質問にYES／NOで答えてください。最大{MAX_QUESTIONS}問で結果が表示されます。
@@ -351,8 +354,8 @@ function ResultCard({ id, onBack, onRestart }: { id: ResultId; onBack: () => voi
           <span aria-hidden>{r.cta.href === "#form" ? "→" : "↓"}</span>
         </a>
         {r.id === "A" && (
-          <p style={{ margin: "8px 0 0", textAlign: "center", fontSize: 12.5, color: MUTED }}>
-            90分体験 1,000円（税込）／マンツーマン＋Posturemake®リカバリー整体
+          <p style={{ margin: "8px 0 0", textAlign: "center", fontSize: 12.5, lineHeight: 1.6, color: MUTED, whiteSpace: "pre-line" }}>
+            {`90分体験 1,000円（税込）\n${content.trial.detail}`}
           </p>
         )}
         {r.sub && (
