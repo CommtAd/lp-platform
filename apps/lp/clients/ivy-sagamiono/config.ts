@@ -180,7 +180,7 @@ export interface IvyConfig {
   };
 
   sticky: {
-    /** 予約セクションの枠と共用。note（適用条件）は予約セクションの枠にだけ出す。 */
+    /** 予約セクションの枠と共用。note は適用条件で、金額の前に出す。 */
     offers: { label: string; value: string; note?: string }[];
     buttonText: string;
   };
