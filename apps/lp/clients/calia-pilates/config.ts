@@ -205,7 +205,7 @@ const config: CaliaConfig = {
 
   mv: {
     photo: { placeholder: "MV写真：35〜45歳の日本人女性がリフォーマーで自然に笑顔で身体を動かしている様子", position: "50% 40%" },
-    video: { src: "/clients/calia-pilates/mv-2027.mp4", poster: "/clients/calia-pilates/mv-2027-poster.jpg", position: "center 50%" },
+    video: { src: "/clients/calia-pilates/mv-2027-15s.mp4", poster: "/clients/calia-pilates/mv-2027-poster.jpg", position: "center 50%" },
     texture: "/clients/calia-pilates/mv-texture.webp",
     supervised: "作業療法士・看護師監修",
     target: "肩こり・猫背・腰痛が気になるあなたへ",
@@ -430,7 +430,7 @@ const config: CaliaConfig = {
         name: "骨盤リセット",
         level: "腰まわりが気になる方に",
         text: "骨盤まわりと体幹をバランスよく動かし、腰に負担のかかりにくい身体の使い方を身につけます。",
-        img: { placeholder: "骨盤リセットレッスンの様子", src: "/clients/calia-pilates/lesson-pelvis-2.jpg", position: "center 50%" },
+        img: { placeholder: "骨盤リセットレッスンの様子", src: "/clients/calia-pilates/lesson-pelvis-3.jpg", position: "center 50%" },
       },
     ],
     note: "ほか全7種類のレッスンをご用意しています。",
