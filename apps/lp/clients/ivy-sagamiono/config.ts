@@ -9,11 +9,10 @@ const BRAND = "STUDIO IVY";
 const STORE_NAME = `${BRAND} 相模大野店`;
 
 /**
- * 全CTAの共通遷移先。**予約URLが決まるまで空**（2026-12-16 ご依頼の指示）。
- * 空の間、ボタンはリンクなしで表示し、追従フッターだけ予約セクションへスクロールする。
- * URLを入れると全ボタンが別タブで開き、クリック計測（ReserveTracker）も有効になる。
+ * 全CTAの共通遷移先＝相模大野店の予約ページ（2026-12-25 ご依頼の指示）。
+ * 全ボタンが別タブで開き、クリックは ReserveTracker が計測する。
  */
-const CTA_URL = "";
+const CTA_URL = "https://mypage.pilates-ivy.jp/reserve/schedule/187/154";
 
 /** 体験無料の対象条件と期間。体験価格の近くに必ず置く（出典: 公式HP・予約ページ）。 */
 const TRIAL_NOTE = `※体験無料は、${BRAND}各店のご利用が初めての方が対象です（いずれかの店舗でおひとり様1回まで）。`;
