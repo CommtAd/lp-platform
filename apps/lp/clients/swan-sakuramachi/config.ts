@@ -42,6 +42,8 @@ export interface SwanSakuramachiConfig {
     trial: { label: string; sub: string; was: string; price: string; unit: string };
     /** 月会費の訴求。`was` は打ち消し線で出す。 */
     hook: { icon: string; label: string; was: string; price: string; condition: string };
+    /** 月会費無料などの期間限定オファー。条件は `notes` に必ず書く（`mark` は注釈への目印）。 */
+    campaign?: { label: string; chip: string; lead: string; main: string; mark?: string };
     tags: string[];
     notes: string[];
     ctaText: string;
@@ -183,7 +185,7 @@ const config: SwanSakuramachiConfig = {
 
   offerBar: {
     text: "＼ 新春キャンペーン 体験レッスン0円 ／",
-    sub: "先着5名さま月会費1か月無料＆全員参加のくじ引きも",
+    sub: "先着5名さま1ヶ月分月会費無料＆全員参加のくじ引きも",
   },
 
   fv: {
@@ -205,11 +207,19 @@ const config: SwanSakuramachiConfig = {
       price: "9,900円",
       condition: "1年契約の場合",
     },
+    campaign: {
+      label: "新春キャンペーン",
+      chip: "先着5名さま",
+      lead: "1年契約でご入会なら",
+      main: "1ヶ月分月会費無料",
+      mark: "※",
+    },
     tags: ["6名までの少人数", "更衣室完備", "駐車場完備"],
     notes: [
       TRIAL_NOTE,
       PLAN_NOTE,
-      "※月会費無料・くじ引きの条件は、キャンペーン欄の注意書きをご確認ください。",
+      "※1ヶ月分月会費無料は、1年契約でご入会の方に限ります（新春キャンペーン期間〈2027年1月1日〜1月31日〉中にご予約の先着5名さま）。",
+      "※くじ引きの条件は、キャンペーン欄の注意書きをご確認ください。",
       PERSONAL_DIFF,
     ],
     ctaText: CTA_TEXT,
@@ -279,7 +289,7 @@ const config: SwanSakuramachiConfig = {
     heading: "新しい年のはじまりに、\n見た目から整える習慣を",
     offers: [
       { label: "体験", was: "通常2,200円", main: "0円", chip: "60分・姿勢診断つき" },
-      { label: "月会費", lead: "1年契約でご入会の方", main: "1か月無料", chip: "先着5名さま" },
+      { label: "月会費", lead: "1年契約でご入会の方", main: "1ヶ月分無料", chip: "先着5名さま" },
       { label: "入会金", was: "通常11,000円", main: "0円", chip: "体験当日のご入会で" },
       { label: "くじ引き", lead: "体験に来られた方 全員参加", main: "XEXYMIX", chip: "商品がおトクに" },
     ],
@@ -294,7 +304,7 @@ const config: SwanSakuramachiConfig = {
     notes: [
       "※キャンペーン期間は2027年1月1日（金）〜1月31日（日）です。期間中にご予約いただければ、体験日は2月でも対象です。",
       TRIAL_NOTE,
-      "※月会費1か月無料は、1年契約でご入会の先着5名さまが対象です。",
+      "※1ヶ月分月会費無料は、1年契約でご入会の方に限ります（先着5名さま）。",
       "※入会金0円は、月会費無料の対象の方が体験当日にご入会された場合に限ります。",
       "※くじ引きは、キャンペーン期間中に体験に来られた方全員が参加できます。店舗で販売しているXEXYMIX商品が対象で、内容は店舗でご案内します。",
       "※月会費（月4回）の9,900円は、1年契約の場合の金額です。",
