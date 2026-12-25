@@ -74,8 +74,8 @@ const FORM_EXEMPT = new Set<string>([
   // ダッシュボード「IVY藤沢店ver2」。ivy-test と同じLPを本番用のslugへ移したもの（2026-12-17）。
   // 予約は ivy-test と同じ予約ページで受けるため、ページ内フォームは持たない。
   "studio-ivy-fujisawa",
-  // IVY相模大野店。予約は外部の予約ページで受ける想定で、ページ内フォームは持たない。
-  // 予約URLは未定のため、config の ctaUrl は空（2026-12-16、ご依頼の指示）。
+  // IVY相模大野店。予約は外部の予約ページ（mypage.pilates-ivy.jp の相模大野店）で受けるため、
+  // ページ内フォームは持たない（2026-12-16、ご依頼の指示。URLは2026-12-25に設定）。
   "ivy-sagamiono",
   // ダッシュボード「IVY藤沢クリスマス」。旧 ivy-test の内容を引き継ぎ、同じ予約ページへ直接遷移（2026-12-10）。
   "ivy-christmas",
