@@ -719,9 +719,12 @@ export default function Page() {
             <p style={{ textAlign: "center", fontSize: 12.5, lineHeight: 2, color: DIM, margin: "16px 0 0" }}>{nl(c.reserve.lead)}</p>
             <div style={{ display: "flex", justifyContent: "center", gap: 10, margin: "18px 0 0" }}>
               {c.sticky.offers.map((o) => (
-                <span key={o.label} style={{ display: "inline-flex", alignItems: "baseline", gap: 6, padding: "8px 16px", borderRadius: 12, border: `1.5px solid ${ACCENT_SOFT}88`, background: PALE }}>
-                  <span style={{ fontSize: 11, color: DIM }}>{o.label}</span>
-                  <span style={{ fontFamily: fontGothic, fontWeight: 800, fontSize: 18, color: ACCENT }}>{o.value}</span>
+                <span key={o.label} style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "8px 16px", borderRadius: 12, border: `1.5px solid ${ACCENT_SOFT}88`, background: PALE }}>
+                  {o.note && <span style={{ fontSize: 11, lineHeight: 1.6, color: INK }}>{o.note}</span>}
+                  <span style={{ display: "inline-flex", alignItems: "baseline", gap: 6 }}>
+                    <span style={{ fontSize: 11, color: DIM }}>{o.label}</span>
+                    <span style={{ fontFamily: fontGothic, fontWeight: 800, fontSize: 18, color: ACCENT }}>{o.value}</span>
+                  </span>
                 </span>
               ))}
             </div>

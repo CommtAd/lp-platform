@@ -180,7 +180,8 @@ export interface IvyConfig {
   };
 
   sticky: {
-    offers: { label: string; value: string }[];
+    /** 予約セクションの枠と共用。note（適用条件）は予約セクションの枠にだけ出す。 */
+    offers: { label: string; value: string; note?: string }[];
     buttonText: string;
   };
 
@@ -530,7 +531,7 @@ const config: IvyConfig = {
   sticky: {
     offers: [
       { label: "初回体験", value: "¥0" },
-      { label: "入会金", value: "¥0" },
+      { label: "入会金", value: "¥0", note: "体験当日のご入会で" },
     ],
     buttonText: "無料体験を予約する",
   },
