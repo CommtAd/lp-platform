@@ -769,6 +769,7 @@ export default function Page() {
         borderColor="rgba(78,148,191,0.4)"
         offers={c.sticky.offers.map((o) => (
           <span key={o.label} style={{ display: "flex", alignItems: "baseline", gap: 5 }}>
+            {o.note && <span style={{ fontSize: 11, color: INK }}>{o.note}</span>}
             <span style={{ fontSize: 11, color: DIM }}>{o.label}</span>
             <span style={{ fontFamily: fontGothic, fontWeight: 800, fontSize: 16, lineHeight: 1, color: ACCENT }}>{o.value}</span>
           </span>
