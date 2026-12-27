@@ -323,6 +323,15 @@ interface ConfirmationMeta {
    */
   confirmationFooter?: string;
   /**
+   * The **submitter** confirmation email's whole body, one entry per line, for
+   * clients whose customer dictated the mail word for word. Takes priority over
+   * every other confirmation format, and nothing is added around it: no
+   * greeting, echo block, page URL or footer. Any form_data key can be inserted
+   * as {{key}} — see `formatTemplateValue` for how dates and hours are shown.
+   * The subject and the admin notification are unaffected.
+   */
+  confirmationBody?: string[];
+  /**
    * The LP form's own fields, in display order — mirrors `config.ts`'s
    * `form.fields`. Drives the 「お問い合わせ内容」 block of BOTH notification
    * emails:
@@ -483,6 +492,14 @@ function renderLetterLine(line: string, vars: Record<string, string>): string {
   return line.replace(/\{\{(\w+)\}\}/g, (_, key) => vars[key] ?? "");
 }
 
+/**
+ * How a form_data value is shown in `confirmationBody`: "2026-06-30" ->
+ * "2026年06月30日", "18:00" -> "18時". Everything else is left as entered.
+ */
+function formatTemplateValue(value: string): string {
+  const hour = /^(\d{1,2}):00$/.exec(value);
+  return hour ? `${hour[1]}時` : formatJaDateTimeAdmin(value);
+}
 
 function buildConfirmationHtml(params: {
   clientName: string;
@@ -492,6 +509,16 @@ function buildConfirmationHtml(params: {
   /** Full URL of the submitting LP page — shown in the 問い合わせ内容 footer. */
   pageUrl?: string;
 }): string {
+  const body = params.meta.confirmationBody;
+  if (body && body.length > 0) {
+    const vars = Object.fromEntries(
+      Object.entries(params.formData).map(([k, v]) => [k, formatTemplateValue(String(v ?? ""))]),
+    );
+    return `<div style="font-family: sans-serif; font-size: 14px; color: #222;">${linesToHtml(
+      body.map((line) => renderLetterLine(line, vars)),
+    )}</div>`;
+  }
+
   const letter = params.meta.letter;
   const letterDt1 = params.formData.date1
     ? formatJaDateTime(params.formData.date1, params.formData.time1)
