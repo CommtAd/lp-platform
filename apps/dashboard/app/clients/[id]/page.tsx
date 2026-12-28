@@ -48,7 +48,22 @@ export default async function ClientDetailPage({
   const confirmationUpdate = updateConfirmationMail.bind(null, client.id);
   const mailMeta = (client.confirmation_meta ?? {}) as Record<string, unknown>;
   const mailLines = Array.isArray(mailMeta.confirmationLines) ? (mailMeta.confirmationLines as string[]) : [];
+  const mailBody = Array.isArray(mailMeta.confirmationBody) ? (mailMeta.confirmationBody as string[]) : [];
   const mailOverrides = confirmationOverrides(mailMeta);
+  // 全文指定で {{項目名}} に使えるキー。LPのフォーム定義はダッシュボードから読めないので、
+  // 直近の送信データに実際に入っているキーを見本として出す。
+  const { data: recent } = await supabase
+    .from("submissions")
+    .select("form_data")
+    .eq("client_id", client.id)
+    .eq("event_type", "form_submit")
+    .order("occurred_at", { ascending: false })
+    .limit(20);
+  const formKeys = [
+    ...new Set(
+      (recent ?? []).flatMap((r) => Object.keys((r.form_data as Record<string, unknown> | null) ?? {})),
+    ),
+  ].filter((k) => !STAFF_ONLY_KEYS.has(k));
   const domainStatus = client.custom_domain ? await getDomainStatus(client.custom_domain) : null;
   // 独自ドメインがあればそちら、無ければ業種で fitness-lp / bridal-lp に振り分ける。
   const lpUrl = publicLpUrl(client);
@@ -314,7 +329,7 @@ export default async function ClientDetailPage({
         {mailOverrides.length > 0 ? (
           <p className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800">
             この顧客には専用のメール書式（{mailOverrides.join("・")}）が設定されているため、
-            ここで変えられるのは件名だけです。本文・注記は反映されません。
+            ここで変えられるのは件名と全文指定だけです。上の本文・注記は反映されません。
           </p>
         ) : null}
         <Field
@@ -343,6 +358,33 @@ export default async function ClientDetailPage({
           defaultValue={typeof mailMeta.confirmationFooter === "string" ? mailMeta.confirmationFooter : ""}
           placeholder={DEFAULT_CONFIRMATION_FOOTER}
         />
+        <div className="space-y-2 rounded-md border border-neutral-200 bg-neutral-50 p-4">
+          <h3 className="text-sm font-semibold">本文の全文指定（入力内容を差し込む場合）</h3>
+          <p className="text-xs text-neutral-500">
+            お申し込み内容をメールに載せたいときはこちらに書きます。<strong className="font-medium text-neutral-700">入力すると、
+            上の本文・末尾の注記・先頭の「◯◯ 様」は使われず、ここに書いた文面だけがそのまま届きます</strong>（件名は上の欄のまま）。
+            空欄にすると上の本文に戻ります。
+          </p>
+          <p className="text-xs text-neutral-500">
+            {"{{項目名}}"} と書くと、お客様の入力内容に置き換わります。日付は「2026年06月30日」、
+            「18:00」のような時刻は「18時」の形で入ります。入力されなかった項目は空になります。
+          </p>
+          <p className="text-xs text-neutral-500">
+            使える項目名（直近の送信より）:{" "}
+            {formKeys.length > 0 ? (
+              <span className="font-mono text-neutral-700">{formKeys.map((k) => `{{${k}}}`).join(" ")}</span>
+            ) : (
+              "まだ送信がないため表示できません。LPの config.ts のフォーム項目の name を使います。"
+            )}
+          </p>
+          <textarea
+            name="confirmation_body"
+            rows={16}
+            defaultValue={mailBody.join("\n")}
+            placeholder={"{{name}}様\n\nこの度は、お申し込みいただきありがとうございます。\n\n===========\nお問い合わせ内容\n\nお名前：{{name}} 様\n電話番号：{{tel}}\n==========="}
+            className="w-full rounded-md border border-neutral-300 bg-white px-3 py-2 font-mono text-xs leading-relaxed outline-none focus:border-navy"
+          />
+        </div>
         <button
           type="submit"
           className="w-full rounded-md bg-navy px-4 py-2 text-sm font-medium text-white transition hover:opacity-90"
@@ -449,6 +491,9 @@ function Toggle({
   );
 }
 
+/** 社内用に form-submit が書き足すキー（form-submit の STAFF_ONLY_KEYS と同じ）。お客様宛には出さないので見本から外す。 */
+const STAFF_ONLY_KEYS = new Set(["calendar_error", "booking_token", "calendar_event_id", "booking_status", "stance_tag"]);
+
 /** form-submit の既定文面（`DEFAULT_CONFIRMATION_LINES` / `DEFAULT_CONFIRMATION_FOOTER`）。入力欄の見本に出す。 */
 const DEFAULT_CONFIRMATION_LINES = [
   "{{clientName}} へのお申し込み・お問い合わせを受け付けました。",
@@ -462,7 +507,6 @@ const DEFAULT_CONFIRMATION_FOOTER = "※このメールは送信専用です。�
  */
 function confirmationOverrides(meta: Record<string, unknown>): string[] {
   const out: string[] = [];
-  if (Array.isArray(meta.confirmationBody) && meta.confirmationBody.length > 0) out.push("本文の全文指定");
   if (meta.letter) out.push("予約確定レター");
   if (meta.stores && meta.menu && meta.duration) out.push("店舗・メニュー付きの予約書式");
   if (meta.bookingCard || (meta.scheduled as Record<string, unknown> | undefined)?.bookingCard) out.push("カード型の予約メール");
