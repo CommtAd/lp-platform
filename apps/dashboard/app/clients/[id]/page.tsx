@@ -2,7 +2,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import ConfirmButton from "../../members/ConfirmButton";
-import { deleteClientRecord, setPublishState, updateClientRecord, updateCustomDomain } from "../../actions";
+import {
+  deleteClientRecord,
+  setPublishState,
+  updateClientRecord,
+  updateConfirmationMail,
+  updateCustomDomain,
+} from "../../actions";
 import { getDomainStatus, type DomainStatus } from "@/lib/vercel-domains";
 import {
   DEFAULT_META_CV_EVENT,
@@ -39,6 +45,10 @@ export default async function ClientDetailPage({
   const unpublish = setPublishState.bind(null, client.id, "unpublished");
   const remove = deleteClientRecord.bind(null, client.id);
   const domainUpdate = updateCustomDomain.bind(null, client.id);
+  const confirmationUpdate = updateConfirmationMail.bind(null, client.id);
+  const mailMeta = (client.confirmation_meta ?? {}) as Record<string, unknown>;
+  const mailLines = Array.isArray(mailMeta.confirmationLines) ? (mailMeta.confirmationLines as string[]) : [];
+  const mailOverrides = confirmationOverrides(mailMeta);
   const domainStatus = client.custom_domain ? await getDomainStatus(client.custom_domain) : null;
   // 独自ドメインがあればそちら、無ければ業種で fitness-lp / bridal-lp に振り分ける。
   const lpUrl = publicLpUrl(client);
@@ -288,6 +298,59 @@ export default async function ClientDetailPage({
         </button>
       </form>
 
+      {/* お客様宛の確認メール */}
+      <form
+        id="confirmation-mail"
+        action={confirmationUpdate}
+        className="mt-6 space-y-4 rounded-lg border border-neutral-200 bg-white p-5"
+      >
+        <div>
+          <h2 className="text-sm font-semibold">お客様宛の確認メール</h2>
+          <p className="mt-1 text-xs text-neutral-500">
+            フォームを送信したお客様に自動で届くメールです（メールアドレスが入力された場合のみ）。
+            空欄の項目は共通の既定文面になります。保存すると次の送信から反映されます。
+          </p>
+        </div>
+        {mailOverrides.length > 0 ? (
+          <p className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800">
+            この顧客には専用のメール書式（{mailOverrides.join("・")}）が設定されているため、
+            ここで変えられるのは件名だけです。本文・注記は反映されません。
+          </p>
+        ) : null}
+        <Field
+          label="件名"
+          name="confirmation_subject"
+          defaultValue={typeof mailMeta.confirmationSubject === "string" ? mailMeta.confirmationSubject : ""}
+          placeholder={`【${client.name}】お申し込みを受け付けました`}
+        />
+        <label className="block">
+          <span className="mb-1 block text-sm font-medium">本文</span>
+          <textarea
+            name="confirmation_lines"
+            rows={12}
+            defaultValue={mailLines.join("\n")}
+            placeholder={DEFAULT_CONFIRMATION_LINES.join("\n")}
+            className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm leading-relaxed outline-none focus:border-navy"
+          />
+          <span className="mt-1 block text-xs text-neutral-500">
+            先頭の「◯◯ 様」（お客様のお名前）は自動で入ります。改行はそのままメールの改行になります。
+            {"{{name}}"} でお名前、{"{{clientName}}"} で表示名（{client.name}）に置き換わります。
+          </span>
+        </label>
+        <Field
+          label="末尾の注記（灰色の小さい文字）"
+          name="confirmation_footer"
+          defaultValue={typeof mailMeta.confirmationFooter === "string" ? mailMeta.confirmationFooter : ""}
+          placeholder={DEFAULT_CONFIRMATION_FOOTER}
+        />
+        <button
+          type="submit"
+          className="w-full rounded-md bg-navy px-4 py-2 text-sm font-medium text-white transition hover:opacity-90"
+        >
+          確認メールを保存
+        </button>
+      </form>
+
       {client.status !== "published" ? (
         <form action={remove} className="mt-6 rounded-lg border border-red-200 bg-white p-5">
           <h2 className="text-sm font-semibold text-red-700">この顧客を削除</h2>
@@ -384,4 +447,24 @@ function Toggle({
       {label}
     </label>
   );
+}
+
+/** form-submit の既定文面（`DEFAULT_CONFIRMATION_LINES` / `DEFAULT_CONFIRMATION_FOOTER`）。入力欄の見本に出す。 */
+const DEFAULT_CONFIRMATION_LINES = [
+  "{{clientName}} へのお申し込み・お問い合わせを受け付けました。",
+  "担当より追ってご連絡いたしますので、今しばらくお待ちください。",
+];
+const DEFAULT_CONFIRMATION_FOOTER = "※このメールは送信専用です。返信いただいてもご対応できません。";
+
+/**
+ * 本文・注記の設定より優先される専用書式（form-submit の buildConfirmationHtml の分岐順）。
+ * これらがあると、ダッシュボードで編集した本文はお客様に届かないので画面で知らせる。
+ */
+function confirmationOverrides(meta: Record<string, unknown>): string[] {
+  const out: string[] = [];
+  if (Array.isArray(meta.confirmationBody) && meta.confirmationBody.length > 0) out.push("本文の全文指定");
+  if (meta.letter) out.push("予約確定レター");
+  if (meta.stores && meta.menu && meta.duration) out.push("店舗・メニュー付きの予約書式");
+  if (meta.bookingCard || (meta.scheduled as Record<string, unknown> | undefined)?.bookingCard) out.push("カード型の予約メール");
+  return out;
 }
