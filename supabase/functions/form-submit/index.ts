@@ -438,14 +438,14 @@ function resolveMeta(meta: ConfirmationMeta | null, formData: Record<string, str
   return { ...base, ...base.scheduled };
 }
 
+/** A checkbox group's comma-joined value ("a,b") as 「a、b」, each item through `valueLabels`. */
+function formatListValue(raw: string, valueLabels?: Record<string, string>): string {
+  return raw.split(",").filter(Boolean).map((v) => valueLabels?.[v] ?? v).join("、");
+}
+
 interface AdminExtraFieldMeta extends FormFieldMeta {
   /** Built-in admin row to place this row after. See `adminExtraFields`. */
   after?: "name" | "email" | "tel" | "store" | "date1" | "date2";
-  /**
-   * The value is a checkbox group's comma-joined list ("a,b"): each item goes
-   * through `valueLabels` and the row shows them joined with 「、」.
-   */
-  list?: boolean;
 }
 
 /**
@@ -463,9 +463,8 @@ function adminExtraRows(
     const raw = formData[f.name] ?? "";
     let value = "";
     if (raw && f.time) value = formatJaDateTimeAdmin(raw, formData[f.time]);
-    else if (raw && f.list) {
-      value = raw.split(",").filter(Boolean).map((v) => f.valueLabels?.[v] ?? v).join("、");
-    } else if (raw) value = f.valueLabels?.[raw] ?? raw;
+    else if (raw && f.list) value = formatListValue(raw, f.valueLabels);
+    else if (raw) value = f.valueLabels?.[raw] ?? raw;
     return `${f.label}: ${value}`;
   };
   return {
@@ -485,6 +484,11 @@ interface FormFieldMeta {
    * fall through unchanged.
    */
   valueLabels?: Record<string, string>;
+  /**
+   * The value is a checkbox group's comma-joined list ("a,b"): each item goes
+   * through `valueLabels` and the row shows them joined with 「、」.
+   */
+  list?: boolean;
   /**
    * For date fields: the `name` of the time field that goes with it. The row
    * then renders as one 「2026年11月3日(火) 10:00」 value, and the time field
@@ -507,6 +511,7 @@ function renderFormFieldRows(
     if (f.time) {
       return `${f.label}：${raw ? formatJaDateTime(raw, formData[f.time]) ?? raw : ""}`;
     }
+    if (raw && f.list) return `${f.label}：${formatListValue(raw, f.valueLabels)}`;
     return `${f.label}：${raw ? f.valueLabels?.[raw] ?? raw : ""}`;
   });
 }
