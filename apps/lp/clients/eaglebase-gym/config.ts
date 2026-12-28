@@ -156,6 +156,22 @@ export interface EagleBaseConfig {
 }
 
 /** 体験の実施店舗（店舗一覧と予約フォームの店舗選択で共用） */
+/**
+ * 予約フォームの開始時間（1時間単位）。営業時間 平日10:00〜23:00／土日9:00〜20:00 から、
+ * 閉店1時間前までを開始時刻として出す。祝日は平日扱い（LPFormは曜日でしか分けない）。
+ * 最終受付時刻・祝日の営業時間は未確認（CONFIRM.md A-6）。
+ */
+const hourOptions = (from: number, to: number) =>
+  Array.from({ length: to - from + 1 }, (_, k) => {
+    const t = `${from + k}:00`;
+    return { value: t, label: `${t}〜` };
+  });
+const timeField = (dateField: string) => ({
+  dateField,
+  weekday: hourOptions(10, 22),
+  weekend: hourOptions(9, 19),
+});
+
 const STORE_AREAS: { area: string; stores: { name: string; route: string; badge?: string }[] }[] = [
   {
     area: "東京",
@@ -491,8 +507,9 @@ const config: EagleBaseConfig = {
     form: {
       fields: [
         { type: "text", name: "name", label: "お名前", required: true, placeholder: "山田 花子" },
+        { type: "text", name: "kana", label: "フリガナ", required: true, placeholder: "ヤマダ ハナコ" },
         { type: "tel", name: "tel", label: "電話番号", required: true, placeholder: "090-0000-0000" },
-        { type: "email", name: "email", label: "メールアドレス", optionalTag: "任意", placeholder: "example@mail.com" },
+        { type: "email", name: "email", label: "メールアドレス", required: true, placeholder: "example@mail.com" },
         {
           type: "select",
           name: "store",
@@ -504,18 +521,20 @@ const config: EagleBaseConfig = {
             options: a.stores.map((s) => ({ value: s.name, label: s.badge ? `${s.name}（${s.badge}）` : s.name })),
           })),
         },
+        // 時間は希望日に連動（平日／土日で営業時間が違うため）。1時間単位の開始時刻。
         { type: "date", name: "date1", label: "ご希望日（第1希望）", required: true },
+        { type: "select", name: "time1", label: "開始時間（第1希望）", required: true, placeholder: "選択してください", hint: "営業時間は平日10〜23時、土日9〜20時です（店舗により異なります）。", dateLinkedOptions: timeField("date1") },
         { type: "date", name: "date2", label: "ご希望日（第2希望）", optionalTag: "任意" },
+        { type: "select", name: "time2", label: "開始時間（第2希望）", optionalTag: "任意", placeholder: "選択してください", dateLinkedOptions: timeField("date2") },
         {
           type: "toggle",
-          name: "time",
-          label: "ご希望の時間帯",
+          name: "experience",
+          label: "運動経験",
           optionalTag: "任意",
-          hint: "営業時間は平日10:00〜23:00、土日9:00〜20:00です（店舗により異なります）。",
           options: [
-            { value: "午前（〜12時）", label: "午前" },
-            { value: "午後（12〜17時）", label: "午後" },
-            { value: "夕方以降（17時〜）", label: "夕方以降" },
+            { value: "ほとんどない", label: "ほとんどない" },
+            { value: "以前していた", label: "以前していた" },
+            { value: "現在もしている", label: "現在もしている" },
           ],
           columns: 3,
         },
@@ -533,6 +552,15 @@ const config: EagleBaseConfig = {
             { value: "肩こり・腰痛", label: "肩こり・腰痛" },
           ],
           columns: 2,
+        },
+        {
+          type: "checkboxGroup",
+          name: "kids",
+          label: "お子さま連れについて",
+          optionalTag: "任意",
+          hint: "ベビーサークルのご用意は状況により異なります。",
+          options: [{ value: "お子さま連れで来店予定", label: "お子さま連れで来店予定" }],
+          columns: 1,
         },
         {
           type: "textarea",
