@@ -128,6 +128,59 @@ export async function updateClientRecord(clientId: string, formData: FormData) {
 }
 
 /**
+ * 店舗宛の通知メールに並べる項目と表示名（confirmation_meta.formFields）を保存する。
+ * 1行＝1項目で「キー = 表示名」。日付と時間をまとめるときは「date1 + time1 = 表示名」。
+ * 以前の設定にあった値の言い換え（valueLabels）・複数選択（list）は、同じキーなら引き継ぐ。
+ * 空欄で保存すると formFields を消し、従来の書式に戻る。
+ */
+export async function updateAdminMailFields(clientId: string, formData: FormData) {
+  const supabase = await createClient();
+  const back = (msg: string) =>
+    redirect(`/clients/${clientId}?error=${encodeURIComponent(msg)}#admin-mail-fields`);
+
+  const { data, error: readError } = await supabase
+    .from("clients")
+    .select("confirmation_meta")
+    .eq("id", clientId)
+    .maybeSingle();
+  if (readError || !data) back("保存に失敗しました");
+
+  const meta: Record<string, unknown> = { ...((data!.confirmation_meta as Record<string, unknown> | null) ?? {}) };
+  const previous = new Map(
+    (Array.isArray(meta.formFields) ? (meta.formFields as Record<string, unknown>[]) : []).map((f) => [
+      String(f.name),
+      f,
+    ]),
+  );
+
+  const fields: Record<string, unknown>[] = [];
+  const rows = String(formData.get("admin_form_fields") ?? "")
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l !== "");
+  for (const row of rows) {
+    const m = row.match(/^([A-Za-z0-9_]+)(?:\s*\+\s*([A-Za-z0-9_]+))?\s*=\s*(.+)$/);
+    if (!m) back(`「${row}」の書き方が正しくありません（例: kana = フリガナ）`);
+    const [, name, time, label] = m!;
+    const prev = previous.get(name);
+    const field: Record<string, unknown> = { name, label: label.trim() };
+    if (time) field.time = time;
+    if (prev?.valueLabels) field.valueLabels = prev.valueLabels;
+    if (prev?.list) field.list = prev.list;
+    fields.push(field);
+  }
+
+  if (fields.length) meta.formFields = fields;
+  else delete meta.formFields;
+
+  const { error } = await supabase.from("clients").update({ confirmation_meta: meta }).eq("id", clientId);
+  if (error) back("保存に失敗しました");
+
+  revalidatePath(`/clients/${clientId}`);
+  redirect(`/clients/${clientId}?saved=1#admin-mail-fields`);
+}
+
+/**
  * お客様宛の確認メール（フォーム送信者に届く自動返信）の件名・本文・末尾の注記・全文指定を保存する。
  * confirmation_meta の該当4キーだけを書き換え、ほかの設定（店舗宛メールの書式など）は残す。
  * 空欄で保存したキーは消す＝共通の既定文面に戻る。
