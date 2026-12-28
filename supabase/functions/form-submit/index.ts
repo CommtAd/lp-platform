@@ -183,8 +183,18 @@ function buildAdminNotificationHtml(params: {
     )}</div>`;
   }
 
+  const extraFields = params.meta.adminExtraFields ?? [];
+  const declaredExtra = new Set(extraFields.flatMap((f) => (f.time ? [f.name, f.time] : [f.name])));
   const extras = Object.entries(params.formData).filter(
-    ([k, v]) => !ADMIN_KNOWN_FORM_KEYS.has(k) && v,
+    ([k, v]) => !ADMIN_KNOWN_FORM_KEYS.has(k) && !declaredExtra.has(k) && v,
+  );
+  const simpleRows = adminExtraRows(extraFields, params.formData, ["name", "email", "tel", "date1"]);
+  const fullRows = adminExtraRows(
+    extraFields,
+    params.formData,
+    params.meta.adminHideStore
+      ? ["name", "email", "tel", "date1", "date2"]
+      : ["name", "email", "tel", "store", "date1", "date2"],
   );
 
   const lines = params.meta.adminSimple
@@ -196,9 +206,14 @@ function buildAdminNotificationHtml(params: {
         "お問い合わせ内容",
         "",
         `お名前：${name} 様`,
+        ...simpleRows.after("name"),
         `メールアドレス：${email}`,
+        ...simpleRows.after("email"),
         `電話番号：${tel}`,
+        ...simpleRows.after("tel"),
         `体験日時：${dt1}`,
+        ...simpleRows.after("date1"),
+        ...simpleRows.beforeNote,
         `ご質問・ご相談内容: ${note}`,
         ...(extras.length ? ["", ...extras.map(([k, v]) => `${k}: ${v}`)] : []),
         "",
@@ -213,11 +228,17 @@ function buildAdminNotificationHtml(params: {
         "お問い合わせ内容",
         "",
         `お名前: ${name} 様`,
+        ...fullRows.after("name"),
         `メールアドレス: ${email}`,
+        ...fullRows.after("email"),
         `電話番号: ${tel}`,
-        ...(params.meta.adminHideStore ? [] : [`店舗名: ${storeLabel}`]),
+        ...fullRows.after("tel"),
+        ...(params.meta.adminHideStore ? [] : [`店舗名: ${storeLabel}`, ...fullRows.after("store")]),
         `体験希望日 第一希望: ${dt1}`,
+        ...fullRows.after("date1"),
         `体験希望日 第ニ希望: ${dt2}`,
+        ...fullRows.after("date2"),
+        ...fullRows.beforeNote,
         `ご質問・ご相談内容: ${note}`,
         ...(extras.length ? ["", ...extras.map(([k, v]) => `${k}: ${v}`)] : []),
         "",
@@ -345,6 +366,21 @@ interface ConfirmationMeta {
    */
   formFields?: FormFieldMeta[];
   /**
+   * Japanese labels for form fields the default admin formats don't know
+   * (anything outside ADMIN_KNOWN_FORM_KEYS). Declared fields are rendered
+   * inside the 「お問い合わせ内容」 block as 「ラベル: 値」 rows in the same style,
+   * instead of being appended after it as raw `key: value` lines.
+   *
+   * Unlike `formFields`, the admin format itself is kept (希望日 rows and the
+   * UTM block). `after` puts a row right after a built-in row — "name",
+   * "email", "tel", "store", "date1" or "date2"; omitted (or naming a row the
+   * format doesn't have), the row goes just before ご質問・ご相談内容.
+   * Fields still undeclared keep falling back to raw `key: value`.
+   * The submitter confirmation is unaffected, and so is a client with
+   * `formFields` set (its admin mail uses the field-list format instead).
+   */
+  adminExtraFields?: AdminExtraFieldMeta[];
+  /**
    * Set to false to keep `formFields` out of the **submitter** confirmation —
    * for clients whose confirmation wording is fixed by the customer and must
    * not grow an 「お問い合わせ内容」 block. The admin notification still uses
@@ -400,6 +436,42 @@ function resolveMeta(meta: ConfirmationMeta | null, formData: Record<string, str
   const base = meta ?? {};
   if (!base.scheduled || !formData.date1) return base;
   return { ...base, ...base.scheduled };
+}
+
+interface AdminExtraFieldMeta extends FormFieldMeta {
+  /** Built-in admin row to place this row after. See `adminExtraFields`. */
+  after?: "name" | "email" | "tel" | "store" | "date1" | "date2";
+  /**
+   * The value is a checkbox group's comma-joined list ("a,b"): each item goes
+   * through `valueLabels` and the row shows them joined with 「、」.
+   */
+  list?: boolean;
+}
+
+/**
+ * Rows for `adminExtraFields`, grouped by where they go in an admin format.
+ * `anchors` are the built-in rows that format has; a field anchored to a row
+ * the format lacks falls back to the default spot (before ご質問), so a
+ * declared field is never dropped.
+ */
+function adminExtraRows(
+  fields: AdminExtraFieldMeta[],
+  formData: Record<string, string>,
+  anchors: string[],
+): { after: (anchor: string) => string[]; beforeNote: string[] } {
+  const row = (f: AdminExtraFieldMeta) => {
+    const raw = formData[f.name] ?? "";
+    let value = "";
+    if (raw && f.time) value = formatJaDateTimeAdmin(raw, formData[f.time]);
+    else if (raw && f.list) {
+      value = raw.split(",").filter(Boolean).map((v) => f.valueLabels?.[v] ?? v).join("、");
+    } else if (raw) value = f.valueLabels?.[raw] ?? raw;
+    return `${f.label}: ${value}`;
+  };
+  return {
+    after: (anchor) => fields.filter((f) => f.after === anchor).map(row),
+    beforeNote: fields.filter((f) => !f.after || !anchors.includes(f.after)).map(row),
+  };
 }
 
 interface FormFieldMeta {
