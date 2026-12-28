@@ -128,8 +128,8 @@ export async function updateClientRecord(clientId: string, formData: FormData) {
 }
 
 /**
- * お客様宛の確認メール（フォーム送信者に届く自動返信）の件名・本文・末尾の注記を保存する。
- * confirmation_meta の該当3キーだけを書き換え、ほかの設定（店舗宛メールの書式など）は残す。
+ * お客様宛の確認メール（フォーム送信者に届く自動返信）の件名・本文・末尾の注記・全文指定を保存する。
+ * confirmation_meta の該当4キーだけを書き換え、ほかの設定（店舗宛メールの書式など）は残す。
  * 空欄で保存したキーは消す＝共通の既定文面に戻る。
  */
 export async function updateConfirmationMail(clientId: string, formData: FormData) {
@@ -158,6 +158,15 @@ export async function updateConfirmationMail(clientId: string, formData: FormDat
   while (lines.length && lines[0] === "") lines.shift();
   if (lines.length) meta.confirmationLines = lines;
   else delete meta.confirmationLines;
+
+  // 全文指定（confirmationBody）。入れると form-submit はこれだけを本文にし、宛名・本文・注記は付けない。
+  const body = String(formData.get("confirmation_body") ?? "")
+    .split(/\r?\n/)
+    .map((l) => l.trimEnd());
+  while (body.length && body[body.length - 1] === "") body.pop();
+  while (body.length && body[0] === "") body.shift();
+  if (body.length) meta.confirmationBody = body;
+  else delete meta.confirmationBody;
 
   const footer = String(formData.get("confirmation_footer") ?? "").trim();
   if (footer) meta.confirmationFooter = footer;
