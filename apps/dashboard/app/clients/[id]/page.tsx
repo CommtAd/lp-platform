@@ -6,6 +6,7 @@ import {
   deleteClientRecord,
   setPublishState,
   updateClientRecord,
+  updateAdminMailFields,
   updateConfirmationMail,
   updateCustomDomain,
 } from "../../actions";
@@ -46,10 +47,14 @@ export default async function ClientDetailPage({
   const remove = deleteClientRecord.bind(null, client.id);
   const domainUpdate = updateCustomDomain.bind(null, client.id);
   const confirmationUpdate = updateConfirmationMail.bind(null, client.id);
+  const adminFieldsUpdate = updateAdminMailFields.bind(null, client.id);
   const mailMeta = (client.confirmation_meta ?? {}) as Record<string, unknown>;
   const mailLines = Array.isArray(mailMeta.confirmationLines) ? (mailMeta.confirmationLines as string[]) : [];
   const mailBody = Array.isArray(mailMeta.confirmationBody) ? (mailMeta.confirmationBody as string[]) : [];
   const mailOverrides = confirmationOverrides(mailMeta);
+  const adminFieldsText = (Array.isArray(mailMeta.formFields) ? (mailMeta.formFields as Record<string, unknown>[]) : [])
+    .map((f) => `${f.name}${f.time ? ` + ${f.time}` : ""} = ${f.label}`)
+    .join("\n");
   // 全文指定で {{項目名}} に使えるキー。LPのフォーム定義はダッシュボードから読めないので、
   // 直近の送信データに実際に入っているキーを見本として出す。
   const { data: recent } = await supabase
@@ -310,6 +315,46 @@ export default async function ClientDetailPage({
           className="w-full rounded-md bg-navy px-4 py-2 text-sm font-medium text-white transition hover:opacity-90"
         >
           設定を保存
+        </button>
+      </form>
+
+      {/* 店舗宛の通知メールの項目名 */}
+      <form
+        id="admin-mail-fields"
+        action={adminFieldsUpdate}
+        className="mt-6 space-y-3 rounded-lg border border-neutral-200 bg-white p-5"
+      >
+        <h2 className="text-sm font-semibold">店舗宛の通知メールの項目名</h2>
+        <p className="text-xs text-neutral-500">
+          通知メールの「お問い合わせ内容」に、ここに書いた順・表示名で項目が並びます。
+          書いていない項目は「kana: テスト」のように英字のまま末尾に付くので、フォームの項目はすべて書いてください。
+          空欄にすると従来の書式に戻ります。
+        </p>
+        <p className="text-xs text-neutral-500">
+          1行に1項目、<span className="font-mono">キー = 表示名</span>。日付と時間を1行にまとめるときは{" "}
+          <span className="font-mono">date1 + time1 = 体験希望日 第一希望</span>。
+          {formKeys.length > 0 ? (
+            <>
+              {" "}使えるキー（直近の送信より）:{" "}
+              <span className="font-mono text-neutral-700">{formKeys.join(" ")}</span>
+            </>
+          ) : null}
+        </p>
+        <p className="text-xs text-neutral-500">
+          お客様宛の確認メールで「本文の全文指定」を使っていない場合は、この項目がお客様宛メールにも控えとして付きます。
+        </p>
+        <textarea
+          name="admin_form_fields"
+          rows={12}
+          defaultValue={adminFieldsText}
+          placeholder={"name = お名前\nemail = メールアドレス\ntel = 電話番号\ndate1 + time1 = 第一希望\nnote = ご質問・ご相談内容"}
+          className="w-full rounded-md border border-neutral-300 px-3 py-2 font-mono text-xs leading-relaxed outline-none focus:border-navy"
+        />
+        <button
+          type="submit"
+          className="w-full rounded-md bg-navy px-4 py-2 text-sm font-medium text-white transition hover:opacity-90"
+        >
+          項目名を保存
         </button>
       </form>
 
