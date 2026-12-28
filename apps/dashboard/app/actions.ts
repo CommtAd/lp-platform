@@ -127,6 +127,51 @@ export async function updateClientRecord(clientId: string, formData: FormData) {
   redirect(`/clients/${clientId}?saved=1`);
 }
 
+/**
+ * お客様宛の確認メール（フォーム送信者に届く自動返信）の件名・本文・末尾の注記を保存する。
+ * confirmation_meta の該当3キーだけを書き換え、ほかの設定（店舗宛メールの書式など）は残す。
+ * 空欄で保存したキーは消す＝共通の既定文面に戻る。
+ */
+export async function updateConfirmationMail(clientId: string, formData: FormData) {
+  const supabase = await createClient();
+
+  const { data, error: readError } = await supabase
+    .from("clients")
+    .select("confirmation_meta")
+    .eq("id", clientId)
+    .maybeSingle();
+  if (readError || !data) {
+    redirect(`/clients/${clientId}?error=${encodeURIComponent("保存に失敗しました")}`);
+  }
+
+  const meta: Record<string, unknown> = { ...((data.confirmation_meta as Record<string, unknown> | null) ?? {}) };
+
+  const subject = String(formData.get("confirmation_subject") ?? "").trim();
+  if (subject) meta.confirmationSubject = subject;
+  else delete meta.confirmationSubject;
+
+  // 1行＝1要素。行末の空白は落とし、末尾の空行は捨てる（途中の空行は段落の区切りとして残す）。
+  const lines = String(formData.get("confirmation_lines") ?? "")
+    .split(/\r?\n/)
+    .map((l) => l.trimEnd());
+  while (lines.length && lines[lines.length - 1] === "") lines.pop();
+  while (lines.length && lines[0] === "") lines.shift();
+  if (lines.length) meta.confirmationLines = lines;
+  else delete meta.confirmationLines;
+
+  const footer = String(formData.get("confirmation_footer") ?? "").trim();
+  if (footer) meta.confirmationFooter = footer;
+  else delete meta.confirmationFooter;
+
+  const { error } = await supabase.from("clients").update({ confirmation_meta: meta }).eq("id", clientId);
+  if (error) {
+    redirect(`/clients/${clientId}?error=${encodeURIComponent("保存に失敗しました")}`);
+  }
+
+  revalidatePath(`/clients/${clientId}`);
+  redirect(`/clients/${clientId}?saved=1#confirmation-mail`);
+}
+
 /** Toggle publish state and fire the Vercel Deploy Hook to rebuild the LP site. */
 export async function setPublishState(clientId: string, next: ClientStatus) {
   const supabase = await createClient();

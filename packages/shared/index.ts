@@ -121,6 +121,14 @@ export interface ClientRecord {
    * optional。ダッシュボードが clients テーブルを直接読むときは必ず入る。
    */
   industry?: Industry;
+  /**
+   * 通知メールの書式設定（form-submit Edge Function が読む）。中身は
+   * `supabase/functions/form-submit/index.ts` の `ConfirmationMeta`。
+   * 公開RPCは返さない（LP側は使わない）ため optional。ダッシュボードは
+   * お客様宛メールの件名・本文・注記（confirmationSubject / confirmationLines /
+   * confirmationFooter）だけを編集する。
+   */
+  confirmation_meta?: Record<string, unknown> | null;
   created_at: string;
   updated_at: string;
 }
