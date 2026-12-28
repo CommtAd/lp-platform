@@ -524,8 +524,23 @@ const config: EagleBaseConfig = {
         // 時間は希望日に連動（平日／土日で営業時間が違うため）。1時間単位の開始時刻。
         { type: "date", name: "date1", label: "ご希望日（第1希望）", required: true },
         { type: "select", name: "time1", label: "開始時間（第1希望）", required: true, placeholder: "選択してください", hint: "営業時間は平日10〜23時、土日9〜20時です（店舗により異なります）。", dateLinkedOptions: timeField("date1") },
-        { type: "date", name: "date2", label: "ご希望日（第2希望）", optionalTag: "任意" },
-        { type: "select", name: "time2", label: "開始時間（第2希望）", optionalTag: "任意", placeholder: "選択してください", dateLinkedOptions: timeField("date2") },
+        { type: "date", name: "date2", label: "ご希望日（第2希望）", required: true },
+        { type: "select", name: "time2", label: "開始時間（第2希望）", required: true, placeholder: "選択してください", dateLinkedOptions: timeField("date2") },
+        { type: "date", name: "date3", label: "ご希望日（第3希望）", optionalTag: "任意" },
+        { type: "select", name: "time3", label: "開始時間（第3希望）", optionalTag: "任意", placeholder: "選択してください", dateLinkedOptions: timeField("date3") },
+        {
+          type: "toggle",
+          name: "trainer_gender",
+          label: "トレーナーの性別のご希望",
+          optionalTag: "任意",
+          hint: "店舗・日時によっては、ご希望に沿えない場合があります。",
+          options: [
+            { value: "指定なし", label: "指定なし" },
+            { value: "女性トレーナー希望", label: "女性" },
+            { value: "男性トレーナー希望", label: "男性" },
+          ],
+          columns: 3,
+        },
         {
           type: "toggle",
           name: "experience",
@@ -574,7 +589,7 @@ const config: EagleBaseConfig = {
       submitLabel: "この内容で体験を予約する",
       microcopy: "体験2回 1,000円（税込）＋ 入会金0円",
       disclaimer: "ご入力いただいた内容は、体験のご予約の対応にのみ利用します。",
-      errorMessage: "お名前・電話番号・ご希望の店舗・ご希望日（第1希望）は必須項目です。",
+      errorMessage: "「必須」の項目をすべて入力・選択してください。",
     },
   },
 
