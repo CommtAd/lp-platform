@@ -276,6 +276,23 @@ export default function Page() {
                 </div>
               </div>
 
+              {/* 期間限定オファー（月会費無料など）。条件は fv.notes */}
+              {c.fv.campaign && (
+                <div style={{ marginTop: 10, borderRadius: 14, background: ROSE, color: "#FFFFFF", padding: "12px 14px 13px", textAlign: "center", boxShadow: "0 6px 16px rgba(163,85,61,0.22)" }}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+                    <span style={{ display: "inline-flex", padding: "2px 10px", borderRadius: 999, background: "#FFFFFF", color: ROSE, fontSize: 10.5, fontWeight: 700, letterSpacing: "0.06em" }}>
+                      {c.fv.campaign.label}
+                    </span>
+                    <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.04em" }}>{c.fv.campaign.chip}</span>
+                  </div>
+                  <p style={{ fontSize: 11.5, fontWeight: 700, color: "rgba(255,255,255,0.9)", margin: "6px 0 0" }}>{c.fv.campaign.lead}</p>
+                  <p style={{ fontFamily: fontGothic, fontSize: 21, fontWeight: 800, letterSpacing: "0.04em", lineHeight: 1.35, margin: "1px 0 0", whiteSpace: "nowrap" }}>
+                    {c.fv.campaign.main}
+                    {c.fv.campaign.mark && <span style={{ fontSize: 11, fontWeight: 700, marginLeft: 2, verticalAlign: "super" }}>{c.fv.campaign.mark}</span>}
+                  </p>
+                </div>
+              )}
+
               {/* tags */}
               <div style={{ display: "flex", gap: 6, marginTop: 12 }}>
                 {c.fv.tags.map((t) => (
