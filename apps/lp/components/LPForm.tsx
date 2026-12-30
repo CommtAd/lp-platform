@@ -5,6 +5,7 @@ import type { CvEventType, FormSubmitPayload, MetaCvEvent } from "@shared/index"
 import { useCvEvent } from "./CvEventProvider";
 import { FORM_SUBMIT_URL } from "@/lib/form-endpoint";
 import { readUtm } from "@/lib/utm";
+import LPFormCalendar, { weekdayOf } from "./LPFormCalendar";
 
 /* ── field model ────────────────────────────────────────────── */
 
@@ -35,6 +36,11 @@ export type InputField = FieldBase & {
    */
   min?: string;
   max?: string;
+  /**
+   * For type "date" only: 定休の曜日（0=日 … 6=土）。指定すると標準の日付欄の代わりに、
+   * その曜日を押せないカレンダー（LPFormCalendar）を出す。省略時は従来の表示のまま。
+   */
+  closedWeekdays?: number[];
 };
 export type TextareaField = FieldBase & {
   type: "textarea";
@@ -334,6 +340,7 @@ export default function LPForm({
       if (!v) return false;
       if (v < (f.min ?? tomorrowISODate())) return true;
       if (f.max && v > f.max) return true;
+      if (f.closedWeekdays?.includes(weekdayOf(v))) return true;
       return false;
     });
     if (missing || invalidDate) {
@@ -709,6 +716,29 @@ export default function LPForm({
                   resize: "vertical",
                   ...focusStyle,
                 }}
+              />
+            </div>
+          );
+        }
+
+        if (f.type === "date" && f.closedWeekdays?.length) {
+          return (
+            <div key={f.name} style={fieldWrapperStyle}>
+              <label style={labelStyle}>
+                {f.label}
+                {requiredTag(f)}
+              </label>
+              {fieldHint(f)}
+              <LPFormCalendar
+                label={f.label}
+                value={values[f.name] ?? ""}
+                onChange={(v) => setField(f.name, v)}
+                min={f.min ?? tomorrowISODate()}
+                max={f.max}
+                closedWeekdays={f.closedWeekdays}
+                accent={accent}
+                placeholder={f.placeholder}
+                inputStyle={inputStyle}
               />
             </div>
           );

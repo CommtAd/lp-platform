@@ -14,6 +14,9 @@ const hourOptions = [
   "16:00", "17:00", "18:00", "19:00", "20:00",
 ].map((t) => ({ value: t, label: t }));
 
+/** 体験希望日のカレンダーで選べない曜日（0=日）。2026-12-30 ご依頼。毎月29日〜31日は注記のみで、選べる。 */
+const CLOSED_WEEKDAYS = [0];
+
 /**
  * 予約フォーム。旧LPのフォーム（thanks.php）と同じ項目を LPForm で受ける。
  * 時間は time1 / time2、相談内容は note という名前にすること。店舗宛メールの既定書式が
@@ -28,10 +31,11 @@ export const formFields: LPFormField[] = [
     label: "体験希望日 第一希望",
     type: "date",
     required: true,
+    closedWeekdays: CLOSED_WEEKDAYS,
     hint: "日曜日・毎月29日〜31日は定休日です。",
   },
   { name: "time1", label: "希望時間（第一希望）", type: "select", required: true, options: hourOptions, placeholder: "選択してください" },
-  { name: "date2", label: "体験希望日 第二希望", type: "date", required: true },
+  { name: "date2", label: "体験希望日 第二希望", type: "date", required: true, closedWeekdays: CLOSED_WEEKDAYS },
   { name: "time2", label: "希望時間（第二希望）", type: "select", required: true, options: hourOptions, placeholder: "選択してください" },
   { name: "note", label: "ご質問・ご相談内容", type: "textarea", rows: 4, optionalTag: "任意", placeholder: "気になっているからだのこと、ご質問などがあればご記入ください。" },
 ];
