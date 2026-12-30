@@ -14,7 +14,14 @@ const hourOptions = [
   "16:00", "17:00", "18:00", "19:00", "20:00",
 ].map((t) => ({ value: t, label: t }));
 
-/** 予約フォーム。旧LPのフォーム（thanks.php）と同じ項目を LPForm で受ける。 */
+/** 体験希望日のカレンダーで選べない曜日（0=日）。2026-12-30 ご依頼。毎月29日〜31日は注記のみで、選べる。 */
+const CLOSED_WEEKDAYS = [0];
+
+/**
+ * 予約フォーム。旧LPのフォーム（thanks.php）と同じ項目を LPForm で受ける。
+ * 時間は time1 / time2、相談内容は note という名前にすること。店舗宛メールの既定書式が
+ * この名前で拾う（別名だと「hour1: 14:00」のように末尾へ離れて出る。2026-12-30 に発生）。
+ */
 export const formFields: LPFormField[] = [
   { name: "name", label: "お名前", type: "text", required: true, placeholder: "山田 花子" },
   { name: "email", label: "メールアドレス", type: "email", required: true, placeholder: "example@mail.com" },
@@ -24,13 +31,26 @@ export const formFields: LPFormField[] = [
     label: "体験希望日 第一希望",
     type: "date",
     required: true,
+    closedWeekdays: CLOSED_WEEKDAYS,
     hint: "日曜日・毎月29日〜31日は定休日です。",
   },
-  { name: "hour1", label: "希望時間（第一希望）", type: "select", required: true, options: hourOptions, placeholder: "選択してください" },
-  { name: "date2", label: "体験希望日 第二希望", type: "date", required: true },
-  { name: "hour2", label: "希望時間（第二希望）", type: "select", required: true, options: hourOptions, placeholder: "選択してください" },
-  { name: "message", label: "ご質問・ご相談内容", type: "textarea", rows: 4, optionalTag: "任意", placeholder: "気になっているからだのこと、ご質問などがあればご記入ください。" },
+  { name: "time1", label: "希望時間（第一希望）", type: "select", required: true, options: hourOptions, placeholder: "選択してください" },
+  { name: "date2", label: "体験希望日 第二希望", type: "date", required: true, closedWeekdays: CLOSED_WEEKDAYS },
+  { name: "time2", label: "希望時間（第二希望）", type: "select", required: true, options: hourOptions, placeholder: "選択してください" },
+  { name: "note", label: "ご質問・ご相談内容", type: "textarea", rows: 4, optionalTag: "任意", placeholder: "気になっているからだのこと、ご質問などがあればご記入ください。" },
 ];
+
+/**
+ * 年末年始休業（2026-12-30 お客様指示: 12/29〜1/3）。体験希望日は reopen より前を選べない。
+ * お知らせは reopen 当日に自動で消える。次の年末年始は日付と文言を書き換える。
+ */
+export const holiday = {
+  reopen: "2027-01-04",
+  title: "年末年始休業のお知らせ",
+  body: "12/29（火）〜1/3（日）は休業いたします。\n体験希望日は1/4（月）以降をお選びください。",
+  hint: "年末年始（12/29〜1/3）は休業です。",
+  error: "必須項目と体験希望日をご確認ください。12/29〜1/3は休業のため、1/4以降でお選びください。",
+};
 
 /** 固定クラスに通いにくい方向けの補足（2026-12-24 お客様指示）。スクール制を説明する2か所に添える。 */
 const PLAN_NOTE = "シフト制の方などには、月の中で自由に振り替えられるプランもご用意しています。";
